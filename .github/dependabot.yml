@@ -20,6 +20,10 @@ updates:
     schedule:
       interval: weekly
     groups:
+      # react e react-dom precisam ter exatamente a mesma versão; em PRs separados,
+      # nenhum dos dois passa nos testes.
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
       frontend-tooling:
         dependency-type: development
     ignore:
