@@ -1,0 +1,15 @@
+# Falsos positivos conhecidos do Gitleaks (formato: commit:arquivo:regra:linha).
+# README de 02/10/2026 (commit 5457eff): exemplos de `curl -u` com as contas de
+# demonstração (admin/user). Elas só são criadas no perfil `local`
+# (seed-users em application-local.yml, usado também pelo docker-compose). Não são
+# credenciais de nenhum ambiente real.
+5457eff53659ab0e0cc6c100e77a3089da92b193:README.md:curl-auth-user:107
+5457eff53659ab0e0cc6c100e77a3089da92b193:README.md:curl-auth-user:110
+5457eff53659ab0e0cc6c100e77a3089da92b193:README.md:curl-auth-user:113
+5457eff53659ab0e0cc6c100e77a3089da92b193:README.md:curl-auth-user:114
+5457eff53659ab0e0cc6c100e77a3089da92b193:README.md:curl-auth-user:117
+5457eff53659ab0e0cc6c100e77a3089da92b193:README.md:curl-auth-user:120
+5457eff53659ab0e0cc6c100e77a3089da92b193:README.md:curl-auth-user:121
+5457eff53659ab0e0cc6c100e77a3089da92b193:README.md:curl-auth-user:124
+5457eff53659ab0e0cc6c100e77a3089da92b193:README.md:curl-auth-user:125
+5457eff53659ab0e0cc6c100e77a3089da92b193:README.md:curl-auth-user:84
