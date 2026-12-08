@@ -33,6 +33,21 @@ class RequestSizeLimitFilterTest {
     }
 
     @Test
+    void doesNotEchoTheRequestUriInTheErrorBody() throws Exception {
+        // Regressão do alerta java/xss do CodeQL: a URI vinha concatenada no JSON só sem as aspas.
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/<script>alert(1)</script>\\");
+        request.setContent(new byte[11]);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        filter.doFilter(request, response, new MockFilterChain());
+
+        assertThat(response.getStatus()).isEqualTo(413);
+        assertThat(response.getContentAsString()).isEqualTo(
+                "{\"title\":\"Payload too large\",\"status\":413,"
+                        + "\"detail\":\"The request body exceeds the limit of 10 bytes\"}");
+    }
+
+    @Test
     void interruptsAnUndeclaredBodyWhenItCrossesTheLimit() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/workflows") {
             @Override

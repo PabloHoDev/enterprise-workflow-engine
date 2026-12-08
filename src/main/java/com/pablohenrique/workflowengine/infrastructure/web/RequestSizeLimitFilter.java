@@ -40,19 +40,23 @@ class RequestSizeLimitFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         if (request.getContentLengthLong() > maxBytes) {
-            reject(request, response);
+            reject(response);
             return;
         }
         chain.doFilter(new LimitedRequest(request, maxBytes), response);
     }
 
-    private void reject(HttpServletRequest request, HttpServletResponse response) throws IOException {
+    /**
+     * Corpo do erro montado só com texto fixo e o limite numérico. Nada vindo da requisição é copiado para a
+     * resposta (o campo {@code instance} do RFC 9457 é opcional): ecoar a URI exigiria escapar o JSON à mão e
+     * foi apontado pelo CodeQL como XSS (java/xss).
+     */
+    private void reject(HttpServletResponse response) throws IOException {
         response.setStatus(HttpStatus.CONTENT_TOO_LARGE.value());
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
         response.getWriter().write("{\"title\":\"Payload too large\",\"status\":413,\"detail\":\"The request body "
-                + "exceeds the limit of " + maxBytes + " bytes\",\"instance\":\""
-                + request.getRequestURI().replace("\"", "") + "\"}");
+                + "exceeds the limit of " + maxBytes + " bytes\"}");
     }
 
     /** Sinaliza que o corpo excedeu o limite durante a leitura. */
