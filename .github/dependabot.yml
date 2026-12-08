@@ -8,6 +8,11 @@ updates:
     groups:
       spring:
         patterns: ["org.springframework*"]
+    ignore:
+      # O PostgreSQL embutido dos testes acompanha o banco da aplicação (postgres:18 no
+      # docker-compose.yml). O salto de versão principal entra junto com a troca do banco.
+      - dependency-name: io.zonky.test.postgres:embedded-postgres-binaries-bom
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 5
 
   - package-ecosystem: npm
@@ -17,6 +22,12 @@ updates:
     groups:
       frontend-tooling:
         dependency-type: development
+    ignore:
+      # O typescript-eslint 8.x ainda não aceita o TypeScript 7 (peer dependency), e o
+      # salto de versão quebra o `npm ci` do grupo inteiro. Liberar quando o
+      # typescript-eslint publicar suporte ao 7.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 5
 
   - package-ecosystem: github-actions
@@ -28,3 +39,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # A imagem do console fica numa versão LTS do Node (as pares). Versões ímpares não
+      # têm suporte longo; a troca para a próxima LTS é feita à mão.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
