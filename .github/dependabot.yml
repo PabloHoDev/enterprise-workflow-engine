@@ -17,6 +17,12 @@ updates:
     groups:
       frontend-tooling:
         dependency-type: development
+    ignore:
+      # O typescript-eslint 8.x ainda não aceita o TypeScript 7 (peer dependency), e o
+      # salto de versão quebra o `npm ci` do grupo inteiro. Liberar quando o
+      # typescript-eslint publicar suporte ao 7.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 5
 
   - package-ecosystem: github-actions
