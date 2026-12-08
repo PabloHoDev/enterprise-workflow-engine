@@ -100,8 +100,11 @@ export function DefinitionDetailPage() {
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Criada em {formatDateTime(item.createdAt)}</p>
                 {isAdmin && (
                   <div className="mt-3">
+                    {/* Keys distintas: sem elas o React reaproveita o <button> e o transition-colors
+                        anima de primário para secundário, com contraste baixo durante a troca. */}
                     {item.status === 'ACTIVE' ? (
                       <Button
+                        key="deactivate"
                         size="sm"
                         variant="secondary"
                         loading={changeStatus.isPending && changeStatus.variables?.number === item.number}
@@ -112,6 +115,7 @@ export function DefinitionDetailPage() {
                       </Button>
                     ) : (
                       <Button
+                        key="activate"
                         size="sm"
                         loading={changeStatus.isPending && changeStatus.variables?.number === item.number}
                         onClick={() => changeStatus.mutate({ number: item.number, activate: true })}
