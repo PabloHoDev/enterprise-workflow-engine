@@ -8,6 +8,11 @@ updates:
     groups:
       spring:
         patterns: ["org.springframework*"]
+    ignore:
+      # O PostgreSQL embutido dos testes acompanha o banco da aplicação (postgres:18 no
+      # docker-compose.yml). O salto de versão principal entra junto com a troca do banco.
+      - dependency-name: io.zonky.test.postgres:embedded-postgres-binaries-bom
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 5
 
   - package-ecosystem: npm
@@ -34,3 +39,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # A imagem do console fica numa versão LTS do Node (as pares). Versões ímpares não
+      # têm suporte longo; a troca para a próxima LTS é feita à mão.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
