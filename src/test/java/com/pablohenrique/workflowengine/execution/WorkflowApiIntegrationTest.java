@@ -149,6 +149,40 @@ class WorkflowApiIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void anActionCannotOverwriteAVariableToBypassARule() throws Exception {
+        // Reproduz a #106: o gerente trocava o amount de 15000 para 100 e aprovava acima do limite.
+        String id = workflowPendingApproval(activeDefinition(), 15000);
+
+        postJson(WORKFLOWS + "/" + id + "/actions", manager(),
+                "{\"action\": \"approve\", \"variables\": {\"amount\": 100}}")
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.title").value("Variable change not allowed"))
+                .andExpect(jsonPath("$.variables", contains("amount")));
+
+        get_(WORKFLOWS + "/" + id, user())
+                .andExpect(jsonPath("$.currentState").value("PENDING_APPROVAL"))
+                .andExpect(jsonPath("$.variables.amount").value(15000));
+        get_(AUDIT + "?resourceId=" + id + "&outcome=REJECTED", admin())
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].detail",
+                        org.hamcrest.Matchers.containsString("cannot change existing variables: amount")));
+    }
+
+    @Test
+    void addedVariablesAreKeptAndAudited() throws Exception {
+        String id = workflowPendingApproval(activeDefinition(), 15000);
+
+        postJson(WORKFLOWS + "/" + id + "/actions", manager(),
+                "{\"action\": \"send-to-finance\", \"variables\": {\"managerNote\": \"ok\"}}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.variables.managerNote").value("ok"));
+
+        get_(AUDIT + "?resourceId=" + id + "&outcome=SUCCESS&operation=WORKFLOW_ACTION_EXECUTED", admin())
+                .andExpect(jsonPath("$.content[*].detail", hasItem(
+                        "send-to-finance: PENDING_APPROVAL -> FINANCIAL_VALIDATION; variables added: managerNote")));
+    }
+
+    @Test
     void finishedWorkflowsDoNotAcceptFurtherOperations() throws Exception {
         String id = workflowPendingApproval(activeDefinition(), 500);
         action(id, manager(), "reject")

@@ -157,13 +157,40 @@ class WorkflowTest {
     }
 
     @Test
-    void variablesSentWithTheActionTakePartInRuleEvaluationAndAreKept() {
-        Workflow workflow = pendingApproval(15000);
+    void variablesAddedByTheActionTakePartInRuleEvaluationAndAreKept() {
+        Workflow workflow = Workflow.create(definition, Map.of(), REQUESTER, NOW);
+        workflow.start(REQUESTER, NOW);
+        workflow.execute("submit", null, definition, REQUESTER, rules, NOW);
 
         workflow.execute("approve", Map.of("amount", 8000, "note", "renegotiated"), definition, MANAGER, rules, NOW);
 
         assertThat(workflow.currentState()).isEqualTo(PurchaseApproval.APPROVED);
         assertThat(workflow.variables()).containsEntry("amount", 8000).containsEntry("note", "renegotiated");
+    }
+
+    @Test
+    void anActionCannotOverwriteExistingVariables() {
+        // BR-050: trocar o amount de 15000 para 8000 contornaria a Rule do approve (#106).
+        Workflow workflow = pendingApproval(15000);
+        int historySize = workflow.history().size();
+
+        VariableOverwriteNotAllowedException exception = catchThrowableOfType(
+                VariableOverwriteNotAllowedException.class,
+                () -> workflow.execute("approve", Map.of("amount", 8000, "note", "renegotiated"), definition,
+                        MANAGER, rules, NOW));
+
+        assertThat(exception.variables()).containsExactly("amount");
+        assertThat(workflow.currentState()).isEqualTo(PurchaseApproval.PENDING_APPROVAL);
+        assertThat(workflow.variables()).containsEntry("amount", 15000).doesNotContainKey("note");
+        assertThat(workflow.history()).hasSize(historySize);
+    }
+
+    @Test
+    void sendingTheSameValueForAnExistingVariableIsAlsoRefused() {
+        Workflow workflow = pendingApproval(500);
+
+        assertThatThrownBy(() -> workflow.execute("approve", Map.of("amount", 500), definition, MANAGER, rules, NOW))
+                .isInstanceOf(VariableOverwriteNotAllowedException.class);
     }
 
     @Test

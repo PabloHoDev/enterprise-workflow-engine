@@ -11,6 +11,12 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 Conteúdo previsto para a versão `0.1.0`.
 
+### Segurança — 2026-12-16
+
+- Uma ação não altera mais variáveis que o Workflow já tem (BR-050). Antes, quem executava a ação podia
+  reenviar o `amount` com outro valor e aprovar uma compra acima do limite da Rule. Agora a ação é recusada
+  com `422 Variable change not allowed`, e as variáveis acrescentadas ficam registradas na auditoria (#106).
+
 ### Adicionado — 2026-10-03
 
 **Ambiente sem Docker**
