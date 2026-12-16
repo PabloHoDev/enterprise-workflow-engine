@@ -286,4 +286,4 @@ backend e construção de sistemas corporativos.
 
 ## 📄 Licença
 
-Projeto desenvolvido para fins de estudo, evolução profissional e demonstração de habilidades técnicas.
+Distribuído sob a licença [MIT](LICENSE).
