@@ -66,6 +66,7 @@ Cada tipo de decisão tem um lugar:
 
 ## Governança e modelos
 
+- [EVOLUCAO.md](EVOLUCAO.md): como o projeto evoluiu, incidentes reais e riscos ainda abertos.
 - [PROJECT_GOVERNANCE.md](PROJECT_GOVERNANCE.md): princípios, fases, quality gates e gestão de decisões.
 - [templates/](templates/): modelos de ADR, checklist e fase.
 - [images/](images/): capturas do console usadas no README.

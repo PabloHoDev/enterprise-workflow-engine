@@ -243,7 +243,7 @@ Detalhes: [TEST_STRATEGY.md](docs/quality/TEST_STRATEGY.md).
 | Arquitetura  | [Arquitetura](docs/architecture/ARCHITECTURE.md) · [Módulos](docs/architecture/MODULES.md) · [Modelo de dados](docs/architecture/DATA_MODEL.md) · [API](docs/architecture/API_DESIGN.md) · [Segurança](docs/architecture/SECURITY.md) · [Deployment](docs/architecture/DEPLOYMENT.md) |
 | Decisões     | [ADRs](docs/adr/README.md) · [Decisões em vigor](docs/architecture/DECISIONS.md) · [Log de decisões](docs/quality/DECISION_LOG.md) |
 | Qualidade    | [Estratégia de testes](docs/quality/TEST_STRATEGY.md) · [Padrões de código](docs/quality/CODE_STANDARDS.md) · [Definition of Done](docs/quality/DEFINITION_OF_DONE.md) · [Checklists](docs/quality/CHECKLISTS.md) |
-| Evolução     | [Roadmap](docs/product/ROADMAP.md) · [Backlog técnico](docs/product/TECHNICAL_BACKLOG.md) · [Dívida técnica](docs/releases/TECHNICAL_DEBT.md) · [Changelog](docs/releases/CHANGELOG.md) · [Versionamento](docs/releases/VERSIONING.md) |
+| Evolução     | [Como o projeto evoluiu](docs/EVOLUCAO.md) · [Roadmap](docs/product/ROADMAP.md) · [Backlog técnico](docs/product/TECHNICAL_BACKLOG.md) · [Dívida técnica](docs/releases/TECHNICAL_DEBT.md) · [Changelog](docs/releases/CHANGELOG.md) · [Versionamento](docs/releases/VERSIONING.md) |
 | Governança   | [Project Governance](docs/PROJECT_GOVERNANCE.md) · [Como contribuir](CONTRIBUTING.md) · [Política de segurança](SECURITY.md) |
 
 Índice completo: [docs/README.md](docs/README.md).
@@ -267,6 +267,22 @@ publicação ([#58](https://github.com/PabloHoDev/enterprise-workflow-engine/iss
 Próximos passos: login por OIDC com MFA e SSO, transições automáticas, eventos de domínio e operação
 (métricas, tracing, deployment). O planejamento está no [Roadmap](docs/product/ROADMAP.md) e nas
 [issues](https://github.com/PabloHoDev/enterprise-workflow-engine/issues).
+
+---
+
+## Como este projeto evoluiu
+
+Este repositório não nasceu profissional, e o histórico do Git mostra isso. Entre agosto e outubro de 2026,
+o produto inteiro foi construído direto na `main`: 434 commits, a maioria com mensagens como
+`Update README.md`, sem Pull Request, sem revisão e sem a CI como portão.
+
+Em dezembro de 2026 começou a profissionalização: `main` protegida, tudo por PR com CI obrigatória,
+Conventional Commits, Dependabot, CodeQL e uma auditoria de segurança do código inteiro. Ela encontrou, entre
+outros, um jeito de contornar uma regra de negócio pela API, que agora é teste automatizado.
+
+O histórico antigo não foi reescrito, porque ele é o ponto de partida. A história completa, com os
+incidentes reais (causa, correção e o que mudou) e os riscos que ainda estão abertos, está em
+[Como este projeto evoluiu](docs/EVOLUCAO.md).
 
 ---
 
