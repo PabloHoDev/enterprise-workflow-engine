@@ -246,8 +246,9 @@ Detalhes: [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) ·
 Executa testes unitários de domínio, testes de arquitetura e testes de integração (API, segurança e
 PostgreSQL reais), e gera o relatório de cobertura em `target/site/jacoco/index.html`.
 
-Os testes de integração rodam sempre, sem nenhuma instalação. Se houver Docker (como no CI), usam um
-container via Testcontainers; senão, usam um PostgreSQL 18 embutido. Para forçar o embutido mesmo com
+Os testes de integração rodam sempre, sem nenhuma instalação. Se houver Docker, usam um container via
+Testcontainers; senão, usam um PostgreSQL 18 embutido. A CI usa sempre o embutido, para não depender do
+limite de downloads do Docker Hub. Para forçar o embutido mesmo com
 Docker, defina `EWE_TEST_DB=embedded`. Para usar um banco existente e descartável, defina `EWE_TEST_DB_URL`,
 `EWE_TEST_DB_USERNAME` e `EWE_TEST_DB_PASSWORD`.
 
