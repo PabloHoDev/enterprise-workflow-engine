@@ -142,15 +142,18 @@ Problemas reais que aconteceram, como foram resolvidos e o que mudou depois. O f
 - **O que mudou:** teste verde não prova que a regra está certa. Regra de negócio também precisa ser
   revisada pelo olhar de quem quer burlá-la.
 
-### CI vermelha por limite do Docker Hub (em aberto)
+### CI vermelha por limite do Docker Hub
 
-- **O que aconteceu:** o job de backend falhou na `main` e em PRs que só mexiam em documentação.
-- **Causa:** o Docker Hub respondeu `429 Too Many Requests` ao baixar a imagem do Testcontainers. Os runners
-  do GitHub baixam imagens de forma anônima e dividem esse limite.
-- **Correção:** ainda em aberto. As opções (PostgreSQL embutido na CI, espelho de registry ou login) estão
-  na [#121](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/121).
+- **O que aconteceu:** os jobs de backend, end-to-end e imagem falharam na `main` e em PRs que só mexiam em
+  documentação.
+- **Causa:** o Docker Hub respondeu `429 Too Many Requests`. Os runners do GitHub baixam imagens de forma
+  anônima e dividem esse limite.
+- **Correção:** os testes de integração passaram a usar o PostgreSQL embutido, e as imagens do end-to-end e do
+  build passaram a vir do espelho público do Docker Hub
+  ([#121](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/121) →
+  [#122](https://github.com/PabloHoDev/enterprise-workflow-engine/pull/122)).
 - **O que mudou:** a primeira pergunta diante de uma CI vermelha passou a ser "o que falhou de verdade?".
-  Rodar de novo sem ler o log só esconde a causa.
+  Rodar de novo sem ler o log só esconde a causa, e um serviço externo não pode decidir sozinho se a CI passa.
 
 ---
 
