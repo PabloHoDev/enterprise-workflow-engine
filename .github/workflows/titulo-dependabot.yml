@@ -3,9 +3,11 @@ name: Título dos PRs do Dependabot
 # O Dependabot só escreve títulos em inglês. Como o merge é por squash, o título vira o commit
 # na main; este workflow o traduz para Conventional Commits em português (ADR-009).
 #
-# pull_request_target roda com o código da main, nunca com o do PR, e só edita o título.
+# Usa pull_request, e não pull_request_target: desde 02/12/2026 o GitHub bloqueia esse gatilho
+# por padrão em repositórios públicos. Em PR do Dependabot o token nasce só de leitura e a chave
+# permissions abaixo libera apenas a edição do PR. O script vem da main (base.sha), nunca do PR.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize, edited]
 
 permissions: {}
@@ -22,6 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
           sparse-checkout: .github/scripts
 
