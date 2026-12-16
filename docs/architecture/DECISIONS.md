@@ -40,6 +40,7 @@ registro completo, onde estão o contexto, as alternativas e as consequências.
 | Ciclo de vida            | `status` do Workflow separado do `currentState` do processo                | ADR-006  |
 | Cancelamento             | operação do motor, não uma Transition da definição                         | ADR-006  |
 | Rules                    | condições declarativas e determinísticas sobre as variáveis do Workflow    | ADR-006  |
+| Idioma                   | português para texto escrito para pessoas; identificadores e contrato da API em inglês | ADR-009  |
 
 ---
 
