@@ -8,7 +8,7 @@ A lista detalhada de mudanças está em `docs/releases/CHANGELOG.md`.
 
 ## 0.1.0 — em preparação
 
-**Status:** implementada, aguardando validação e publicação (`docs/product/ROADMAP.md`, FASE 14).
+**Status:** implementada, aguardando validação e publicação (`docs/product/ROADMAP.md`, FASE 17, issue #58).
 
 Primeira versão funcional: é possível modelar um processo de aprovação, executá-lo de ponta a ponta pela
 API e auditar tudo o que aconteceu.
