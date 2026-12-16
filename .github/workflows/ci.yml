@@ -51,8 +51,11 @@ jobs:
           java-version: "25"
           cache: maven
 
-      # CI=true ativa o profile coverage-gate; os testes de integração usam Testcontainers (Docker do runner).
+      # CI=true ativa o profile coverage-gate. Os testes de integração usam o PostgreSQL embutido, baixado do
+      # Maven Central: com Testcontainers, a CI ficava vermelha quando o Docker Hub limitava os downloads (#121).
       - name: Build e testes
+        env:
+          EWE_TEST_DB: embedded
         run: |
           chmod +x mvnw
           ./mvnw -B verify
