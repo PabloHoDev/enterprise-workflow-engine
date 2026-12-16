@@ -220,37 +220,20 @@ Detalhes: [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) ·
 
 ---
 
-## Tecnologias
+## Stack
 
-**Backend**
-
-| Área            | Tecnologia                                                         |
-| --------------- | ------------------------------------------------------------------ |
-| Linguagem       | Java 25                                                            |
-| Framework       | Spring Boot 4.2 (Web MVC, Data JPA, Security, Session JDBC, Actuator) |
-| Banco de dados  | PostgreSQL 18, migrations com Flyway                               |
-| API             | REST, OpenAPI (springdoc), Problem Details (RFC 9457)              |
-| Testes          | JUnit, AssertJ, MockMvc, Testcontainers, Embedded PostgreSQL, ArchUnit |
-| Cobertura       | JaCoCo (mínimo de 80% de linhas na CI)                             |
-
-**Console web** (`frontend/`)
-
-| Área            | Tecnologia                                                         |
-| --------------- | ------------------------------------------------------------------ |
-| Linguagem       | TypeScript 6                                                       |
-| Interface       | React 19, React Router 8, ícones Lucide                            |
-| Dados do servidor | TanStack Query 5                                                 |
-| Estilo          | Tailwind CSS 4, tema claro/escuro                                  |
-| Build           | Vite 8                                                             |
-| Qualidade       | ESLint (typescript-eslint, regras de hooks)                        |
-| Testes          | Vitest, Testing Library, Playwright (navegador real), axe (acessibilidade) |
-
-**Segurança e entrega**
-
-| Área            | Tecnologia                                                         |
-| --------------- | ------------------------------------------------------------------ |
-| Segurança       | Spring Security (sessão JDBC, CSRF, BCrypt), CodeQL, Gitleaks, Dependabot |
-| Infraestrutura  | Docker, Docker Compose, GitHub Actions                             |
+| Camada | Em uso | Planejado |
+| --- | --- | --- |
+| **Linguagem** | Java 25 no backend; TypeScript 6 em modo estrito no console | |
+| **Backend** | Spring Boot 4.2 (Web MVC, Data JPA, Security, Session JDBC, Actuator); Modular Monolith com limites verificados por ArchUnit | Eventos de domínio com padrão outbox ([#62](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/62)) |
+| **API** | REST versionada, OpenAPI (springdoc) e Swagger UI, erros em Problem Details (RFC 9457) | |
+| **Banco** | PostgreSQL 18 com migrations Flyway; PostgreSQL embutido no desenvolvimento e nos testes, sem Docker | Usuários separados para migração e aplicação ([#110](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/110)) |
+| **Console web** | React 19, React Router 8, TanStack Query 5, Tailwind CSS 4, ícones Lucide; build com Vite 8, servido pela própria aplicação | |
+| **Autenticação** | Sessão em cookie HttpOnly + CSRF no console; HTTP Basic nas integrações; senhas com BCrypt e bloqueio por tentativas | Login por OIDC com MFA e SSO ([#71](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/71)) |
+| **Testes** | Backend: JUnit, AssertJ, MockMvc, Testcontainers, ArchUnit, JaCoCo (mínimo de 80%). Console: Vitest, Testing Library, Playwright em navegador real, axe (WCAG 2 AA) | |
+| **Qualidade** | ESLint, GitHub Actions com 8 verificações obrigatórias, CodeQL, Gitleaks, Dependabot | Formatação automática com Spotless e Prettier ([#56](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/56)) |
+| **Observabilidade** | Actuator (health e métricas restritas a `ADMIN`), id de requisição nos logs | Exportação de métricas (Prometheus/OTLP) e tracing ([#63](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/63)) |
+| **Entrega** | Imagem Docker construída na CI, Docker Compose para rodar tudo localmente | Publicação em registry e deploy automatizado ([#67](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/67)) |
 
 ---
 
