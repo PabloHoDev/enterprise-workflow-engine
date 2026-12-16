@@ -1,14 +1,25 @@
-# 🚀 Enterprise Workflow Engine
+# Enterprise Workflow Engine
 
 > Plataforma para modelagem, execução e auditoria de workflows corporativos — API REST e console web.
 
-[![CI](https://github.com/PabloHoDev/Enterprise-Workflow-Engine/actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![CI](https://github.com/PabloHoDev/enterprise-workflow-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/PabloHoDev/enterprise-workflow-engine/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/PabloHoDev/enterprise-workflow-engine/actions/workflows/codeql.yml/badge.svg)](https://github.com/PabloHoDev/enterprise-workflow-engine/actions/workflows/codeql.yml)
+![Java 25](https://img.shields.io/badge/Java-25-informational)
+![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-informational)
+![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-informational)
+![React 19](https://img.shields.io/badge/React-19-informational)
+![TypeScript 6](https://img.shields.io/badge/TypeScript-6-informational)
+![Vite 8](https://img.shields.io/badge/Vite-8-informational)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind%20CSS-4-informational)
 
-## 📌 Visão Geral
+## Visão geral
 
 O **Enterprise Workflow Engine** é um motor de workflow: transforma processos de negócio — aprovações,
 solicitações, validações — em fluxos executáveis, versionados e auditáveis, operados por um console web
 ou integrados por uma API REST.
+
+É um projeto **fullstack**: o backend em Java 25 com Spring Boot e PostgreSQL, e o console em React 19 com
+TypeScript, servido pela própria aplicação na mesma origem.
 
 Você descreve o processo (estados, transições, quem pode agir e sob quais condições) e o motor garante que
 cada execução siga exatamente o que foi definido, registrando tudo o que acontece.
@@ -25,7 +36,7 @@ REQUESTED ──submit──► PENDING_APPROVAL ──approve (MANAGER, amount 
 
 ---
 
-## ✨ O que o motor faz
+## O que o motor faz
 
 | Capacidade                  | Descrição                                                                                      |
 | --------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -42,7 +53,7 @@ REQUESTED ──submit──► PENDING_APPROVAL ──approve (MANAGER, amount 
 
 ---
 
-## ▶️ Como executar
+## Como executar
 
 **Para desenvolver** (JDK 25+ e Node 22+; **não precisa de Docker**):
 
@@ -84,7 +95,7 @@ criados pelo console ([SECURITY.md](docs/architecture/SECURITY.md)).
 
 ---
 
-## 🖥️ Console web
+## Console web
 
 | | |
 | --- | --- |
@@ -101,7 +112,7 @@ Pelo console, o roteiro de demonstração é:
 
 ---
 
-## 🧪 Exemplo pela API
+## Exemplo pela API
 
 Integrações usam HTTP Basic (sem sessão nem CSRF):
 
@@ -158,7 +169,7 @@ Referência completa da API: [API_DESIGN.md](docs/architecture/API_DESIGN.md).
 
 ---
 
-## 🧠 Arquitetura
+## Arquitetura
 
 **Modular Monolith + Clean Architecture**: uma única aplicação, organizada em módulos de negócio com
 limites explícitos, cada um com suas camadas.
@@ -182,30 +193,51 @@ contract/  →  domain/  →  application/  →  infrastructure/  +  interfaces/
 - Módulos só se comunicam por **contratos públicos** (`contract`).
 - Esses limites são **verificados a cada build** por testes de arquitetura (ArchUnit).
 
+### Console web
+
+SPA em React 19 + TypeScript, compilada pelo Vite e empacotada no JAR: em produção, a API e o console
+saem do mesmo endereço, sem CORS (ADR-008).
+
+```text
+frontend/src
+├── api/          cliente HTTP tipado (envia o token CSRF, traduz Problem Details em erros)
+├── auth/         sessão do usuário e rotas protegidas por papel
+├── features/     uma pasta por tela: dashboard, workflows, definitions, audit, users, profile, auth
+├── components/   componentes visuais reutilizáveis
+└── lib/          funções puras (variáveis, formatação), testadas isoladamente
+```
+
+- Os dados do servidor ficam no **TanStack Query** (cache, recarga e estado de carregamento). A URL guarda
+  os filtros, então uma lista filtrada pode ser compartilhada.
+- A autenticação é por **sessão em cookie HttpOnly + CSRF**: o JavaScript nunca toca na senha nem num token.
+- O console só **esconde** o que o papel não permite. Quem **decide** é sempre a API, que confere tudo de novo.
+- Acessibilidade WCAG 2 AA verificada pelo axe nos testes de navegador, com tema claro/escuro e layout para
+  celular.
+
 Detalhes: [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) ·
 [MODULES.md](docs/architecture/MODULES.md) · [decisões em vigor](docs/architecture/DECISIONS.md) ·
 [ADRs](docs/adr/README.md)
 
 ---
 
-## 🛠️ Tecnologias
+## Stack
 
-| Área            | Tecnologia                                              |
-| --------------- | ------------------------------------------------------- |
-| Linguagem       | Java 25                                                 |
-| Framework       | Spring Boot 4.1 (Web MVC, Data JPA, Security, Actuator) |
-| Banco de dados  | PostgreSQL 18, migrations com Flyway                    |
-| API             | REST, OpenAPI (springdoc), Problem Details (RFC 9457)   |
-| Testes          | JUnit, AssertJ, MockMvc, Testcontainers, Embedded PostgreSQL, ArchUnit |
-| Qualidade       | JaCoCo (mínimo de 80% de linhas em CI)                  |
-| Console web     | React 19, TypeScript, Vite, TanStack Query, React Router, Tailwind CSS 4 |
-| Testes do console | Vitest, Testing Library, Playwright, axe (acessibilidade) |
-| Segurança       | Spring Security (sessão JDBC, CSRF, BCrypt), CodeQL, Dependabot |
-| Infraestrutura  | Docker, Docker Compose, GitHub Actions                  |
+| Camada | Em uso | Planejado |
+| --- | --- | --- |
+| **Linguagem** | Java 25 no backend; TypeScript 6 em modo estrito no console | |
+| **Backend** | Spring Boot 4.2 (Web MVC, Data JPA, Security, Session JDBC, Actuator); Modular Monolith com limites verificados por ArchUnit | Eventos de domínio com padrão outbox ([#62](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/62)) |
+| **API** | REST versionada, OpenAPI (springdoc) e Swagger UI, erros em Problem Details (RFC 9457) | |
+| **Banco** | PostgreSQL 18 com migrations Flyway; PostgreSQL embutido no desenvolvimento e nos testes, sem Docker | Usuários separados para migração e aplicação ([#110](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/110)) |
+| **Console web** | React 19, React Router 8, TanStack Query 5, Tailwind CSS 4, ícones Lucide; build com Vite 8, servido pela própria aplicação | |
+| **Autenticação** | Sessão em cookie HttpOnly + CSRF no console; HTTP Basic nas integrações; senhas com BCrypt e bloqueio por tentativas | Login por OIDC com MFA e SSO ([#71](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/71)) |
+| **Testes** | Backend: JUnit, AssertJ, MockMvc, Testcontainers, ArchUnit, JaCoCo (mínimo de 80%). Console: Vitest, Testing Library, Playwright em navegador real, axe (WCAG 2 AA) | |
+| **Qualidade** | ESLint, GitHub Actions com 8 verificações obrigatórias, CodeQL, Gitleaks, Dependabot | Formatação automática com Spotless e Prettier ([#56](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/56)) |
+| **Observabilidade** | Actuator (health e métricas restritas a `ADMIN`), id de requisição nos logs | Exportação de métricas (Prometheus/OTLP) e tracing ([#63](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/63)) |
+| **Entrega** | Imagem Docker construída na CI, Docker Compose para rodar tudo localmente | Publicação em registry e deploy automatizado ([#67](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/67)) |
 
 ---
 
-## ✅ Testes
+## Testes
 
 ```bash
 ./mvnw verify
@@ -214,8 +246,9 @@ Detalhes: [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) ·
 Executa testes unitários de domínio, testes de arquitetura e testes de integração (API, segurança e
 PostgreSQL reais), e gera o relatório de cobertura em `target/site/jacoco/index.html`.
 
-Os testes de integração rodam sempre, sem nenhuma instalação. Se houver Docker (como no CI), usam um
-container via Testcontainers; senão, usam um PostgreSQL 18 embutido. Para forçar o embutido mesmo com
+Os testes de integração rodam sempre, sem nenhuma instalação. Se houver Docker, usam um container via
+Testcontainers; senão, usam um PostgreSQL 18 embutido. A CI usa sempre o embutido, para não depender do
+limite de downloads do Docker Hub. Para forçar o embutido mesmo com
 Docker, defina `EWE_TEST_DB=embedded`. Para usar um banco existente e descartável, defina `EWE_TEST_DB_URL`,
 `EWE_TEST_DB_USERNAME` e `EWE_TEST_DB_PASSWORD`.
 
@@ -231,59 +264,69 @@ Detalhes: [TEST_STRATEGY.md](docs/quality/TEST_STRATEGY.md).
 
 ---
 
-## 📚 Documentação
+## Documentação
 
 | Área         | Documentos                                                                                              |
 | ------------ | ------------------------------------------------------------------------------------------------------- |
 | Produto      | [Visão](docs/product/VISION.md) · [Domínio](docs/product/DOMAIN.md) · [Requisitos](docs/product/REQUIREMENTS.md) · [Casos de uso](docs/product/USE_CASES.md) · [Regras de negócio](docs/product/BUSINESS_RULES.md) |
-| Status       | [Backend](docs/backend-status.md) · [Console](docs/frontend-status.md) |
 | Arquitetura  | [Arquitetura](docs/architecture/ARCHITECTURE.md) · [Módulos](docs/architecture/MODULES.md) · [Modelo de dados](docs/architecture/DATA_MODEL.md) · [API](docs/architecture/API_DESIGN.md) · [Segurança](docs/architecture/SECURITY.md) · [Deployment](docs/architecture/DEPLOYMENT.md) |
 | Decisões     | [ADRs](docs/adr/README.md) · [Decisões em vigor](docs/architecture/DECISIONS.md) · [Log de decisões](docs/quality/DECISION_LOG.md) |
 | Qualidade    | [Estratégia de testes](docs/quality/TEST_STRATEGY.md) · [Padrões de código](docs/quality/CODE_STANDARDS.md) · [Definition of Done](docs/quality/DEFINITION_OF_DONE.md) · [Checklists](docs/quality/CHECKLISTS.md) |
-| Evolução     | [Roadmap](docs/product/ROADMAP.md) · [Backlog técnico](docs/product/TECHNICAL_BACKLOG.md) · [Dívida técnica](docs/releases/TECHNICAL_DEBT.md) · [Changelog](docs/releases/CHANGELOG.md) · [Versionamento](docs/releases/VERSIONING.md) |
-| Governança   | [Project Governance](docs/PROJECT_GOVERNANCE.md)                                                        |
+| Evolução     | [Como o projeto evoluiu](docs/EVOLUCAO.md) · [Roadmap](docs/product/ROADMAP.md) · [Backlog técnico](docs/product/TECHNICAL_BACKLOG.md) · [Dívida técnica](docs/releases/TECHNICAL_DEBT.md) · [Changelog](docs/releases/CHANGELOG.md) · [Versionamento](docs/releases/VERSIONING.md) |
+| Governança   | [Project Governance](docs/PROJECT_GOVERNANCE.md) · [Como contribuir](CONTRIBUTING.md) · [Política de segurança](SECURITY.md) |
+
+Índice completo: [docs/README.md](docs/README.md).
 
 ---
 
-## 📍 Status do Projeto
+## Status do projeto
 
-🚧 **Em desenvolvimento** — versão `0.1.0` implementada, aguardando validação e publicação.
+**Em desenvolvimento.** A versão `0.1.0` está implementada e testada na CI; falta a validação final e a
+publicação ([#58](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/58)).
 
 | Milestone                       | Status                         |
 | ------------------------------- | ------------------------------ |
-| 0 — Foundation                  | 🟢 Concluído                   |
-| 1 — Product Definition          | 🟢 Concluído                   |
-| 2 — Architecture Foundation     | 🟡 Implementado, em validação  |
-| 3 — Workflow Engine Core        | 🟡 Implementado, em validação  |
-| 4 — Enterprise Features         | 🟡 Parcial                     |
-| 5 — Production Ready            | 🟡 Parcial                     |
+| 0 — Foundation                  | Concluído                      |
+| 1 — Product Definition          | Concluído                      |
+| 2 — Architecture Foundation     | Implementado, em validação     |
+| 3 — Workflow Engine Core        | Implementado, em validação     |
+| 4 — Enterprise Features         | Parcial                        |
+| 5 — Production Ready            | Parcial                        |
 
 Próximos passos: login por OIDC com MFA e SSO, transições automáticas, eventos de domínio e operação
-(métricas, tracing, deployment). Veja o [Roadmap](docs/product/ROADMAP.md) e as
-[limitações conhecidas](docs/releases/TECHNICAL_DEBT.md).
+(métricas, tracing, deployment). O planejamento está no [Roadmap](docs/product/ROADMAP.md) e nas
+[issues](https://github.com/PabloHoDev/enterprise-workflow-engine/issues).
 
 ---
 
-## 🎯 Objetivo do Projeto
+## Como este projeto evoluiu
+
+Este repositório não nasceu profissional, e o histórico do Git mostra isso. Entre agosto e outubro de 2026,
+o produto inteiro foi construído direto na `main`: 434 commits, a maioria com mensagens como
+`Update README.md`, sem Pull Request, sem revisão e sem a CI como portão.
+
+Em dezembro de 2026 começou a profissionalização: `main` protegida, tudo por PR com CI obrigatória,
+Conventional Commits, Dependabot, CodeQL e uma auditoria de segurança do código inteiro. Ela encontrou, entre
+outros, um jeito de contornar uma regra de negócio pela API, que agora é teste automatizado.
+
+O histórico antigo não foi reescrito, porque ele é o ponto de partida. A história completa, com os
+incidentes reais (causa, correção e o que mudou) e os riscos que ainda estão abertos, está em
+[Como este projeto evoluiu](docs/EVOLUCAO.md).
+
+---
+
+## Objetivo do projeto
 
 Demonstrar, em um sistema completo, práticas de engenharia backend usadas em ambientes corporativos:
 arquitetura modular, Domain-Driven Design, Clean Architecture, APIs REST, persistência, segurança, testes
-automatizados, observabilidade, containers e CI — com decisões registradas e justificadas.
+automatizados, containers e CI, com decisões registradas e justificadas.
 
 O projeto é construído de forma incremental: cada etapa é planejada, implementada, validada e documentada
-antes da seguinte, conforme o [modelo de governança](docs/PROJECT_GOVERNANCE.md).
+antes da seguinte, conforme o [modelo de governança](docs/PROJECT_GOVERNANCE.md). Todo trabalho entra por
+Pull Request com CI verde e revisão ([CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ---
 
-## 👨‍💻 Motivação
+## Licença
 
-O Enterprise Workflow Engine faz parte de uma jornada de desenvolvimento profissional focada em arquitetura
-backend e construção de sistemas corporativos.
-
-> Desenvolvimento de plataformas backend escaláveis orientadas a processos de negócio.
-
----
-
-## 📄 Licença
-
-Projeto desenvolvido para fins de estudo, evolução profissional e demonstração de habilidades técnicas.
+Distribuído sob a licença [MIT](LICENSE).

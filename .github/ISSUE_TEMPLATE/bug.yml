@@ -1,0 +1,48 @@
+name: Bug
+description: Algo não funciona como deveria.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Falhas de segurança **não** devem ser reportadas aqui: siga o [SECURITY.md](https://github.com/PabloHoDev/enterprise-workflow-engine/blob/main/SECURITY.md).
+  - type: textarea
+    id: comportamento
+    attributes:
+      label: O que acontece
+      description: Comportamento observado. Inclua mensagens de erro (sem dados sensíveis).
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que deveria acontecer
+    validations:
+      required: true
+  - type: textarea
+    id: reproducao
+    attributes:
+      label: Como reproduzir
+      description: Passos, requisição ou tela.
+      placeholder: |
+        1. Entrar como `manager`
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - API / backend
+        - Console web
+        - Segurança e identidade
+        - Banco e migrations
+        - CI / build
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão ou commit
+      placeholder: v0.1.0 ou SHA

@@ -6,6 +6,7 @@ import com.pablohenrique.workflowengine.execution.domain.ActorNotAuthorizedExcep
 import com.pablohenrique.workflowengine.execution.domain.InvalidWorkflowStatusException;
 import com.pablohenrique.workflowengine.execution.domain.RuleNotSatisfiedException;
 import com.pablohenrique.workflowengine.execution.domain.TransitionNotAvailableException;
+import com.pablohenrique.workflowengine.execution.domain.VariableOverwriteNotAllowedException;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -46,6 +47,13 @@ class WorkflowExceptionHandler {
     ProblemDetail ruleNotSatisfied(RuleNotSatisfiedException exception) {
         ProblemDetail problem = problem(HttpStatus.UNPROCESSABLE_CONTENT, "Rule not satisfied", exception);
         problem.setProperty("unsatisfiedRules", exception.unsatisfiedRules());
+        return problem;
+    }
+
+    @ExceptionHandler(VariableOverwriteNotAllowedException.class)
+    ProblemDetail variableOverwrite(VariableOverwriteNotAllowedException exception) {
+        ProblemDetail problem = problem(HttpStatus.UNPROCESSABLE_CONTENT, "Variable change not allowed", exception);
+        problem.setProperty("variables", exception.variables());
         return problem;
     }
 

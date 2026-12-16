@@ -25,7 +25,7 @@ registro completo, onde estão o contexto, as alternativas e as consequências.
 | Estilo arquitetural      | Modular Monolith + Clean Architecture, uma única unidade de deployment     | ADR-001  |
 | Estrutura de pacotes     | módulo primeiro, camadas dentro; módulos só se falam por `contract`        | ADR-002  |
 | Verificação dos limites  | testes de arquitetura (ArchUnit) a cada build                              | ADR-002  |
-| Stack                    | Java 25, Spring Boot 4.1, PostgreSQL 18, Flyway, Maven                     | ADR-003  |
+| Stack                    | Java 25, Spring Boot 4.2, PostgreSQL 18, Flyway, Maven                     | ADR-003  |
 | Modelo de persistência   | domínio puro; entidades JPA e adapters por módulo                          | ADR-004  |
 | Transações               | uma transação por caso de uso, na camada de aplicação                      | ADR-004  |
 | Concorrência             | lock otimista por aggregate; conflito retorna `409`                        | ADR-004  |

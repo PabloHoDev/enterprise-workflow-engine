@@ -36,7 +36,7 @@ Decisões estruturais ficam em `docs/adr/`; o resumo das decisões em vigor, em
 | DL-013 | 2026-10-02 | Auditoria de sucesso na mesma transação; de recusa, em transação própria                      | Sucesso só deve existir se a operação for efetivada; a recusa precisa sobreviver ao rollback. |
 | DL-014 | 2026-10-02 | Colunas `definition_key` e `definition_version_number` duplicadas em `workflow`               | Permitem listar e filtrar sem join; são imutáveis, então não divergem. |
 | DL-015 | 2026-10-02 | `audit_record` sem chaves estrangeiras                                                        | O módulo Audit não depende do modelo dos demais; o registro sobrevive ao recurso. |
-| DL-016 | 2026-10-02 | Testes de integração são ignorados, e não falham, sem Docker nem banco externo                | Permite build local em máquina sem Docker; o quality gate de cobertura impede que isso passe despercebido em CI. |
+| DL-016 | 2026-10-02 | ~~Testes de integração são ignorados, e não falham, sem Docker nem banco externo~~ (substituída por DL-029) | Permite build local em máquina sem Docker; o quality gate de cobertura impede que isso passe despercebido em CI. |
 | DL-017 | 2026-10-02 | Quality gate de cobertura em profile Maven ativado por `CI=true`                              | Consequência de DL-016: sem os testes de integração, a cobertura local não é representativa. |
 | DL-018 | 2026-10-02 | ArchUnit usado como biblioteca em testes JUnit comuns, sem o engine `archunit-junit5`         | Evita depender da compatibilidade do engine com a versão do JUnit Platform. |
 | DL-019 | 2026-10-02 | springdoc desabilitado no perfil `prod`                                                       | A documentação da API não deve ficar exposta publicamente por padrão. |
@@ -49,6 +49,9 @@ Decisões estruturais ficam em `docs/adr/`; o resumo das decisões em vigor, em
 | DL-026 | 2026-10-03 | Usuário do console guardado em estado do React, não no cache do TanStack Query                 | O cache notifica de forma assíncrona: após o logout, a tela de login ainda via o usuário anterior e voltava ao painel. Detectado nos testes end-to-end. |
 | DL-027 | 2026-10-03 | Itens de grid com `grid-cols-1` (colunas `minmax(0, 1fr)`)                                     | Conteúdo largo (diagrama) alargava a coluna e estourava a tela no celular. |
 | DL-028 | 2026-10-03 | Componentes de interface próprios sobre Tailwind, sem biblioteca de componentes                | Poucos componentes cobrem as telas; evita peso e estilo genérico (ADR-008 §3.4). |
+| DL-029 | 2026-10-03 | Testes de integração nunca são ignorados: Testcontainers com Docker, PostgreSQL embutido sem Docker, ou banco externo via `EWE_TEST_DB_URL` | Substitui DL-016. A suíte completa roda em qualquer máquina. O quality gate segue só em CI (DL-017) para não barrar ciclos locais com testes em andamento. |
+| DL-030 | 2026-12-16 | Backlog técnico e dívida técnica acompanhados em GitHub Issues (labels `enhancement` e `tech-debt`); os documentos ficam como catálogo com link para a issue | Um só lugar para acompanhar o andamento, ligado aos PRs por `Closes #N`. |
+| DL-031 | 2026-12-16 | Status do projeto consolidado no `ROADMAP.md`; removidos `backend-status.md`, `frontend-status.md` e `Stack_Consolidada.md` | Os arquivos de status repetiam o ROADMAP e estavam parados desde 03/10; a stack tem como fonte o ADR-003. |
 
 ---
 

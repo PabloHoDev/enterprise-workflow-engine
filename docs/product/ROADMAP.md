@@ -79,9 +79,9 @@ Capacidades que aproximam o sistema de um cenário corporativo real.
 - 🟡 Auditoria de operações, inclusive das recusadas e de autenticação (UC-011);
 - 🟡 Controle de concorrência otimista;
 - 🟡 Health checks, métricas e logs correlacionados;
-- ⚪ Login por OIDC com MFA e SSO (TB-013);
-- ⚪ Eventos de domínio e notificações (TB-004);
-- ⚪ Transições automáticas executadas pelo sistema (TB-003).
+- ⚪ Login por OIDC com MFA e SSO (TB-013, #71);
+- ⚪ Eventos de domínio e notificações (TB-004, #62);
+- ⚪ Transições automáticas executadas pelo sistema (TB-003, #61).
 
 ---
 
@@ -93,10 +93,10 @@ Preparação para uma versão estável e próxima de ambiente produtivo.
 
 - 🟡 Imagem Docker e ambiente local com Docker Compose;
 - 🟢 Pipeline de CI com testes, quality gate de cobertura e build da imagem (executada com sucesso);
-- 🟡 CI com testes do console e end-to-end em navegador real; CodeQL; Dependabot;
-- ⚪ Publicação da imagem em registry e deployment automatizado;
-- ⚪ Exportação de métricas e tracing (TB-005);
-- ⚪ Testes de carga e definição de objetivos de desempenho (RNF-011);
+- 🟢 CI com testes do console e end-to-end em navegador real, CodeQL, Dependabot e Gitleaks, com actions fixadas por SHA;
+- ⚪ Publicação da imagem em registry e deployment automatizado (TB-009, #67);
+- ⚪ Exportação de métricas e tracing (TB-005, #63);
+- ⚪ Testes de carga e definição de objetivos de desempenho (RNF-011, #66);
 - ⚪ Release 1.0.0.
 
 ---
@@ -131,10 +131,10 @@ ETAPA 02 — Segurança e Console
 
 ETAPA 03 — Evolução Corporativa
 │
-├── FASE 17 — Validação e release 0.1.0                🔲
-├── FASE 18 — OIDC, MFA e SSO                          ⚪
-├── FASE 19 — Transições automáticas e eventos         ⚪
-└── FASE 20 — Operação (métricas, tracing, deploy)     ⚪
+├── FASE 17 — Validação e release 0.1.0                🔲  #58
+├── FASE 18 — OIDC, MFA e SSO                          ⚪  #71
+├── FASE 19 — Transições automáticas e eventos         ⚪  #61, #62
+└── FASE 20 — Operação (métricas, tracing, deploy)     ⚪  #63, #67
 ```
 
 A FASE 07 definiu: stack tecnológica, Java/Spring Boot, Maven, estrutura inicial do projeto, estrutura de
@@ -145,14 +145,43 @@ base de testes, base Docker e base de qualidade.
 
 # 4. Próximos Passos
 
-1. **Validar as ETAPAS 01 e 02** conforme `docs/quality/CHECKLISTS.md` e aprovar ou registrar correções.
-2. **Acompanhar a CI** com os novos jobs (console, end-to-end, CodeQL).
-3. **Publicar a release 0.1.0** conforme `docs/releases/VERSIONING.md`.
-4. Priorizar os itens de `docs/product/TECHNICAL_BACKLOG.md` para a ETAPA 03.
+O andamento de cada item é acompanhado nas [issues do repositório](https://github.com/PabloHoDev/enterprise-workflow-engine/issues).
+
+1. **Fechar o padrão do repositório:** licença (#49), contribuição e templates (#54), documentação (#55),
+   formatação automática na CI (#56), proteção da `main` (#57) e recursos de segurança do GitHub (#45).
+2. **Validar as ETAPAS 01 e 02** conforme `docs/quality/CHECKLISTS.md`, incluindo a validação visual do
+   console (capturas em `docs/images/`), e aprovar ou registrar correções.
+3. **Publicar a release 0.1.0** (#58) conforme `docs/releases/VERSIONING.md`.
+4. **ETAPA 03:** priorizar OIDC/MFA (#71), transições automáticas (#61) e operação (#63, #67).
+
+## Portões de prontidão
+
+| Portão | Situação |
+| --- | --- |
+| Tabelas do modelo aprovado criadas por migrations | ✅ |
+| Controle de acesso testado (sessão, Basic, papel por endpoint e por Transition, CSRF) | ✅ |
+| Fluxo principal de ponta a ponta com banco real e no navegador | ✅ |
+| Achados da auditoria de segurança de 03/10 (A1–A4) resolvidos | ✅ |
+| Console responsivo, WCAG 2 AA, todos os estados tratados, sem regra de negócio na interface | ✅ |
+| Validação visual do console pelo responsável do projeto | ⏳ |
+| Aplicação publicada em ambiente remoto | ⏳ #67 |
 
 ---
 
 # 5. Histórico de Evolução
+
+## 2026-12-16
+
+- Revisão da documentação: status consolidado neste roadmap, backlog e dívida técnica migrados para
+  issues (#59 a #79), `CONTRIBUTING.md`, `CLAUDE.md` e templates de PR e de issue.
+
+## 2026-12-08
+
+- CI endurecida: actions fixadas por SHA, checkouts sem token gravado (#47) e Gitleaks em todo o
+  histórico (#39).
+- Alerta do CodeQL (XSS no erro 413) corrigido (#44); `SECURITY.md` com reporte privado (#48).
+- Arquivos gerados removidos do repositório (#37); Dependabot agrupado e com saltos principais controlados.
+- Vulnerabilidade alta do `react-router` corrigida (#25).
 
 ## 2026-10-03
 

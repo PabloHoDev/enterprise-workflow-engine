@@ -20,23 +20,23 @@ Prioridade: **Alta** (próxima etapa), **Média** (quando houver demanda), **Bai
 
 # 2. Itens
 
-| ID     | Item                                             | Prioridade | Origem                         |
-| ------ | ------------------------------------------------ | ---------- | ------------------------------ |
-| TB-001 | Consulta do History com paginação                | Média      | RF-016                         |
-| TB-002 | Rascunhos editáveis de versão                    | Baixa      | ADR-006 §2.2                   |
-| TB-003 | Transições automáticas executadas pelo sistema   | Alta       | UC-009 (ator System)           |
-| TB-004 | Eventos de domínio e notificações                | Média      | `ARCHITECTURE.md` §19          |
-| TB-005 | Exportação de métricas e tracing                 | Média      | RNF-004, `DEPLOYMENT.md` §14   |
-| TB-006 | Módulos Maven separados                          | Baixa      | ADR-002 §3.2                   |
-| TB-007 | Novos tipos de Rule                              | Média      | RNF-009                        |
-| TB-008 | Objetivos e testes de desempenho                 | Média      | RNF-011                        |
-| TB-009 | Publicação da imagem e deployment automatizado   | Alta       | `DEPLOYMENT.md` §17            |
-| TB-010 | Idempotência na criação de Workflows             | Média      | UC-006 (External System)       |
-| TB-011 | Prazos e expiração por State                     | Baixa      | —                              |
-| TB-012 | Validação das variáveis do Workflow              | Média      | UC-006 A2                      |
-| TB-013 | Login por OIDC, com MFA e SSO                     | Alta       | ADR-007, TD-001                |
-| TB-014 | Internacionalização do console                    | Baixa      | ADR-008                        |
-| TB-015 | Edição visual (arrastar e soltar) de definições   | Baixa      | REQUIREMENTS §8                |
+| ID     | Item                                             | Prioridade | Origem                         | Issue |
+| ------ | ------------------------------------------------ | ---------- | ------------------------------ | ----- |
+| TB-001 | Consulta do History com paginação                | Média      | RF-016                         | [#59](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/59) |
+| TB-002 | Rascunhos editáveis de versão                    | Baixa      | ADR-006 §2.2                   | [#60](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/60) |
+| TB-003 | Transições automáticas executadas pelo sistema   | Alta       | UC-009 (ator System)           | [#61](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/61) |
+| TB-004 | Eventos de domínio e notificações                | Média      | `ARCHITECTURE.md` §19          | [#62](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/62) |
+| TB-005 | Exportação de métricas e tracing                 | Média      | RNF-004, `DEPLOYMENT.md` §14   | [#63](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/63) |
+| TB-006 | Módulos Maven separados                          | Baixa      | ADR-002 §3.2                   | [#64](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/64) |
+| TB-007 | Novos tipos de Rule                              | Média      | RNF-009                        | [#65](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/65) |
+| TB-008 | Objetivos e testes de desempenho                 | Média      | RNF-011                        | [#66](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/66) |
+| TB-009 | Publicação da imagem e deployment automatizado   | Alta       | `DEPLOYMENT.md` §17            | [#67](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/67) |
+| TB-010 | Idempotência na criação de Workflows             | Média      | UC-006 (External System)       | [#68](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/68) |
+| TB-011 | Prazos e expiração por State                     | Baixa      | —                              | [#69](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/69) |
+| TB-012 | Validação das variáveis do Workflow              | Média      | UC-006 A2                      | [#70](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/70) |
+| TB-013 | Login por OIDC, com MFA e SSO                     | Alta       | ADR-007, TD-001                | [#71](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/71) |
+| TB-014 | Internacionalização do console                    | Baixa      | ADR-008                        | [#72](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/72) |
+| TB-015 | Edição visual (arrastar e soltar) de definições   | Baixa      | REQUIREMENTS §8                | [#73](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/73) |
 
 ---
 
@@ -123,7 +123,7 @@ continua fora do escopo dos requisitos.
 
 # 4. Como Adicionar um Item
 
-1. Use o próximo identificador `TB-NNN`.
-2. Descreva o que é e por que melhoraria o sistema.
-3. Indique a origem (requisito, ADR, documento) e a prioridade.
-4. Ao iniciar o trabalho, mova o item para o roadmap; ao concluir, remova-o daqui e registre no changelog.
+1. Abra uma issue com o template **Melhoria**, com o título `TB-NNN: ...` usando o próximo identificador.
+2. Acrescente a linha na tabela acima, com o link da issue, e o detalhamento abaixo.
+3. O andamento é acompanhado na issue; o PR que a resolve usa `Closes #N`.
+4. Ao concluir, remova o item daqui e registre a mudança no changelog.

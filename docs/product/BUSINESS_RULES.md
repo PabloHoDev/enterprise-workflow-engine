@@ -407,6 +407,15 @@ usuário.
 
 ---
 
+## BR-050 — Ação só acrescenta variáveis
+
+Uma ação pode acrescentar variáveis ao Workflow, mas não pode alterar uma variável que ele já tem, nem
+reenviando o mesmo valor. A ação é recusada (`422`) sem alterar o Workflow, e a recusa fica na auditoria.
+Sem essa regra, quem executa a ação trocaria o valor avaliado pelas Rules (por exemplo, o `amount` de uma
+compra acima do limite) e contornaria a regra. As variáveis acrescentadas ficam registradas na auditoria.
+
+---
+
 # 15. Invariantes do Domínio
 
 As seguintes condições devem permanecer verdadeiras durante toda a vida de um Workflow:
