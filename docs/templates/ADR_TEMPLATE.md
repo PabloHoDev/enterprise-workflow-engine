@@ -1,25 +1,25 @@
 # ADR-NNN — Título da decisão
 
-* **Status:** Proposed | Accepted | Deprecated | Superseded by ADR-NNN
-* **Date:** AAAA-MM-DD
-* **Decision Type:** Architecture | Technology | Domain | Security | Process
-* **Related:** documentos e ADRs relacionados
+* **Situação:** Proposto | Aceito | Obsoleto | Substituído pelo ADR-NNN
+* **Data:** AAAA-MM-DD
+* **Tipo de decisão:** Arquitetura | Tecnologia | Domínio | Segurança | Processo
+* **Relacionados:** documentos e ADRs relacionados
 
 ---
 
-## 1. Context
+## 1. Contexto
 
 Qual situação exige uma decisão? Quais forças, requisitos e restrições estão em jogo?
 
 ---
 
-## 2. Decision
+## 2. Decisão
 
 O que foi decidido, em termos afirmativos e verificáveis.
 
 ---
 
-## 3. Alternatives Considered
+## 3. Alternativas consideradas
 
 ### 3.1 Alternativa
 
@@ -29,7 +29,7 @@ Vantagens, desvantagens e o motivo da escolha ou rejeição.
 
 ---
 
-## 4. Consequences
+## 4. Consequências
 
 ### Positivas
 
