@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Console web do Enterprise Workflow Engine",
+  "license": "MIT",
   "engines": {
     "node": ">=22"
   },
