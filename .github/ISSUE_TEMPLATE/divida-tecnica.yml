@@ -1,0 +1,38 @@
+name: Dívida técnica
+description: Limitação conhecida, aceita conscientemente, que precisa ser registrada.
+labels: ["tech-debt"]
+body:
+  - type: textarea
+    id: descricao
+    attributes:
+      label: Descrição
+      description: O que está aquém do ideal.
+    validations:
+      required: true
+  - type: textarea
+    id: motivo
+    attributes:
+      label: Motivo
+      description: Por que foi aceita assim.
+    validations:
+      required: true
+  - type: textarea
+    id: impacto
+    attributes:
+      label: Impacto
+    validations:
+      required: true
+  - type: textarea
+    id: solucao
+    attributes:
+      label: Possível solução
+  - type: dropdown
+    id: prioridade
+    attributes:
+      label: Prioridade
+      options:
+        - Alta
+        - Média
+        - Baixa
+    validations:
+      required: true

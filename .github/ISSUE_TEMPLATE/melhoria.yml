@@ -1,0 +1,38 @@
+name: Melhoria
+description: Nova funcionalidade ou evolução de uma existente.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Problema ou necessidade
+      description: Quem precisa disso e por quê.
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Proposta
+    validations:
+      required: true
+  - type: textarea
+    id: aceite
+    attributes:
+      label: Critérios de aceite
+      placeholder: |
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: referencias
+    attributes:
+      label: Referências
+      description: Requisitos (RF/RNF), casos de uso (UC), regras (BR), ADRs relacionados.
+  - type: dropdown
+    id: adr
+    attributes:
+      label: Precisa de ADR?
+      options:
+        - Não
+        - Sim
+        - A avaliar
