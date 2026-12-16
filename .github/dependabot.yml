@@ -1,8 +1,12 @@
 # Atualizações de dependências e alertas de vulnerabilidade (docs/architecture/SECURITY.md).
+# O prefixo de commit segue Conventional Commits; o restante do título é traduzido para o
+# português pelo workflow titulo-dependabot.yml (ADR-009).
 version: 2
 updates:
   - package-ecosystem: maven
     directory: /
+    commit-message:
+      prefix: "chore(deps)"
     schedule:
       interval: weekly
     groups:
@@ -17,6 +21,8 @@ updates:
 
   - package-ecosystem: npm
     directory: /frontend
+    commit-message:
+      prefix: "chore(deps)"
     schedule:
       interval: weekly
     groups:
@@ -36,11 +42,15 @@ updates:
 
   - package-ecosystem: github-actions
     directory: /
+    commit-message:
+      prefix: "ci(deps)"
     schedule:
       interval: weekly
 
   - package-ecosystem: docker
     directory: /
+    commit-message:
+      prefix: "chore(deps)"
     schedule:
       interval: weekly
     ignore:
