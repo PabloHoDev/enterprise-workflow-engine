@@ -46,6 +46,11 @@ updates:
       prefix: "ci(deps)"
     schedule:
       interval: weekly
+    groups:
+      # Todos os passos do codeql-action precisam estar na mesma versão: com o init
+      # e o analyze em PRs separados, a análise falha nos dois.
+      codeql:
+        patterns: ["github/codeql-action*"]
 
   - package-ecosystem: docker
     directory: /
