@@ -70,7 +70,7 @@ public class WorkflowService {
                 () -> workflow.execute(action, variables, definition, actor, ruleEvaluator, clock.instant()));
         repository.save(workflow);
         audit(AuditEvent.success(actor.id(), "WORKFLOW_ACTION_EXECUTED", RESOURCE_TYPE, id.toString(),
-                action + ": " + previousState + " -> " + workflow.currentState()));
+                action + ": " + previousState + " -> " + workflow.currentState() + addedVariables(variables)));
         return workflow;
     }
 
@@ -127,6 +127,14 @@ public class WorkflowService {
             audit(AuditEvent.rejected(actor.id(), operation, RESOURCE_TYPE, workflowId.toString(), detail));
             throw rejection;
         }
+    }
+
+    /** Registra na auditoria quais variáveis a ação acrescentou (BR-050). */
+    private static String addedVariables(Map<String, Object> variables) {
+        if (variables == null || variables.isEmpty()) {
+            return "";
+        }
+        return "; variables added: " + String.join(", ", variables.keySet().stream().sorted().toList());
     }
 
     private void audit(AuditEvent event) {

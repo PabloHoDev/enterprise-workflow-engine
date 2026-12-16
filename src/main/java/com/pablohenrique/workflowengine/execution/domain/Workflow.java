@@ -74,8 +74,9 @@ public final class Workflow {
     }
 
     /**
-     * Executa a ação a partir do State atual (UC-009). As variáveis recebidas são combinadas às existentes
-     * antes da avaliação das Rules e só são mantidas se a Transition for efetivada.
+     * Executa a ação a partir do State atual (UC-009). As variáveis recebidas são acrescentadas às existentes
+     * antes da avaliação das Rules e só são mantidas se a Transition for efetivada. Uma ação não altera
+     * variável que o Workflow já tem (BR-050).
      */
     public void execute(String action, Map<String, Object> newVariables, VersionSnapshot definition, Actor actor,
                         RuleEvaluator ruleEvaluator, Instant now) {
@@ -90,6 +91,10 @@ public final class Workflow {
         }
         Map<String, Object> mergedVariables = new LinkedHashMap<>(variables);
         if (newVariables != null) {
+            List<String> overwritten = newVariables.keySet().stream().filter(variables::containsKey).sorted().toList();
+            if (!overwritten.isEmpty()) {
+                throw new VariableOverwriteNotAllowedException(action, overwritten);
+            }
             mergedVariables.putAll(newVariables);
         }
         RuleEvaluationResult evaluation = ruleEvaluator.evaluate(transition.rules(), mergedVariables);
