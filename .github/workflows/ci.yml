@@ -99,7 +99,9 @@ jobs:
     needs: [backend, frontend]
     services:
       postgres:
-        image: postgres:18-alpine
+        # Espelho público do Docker Hub (Google): os runners baixam do Docker Hub de forma anônima e dividem
+        # o limite de downloads, que deixava a CI vermelha (#121).
+        image: mirror.gcr.io/library/postgres:18-alpine
         env:
           POSTGRES_DB: workflow_engine
           POSTGRES_USER: workflow
@@ -170,6 +172,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # O Docker do runner passa a buscar no espelho público do Docker Hub (Google) as imagens base e o frontend
+      # do Dockerfile; se o espelho não tiver a imagem, ele volta ao Docker Hub (#121).
+      - name: Usa o espelho do Docker Hub
+        run: |
+          echo '{"registry-mirrors": ["https://mirror.gcr.io"]}' | sudo tee /etc/docker/daemon.json
+          sudo systemctl restart docker
+          docker info --format '{{.RegistryConfig.Mirrors}}'
 
       - name: Build da imagem
         run: docker build -t enterprise-workflow-engine:${{ github.sha }} .
