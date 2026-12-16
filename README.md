@@ -5,14 +5,21 @@
 [![CI](https://github.com/PabloHoDev/enterprise-workflow-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/PabloHoDev/enterprise-workflow-engine/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/PabloHoDev/enterprise-workflow-engine/actions/workflows/codeql.yml/badge.svg)](https://github.com/PabloHoDev/enterprise-workflow-engine/actions/workflows/codeql.yml)
 ![Java 25](https://img.shields.io/badge/Java-25-informational)
-![Spring Boot 4.1](https://img.shields.io/badge/Spring%20Boot-4.1-informational)
+![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-informational)
+![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-informational)
 ![React 19](https://img.shields.io/badge/React-19-informational)
+![TypeScript 6](https://img.shields.io/badge/TypeScript-6-informational)
+![Vite 8](https://img.shields.io/badge/Vite-8-informational)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind%20CSS-4-informational)
 
 ## Visão geral
 
 O **Enterprise Workflow Engine** é um motor de workflow: transforma processos de negócio — aprovações,
 solicitações, validações — em fluxos executáveis, versionados e auditáveis, operados por um console web
 ou integrados por uma API REST.
+
+É um projeto **fullstack**: o backend em Java 25 com Spring Boot e PostgreSQL, e o console em React 19 com
+TypeScript, servido pela própria aplicação na mesma origem.
 
 Você descreve o processo (estados, transições, quem pode agir e sob quais condições) e o motor garante que
 cada execução siga exatamente o que foi definido, registrando tudo o que acontece.
@@ -186,6 +193,27 @@ contract/  →  domain/  →  application/  →  infrastructure/  +  interfaces/
 - Módulos só se comunicam por **contratos públicos** (`contract`).
 - Esses limites são **verificados a cada build** por testes de arquitetura (ArchUnit).
 
+### Console web
+
+SPA em React 19 + TypeScript, compilada pelo Vite e empacotada no JAR: em produção, a API e o console
+saem do mesmo endereço, sem CORS (ADR-008).
+
+```text
+frontend/src
+├── api/          cliente HTTP tipado (envia o token CSRF, traduz Problem Details em erros)
+├── auth/         sessão do usuário e rotas protegidas por papel
+├── features/     uma pasta por tela: dashboard, workflows, definitions, audit, users, profile, auth
+├── components/   componentes visuais reutilizáveis
+└── lib/          funções puras (variáveis, formatação), testadas isoladamente
+```
+
+- Os dados do servidor ficam no **TanStack Query** (cache, recarga e estado de carregamento). A URL guarda
+  os filtros, então uma lista filtrada pode ser compartilhada.
+- A autenticação é por **sessão em cookie HttpOnly + CSRF**: o JavaScript nunca toca na senha nem num token.
+- O console só **esconde** o que o papel não permite. Quem **decide** é sempre a API, que confere tudo de novo.
+- Acessibilidade WCAG 2 AA verificada pelo axe nos testes de navegador, com tema claro/escuro e layout para
+  celular.
+
 Detalhes: [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) ·
 [MODULES.md](docs/architecture/MODULES.md) · [decisões em vigor](docs/architecture/DECISIONS.md) ·
 [ADRs](docs/adr/README.md)
@@ -194,18 +222,35 @@ Detalhes: [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) ·
 
 ## Tecnologias
 
-| Área            | Tecnologia                                              |
-| --------------- | ------------------------------------------------------- |
-| Linguagem       | Java 25                                                 |
-| Framework       | Spring Boot 4.1 (Web MVC, Data JPA, Security, Actuator) |
-| Banco de dados  | PostgreSQL 18, migrations com Flyway                    |
-| API             | REST, OpenAPI (springdoc), Problem Details (RFC 9457)   |
+**Backend**
+
+| Área            | Tecnologia                                                         |
+| --------------- | ------------------------------------------------------------------ |
+| Linguagem       | Java 25                                                            |
+| Framework       | Spring Boot 4.2 (Web MVC, Data JPA, Security, Session JDBC, Actuator) |
+| Banco de dados  | PostgreSQL 18, migrations com Flyway                               |
+| API             | REST, OpenAPI (springdoc), Problem Details (RFC 9457)              |
 | Testes          | JUnit, AssertJ, MockMvc, Testcontainers, Embedded PostgreSQL, ArchUnit |
-| Qualidade       | JaCoCo (mínimo de 80% de linhas em CI)                  |
-| Console web     | React 19, TypeScript, Vite, TanStack Query, React Router, Tailwind CSS 4 |
-| Testes do console | Vitest, Testing Library, Playwright, axe (acessibilidade) |
+| Cobertura       | JaCoCo (mínimo de 80% de linhas na CI)                             |
+
+**Console web** (`frontend/`)
+
+| Área            | Tecnologia                                                         |
+| --------------- | ------------------------------------------------------------------ |
+| Linguagem       | TypeScript 6                                                       |
+| Interface       | React 19, React Router 8, ícones Lucide                            |
+| Dados do servidor | TanStack Query 5                                                 |
+| Estilo          | Tailwind CSS 4, tema claro/escuro                                  |
+| Build           | Vite 8                                                             |
+| Qualidade       | ESLint (typescript-eslint, regras de hooks)                        |
+| Testes          | Vitest, Testing Library, Playwright (navegador real), axe (acessibilidade) |
+
+**Segurança e entrega**
+
+| Área            | Tecnologia                                                         |
+| --------------- | ------------------------------------------------------------------ |
 | Segurança       | Spring Security (sessão JDBC, CSRF, BCrypt), CodeQL, Gitleaks, Dependabot |
-| Infraestrutura  | Docker, Docker Compose, GitHub Actions                  |
+| Infraestrutura  | Docker, Docker Compose, GitHub Actions                             |
 
 ---
 
