@@ -5,14 +5,21 @@
 [![CI](https://github.com/PabloHoDev/enterprise-workflow-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/PabloHoDev/enterprise-workflow-engine/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/PabloHoDev/enterprise-workflow-engine/actions/workflows/codeql.yml/badge.svg)](https://github.com/PabloHoDev/enterprise-workflow-engine/actions/workflows/codeql.yml)
 ![Java 25](https://img.shields.io/badge/Java-25-informational)
-![Spring Boot 4.1](https://img.shields.io/badge/Spring%20Boot-4.1-informational)
+![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-informational)
+![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-informational)
 ![React 19](https://img.shields.io/badge/React-19-informational)
+![TypeScript 6](https://img.shields.io/badge/TypeScript-6-informational)
+![Vite 8](https://img.shields.io/badge/Vite-8-informational)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind%20CSS-4-informational)
 
 ## Visão geral
 
 O **Enterprise Workflow Engine** é um motor de workflow: transforma processos de negócio — aprovações,
 solicitações, validações — em fluxos executáveis, versionados e auditáveis, operados por um console web
 ou integrados por uma API REST.
+
+É um projeto **fullstack**: o backend em Java 25 com Spring Boot e PostgreSQL, e o console em React 19 com
+TypeScript, servido pela própria aplicação na mesma origem.
 
 Você descreve o processo (estados, transições, quem pode agir e sob quais condições) e o motor garante que
 cada execução siga exatamente o que foi definido, registrando tudo o que acontece.
@@ -186,26 +193,47 @@ contract/  →  domain/  →  application/  →  infrastructure/  +  interfaces/
 - Módulos só se comunicam por **contratos públicos** (`contract`).
 - Esses limites são **verificados a cada build** por testes de arquitetura (ArchUnit).
 
+### Console web
+
+SPA em React 19 + TypeScript, compilada pelo Vite e empacotada no JAR: em produção, a API e o console
+saem do mesmo endereço, sem CORS (ADR-008).
+
+```text
+frontend/src
+├── api/          cliente HTTP tipado (envia o token CSRF, traduz Problem Details em erros)
+├── auth/         sessão do usuário e rotas protegidas por papel
+├── features/     uma pasta por tela: dashboard, workflows, definitions, audit, users, profile, auth
+├── components/   componentes visuais reutilizáveis
+└── lib/          funções puras (variáveis, formatação), testadas isoladamente
+```
+
+- Os dados do servidor ficam no **TanStack Query** (cache, recarga e estado de carregamento). A URL guarda
+  os filtros, então uma lista filtrada pode ser compartilhada.
+- A autenticação é por **sessão em cookie HttpOnly + CSRF**: o JavaScript nunca toca na senha nem num token.
+- O console só **esconde** o que o papel não permite. Quem **decide** é sempre a API, que confere tudo de novo.
+- Acessibilidade WCAG 2 AA verificada pelo axe nos testes de navegador, com tema claro/escuro e layout para
+  celular.
+
 Detalhes: [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) ·
 [MODULES.md](docs/architecture/MODULES.md) · [decisões em vigor](docs/architecture/DECISIONS.md) ·
 [ADRs](docs/adr/README.md)
 
 ---
 
-## Tecnologias
+## Stack
 
-| Área            | Tecnologia                                              |
-| --------------- | ------------------------------------------------------- |
-| Linguagem       | Java 25                                                 |
-| Framework       | Spring Boot 4.1 (Web MVC, Data JPA, Security, Actuator) |
-| Banco de dados  | PostgreSQL 18, migrations com Flyway                    |
-| API             | REST, OpenAPI (springdoc), Problem Details (RFC 9457)   |
-| Testes          | JUnit, AssertJ, MockMvc, Testcontainers, Embedded PostgreSQL, ArchUnit |
-| Qualidade       | JaCoCo (mínimo de 80% de linhas em CI)                  |
-| Console web     | React 19, TypeScript, Vite, TanStack Query, React Router, Tailwind CSS 4 |
-| Testes do console | Vitest, Testing Library, Playwright, axe (acessibilidade) |
-| Segurança       | Spring Security (sessão JDBC, CSRF, BCrypt), CodeQL, Gitleaks, Dependabot |
-| Infraestrutura  | Docker, Docker Compose, GitHub Actions                  |
+| Camada | Em uso | Planejado |
+| --- | --- | --- |
+| **Linguagem** | Java 25 no backend; TypeScript 6 em modo estrito no console | |
+| **Backend** | Spring Boot 4.2 (Web MVC, Data JPA, Security, Session JDBC, Actuator); Modular Monolith com limites verificados por ArchUnit | Eventos de domínio com padrão outbox ([#62](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/62)) |
+| **API** | REST versionada, OpenAPI (springdoc) e Swagger UI, erros em Problem Details (RFC 9457) | |
+| **Banco** | PostgreSQL 18 com migrations Flyway; PostgreSQL embutido no desenvolvimento e nos testes, sem Docker | Usuários separados para migração e aplicação ([#110](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/110)) |
+| **Console web** | React 19, React Router 8, TanStack Query 5, Tailwind CSS 4, ícones Lucide; build com Vite 8, servido pela própria aplicação | |
+| **Autenticação** | Sessão em cookie HttpOnly + CSRF no console; HTTP Basic nas integrações; senhas com BCrypt e bloqueio por tentativas | Login por OIDC com MFA e SSO ([#71](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/71)) |
+| **Testes** | Backend: JUnit, AssertJ, MockMvc, Testcontainers, ArchUnit, JaCoCo (mínimo de 80%). Console: Vitest, Testing Library, Playwright em navegador real, axe (WCAG 2 AA) | |
+| **Qualidade** | ESLint, GitHub Actions com 8 verificações obrigatórias, CodeQL, Gitleaks, Dependabot | Formatação automática com Spotless e Prettier ([#56](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/56)) |
+| **Observabilidade** | Actuator (health e métricas restritas a `ADMIN`), id de requisição nos logs | Exportação de métricas (Prometheus/OTLP) e tracing ([#63](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/63)) |
+| **Entrega** | Imagem Docker construída na CI, Docker Compose para rodar tudo localmente | Publicação em registry e deploy automatizado ([#67](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/67)) |
 
 ---
 
