@@ -1,0 +1,42 @@
+name: Título dos PRs do Dependabot
+
+# O Dependabot só escreve títulos em inglês. Como o merge é por squash, o título vira o commit
+# na main; este workflow o traduz para Conventional Commits em português (ADR-009).
+#
+# pull_request_target roda com o código da main, nunca com o do PR, e só edita o título.
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+jobs:
+  traduz:
+    name: Traduz o título
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      - name: Traduz e aplica
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMERO: ${{ github.event.pull_request.number }}
+          TITULO: ${{ github.event.pull_request.title }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          novo="$(bash .github/scripts/titulo-dependabot.sh "$TITULO" "$BRANCH")"
+          if [ -z "$novo" ]; then
+            echo "::warning::Formato de título não reconhecido, mantido: $TITULO"
+          elif [ "$novo" != "$TITULO" ]; then
+            gh pr edit "$NUMERO" --title "$novo"
+            echo "Título: $novo"
+          fi
