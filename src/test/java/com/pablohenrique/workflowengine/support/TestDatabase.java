@@ -11,8 +11,9 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  * <ol>
  *   <li>banco existente e descartável, se {@code EWE_TEST_DB_URL} estiver definida
  *       (com {@code EWE_TEST_DB_USERNAME} e {@code EWE_TEST_DB_PASSWORD});</li>
- *   <li>container (Testcontainers), se houver Docker, como no CI;</li>
- *   <li>PostgreSQL embutido ({@link EmbeddedDatabase}), sem Docker ou com {@code EWE_TEST_DB=embedded}.</li>
+ *   <li>container (Testcontainers), se houver Docker;</li>
+ *   <li>PostgreSQL embutido ({@link EmbeddedDatabase}), sem Docker ou com {@code EWE_TEST_DB=embedded},
+ *       como na CI (#121).</li>
  * </ol>
  *
  * Os testes de integração rodam sempre; nenhuma das opções exige instalação manual.

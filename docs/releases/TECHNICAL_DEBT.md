@@ -18,16 +18,16 @@ limitações do que existe ficam em `docs/product/TECHNICAL_BACKLOG.md`.
 
 # 2. Resumo
 
-| ID     | Item                                                        | Prioridade | Situação  |
-| ------ | ----------------------------------------------------------- | ---------- | --------- |
-| TD-001 | Sem MFA nem SSO                                             | Média      | Aberto (reduzido em 2026-10-03) |
-| TD-002 | Requisições anônimas recusadas (`401`) não são auditadas    | Baixa      | Aberto (reduzido em 2026-10-03) |
-| TD-004 | History carregado por inteiro a cada operação               | Média      | Aberto    |
-| TD-005 | Aggregate de definição carrega todas as versões             | Baixa      | Aberto    |
-| TD-007 | Validação local feita em JDK 27, não no JDK 25 alvo         | Baixa      | Aberto    |
-| TD-009 | Limite de falhas de login por IP local à instância          | Média      | Aberto    |
-| TD-010 | Conflitos de concorrência (`409`) não são auditados         | Baixa      | Aberto    |
-| TD-011 | Dados dos testes de integração e end-to-end se acumulam     | Baixa      | Aberto    |
+| ID     | Item                                                        | Prioridade | Situação  | Issue |
+| ------ | ----------------------------------------------------------- | ---------- | --------- | ----- |
+| TD-001 | Sem MFA nem SSO                                             | Média      | Aberto (reduzido em 2026-10-03) | [#71](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/71) |
+| TD-002 | Requisições anônimas recusadas (`401`) não são auditadas    | Baixa      | Aberto (reduzido em 2026-10-03) | [#74](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/74) |
+| TD-004 | History carregado por inteiro a cada operação               | Média      | Aberto    | [#59](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/59) |
+| TD-005 | Aggregate de definição carrega todas as versões             | Baixa      | Aberto    | [#75](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/75) |
+| TD-007 | Validação local feita em JDK 27, não no JDK 25 alvo         | Baixa      | Aberto    | [#76](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/76) |
+| TD-009 | Limite de falhas de login por IP local à instância          | Média      | Aberto    | [#77](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/77) |
+| TD-010 | Conflitos de concorrência (`409`) não são auditados         | Baixa      | Aberto    | [#78](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/78) |
+| TD-011 | Dados dos testes de integração e end-to-end se acumulam     | Baixa      | Aberto    | [#79](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/79) |
 
 Resolvidos em 2026-10-03:
 
@@ -117,6 +117,8 @@ Resolvidos em 2026-10-03:
 
 # 4. Como Registrar um Item
 
-1. Use o próximo identificador `TD-NNN`.
-2. Preencha descrição, motivo, impacto, prioridade e possível solução.
+1. Abra uma issue com o template **Dívida técnica** (label `tech-debt`), com o título `TD-NNN: ...` usando
+   o próximo identificador.
+2. Acrescente a linha no resumo, com o link da issue, e o detalhamento abaixo: descrição, motivo, impacto,
+   prioridade e possível solução.
 3. Ao resolver, mova o item para a tabela de resolvidos e registre a mudança em `docs/releases/CHANGELOG.md`.

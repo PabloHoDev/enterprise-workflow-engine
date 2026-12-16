@@ -177,7 +177,9 @@ Criação — usa a versão ativa da definição:
 { "definitionKey": "purchase-approval", "variables": { "amount": 15000 } }
 ```
 
-Execução de ação — as variáveis enviadas são combinadas às existentes antes da avaliação das Rules:
+Execução de ação — as variáveis enviadas são acrescentadas às existentes antes da avaliação das Rules. Uma
+variável que o Workflow já tem não pode ser alterada (BR-050): a resposta é `422` com o título
+`Variable change not allowed` e a lista das variáveis em `variables`:
 
 ```json
 { "action": "approve", "variables": { "note": "dentro do orçamento" } }
