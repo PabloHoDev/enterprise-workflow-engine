@@ -76,7 +76,7 @@ class WorkflowApiIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.content[*].outcome", everyItem(is("SUCCESS"))))
                 .andExpect(jsonPath("$.content[3].actorId").value("manager"))
                 .andExpect(jsonPath("$.content[3].detail")
-                        .value("send-to-finance: PENDING_APPROVAL -> FINANCIAL_VALIDATION"));
+                        .value("send-to-finance: PENDING_APPROVAL -> FINANCIAL_VALIDATION; variables added: managerNote"));
     }
 
     @Test
@@ -166,20 +166,6 @@ class WorkflowApiIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.content", hasSize(1)))
                 .andExpect(jsonPath("$.content[0].detail",
                         org.hamcrest.Matchers.containsString("cannot change existing variables: amount")));
-    }
-
-    @Test
-    void addedVariablesAreKeptAndAudited() throws Exception {
-        String id = workflowPendingApproval(activeDefinition(), 15000);
-
-        postJson(WORKFLOWS + "/" + id + "/actions", manager(),
-                "{\"action\": \"send-to-finance\", \"variables\": {\"managerNote\": \"ok\"}}")
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.variables.managerNote").value("ok"));
-
-        get_(AUDIT + "?resourceId=" + id + "&outcome=SUCCESS&operation=WORKFLOW_ACTION_EXECUTED", admin())
-                .andExpect(jsonPath("$.content[*].detail", hasItem(
-                        "send-to-finance: PENDING_APPROVAL -> FINANCIAL_VALIDATION; variables added: managerNote")));
     }
 
     @Test
