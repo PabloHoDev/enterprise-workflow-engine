@@ -177,7 +177,9 @@ jobs:
       # do Dockerfile; se o espelho não tiver a imagem, ele volta ao Docker Hub (#121).
       - name: Usa o espelho do Docker Hub
         run: |
-          echo '{"registry-mirrors": ["https://mirror.gcr.io"]}' | sudo tee /etc/docker/daemon.json
+          config=/etc/docker/daemon.json
+          current=$(sudo cat "$config" 2>/dev/null || echo '{}')
+          echo "$current" | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' | sudo tee "$config"
           sudo systemctl restart docker
           docker info --format '{{.RegistryConfig.Mirrors}}'
 
