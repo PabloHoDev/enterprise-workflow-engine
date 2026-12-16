@@ -72,9 +72,11 @@ Os testes de integração precisam de um PostgreSQL, iniciado uma vez e comparti
 
 1. **Banco externo**, se `EWE_TEST_DB_URL` estiver definida (com `EWE_TEST_DB_USERNAME` e
    `EWE_TEST_DB_PASSWORD`). O banco deve ser descartável.
-2. **Testcontainers**, se houver Docker: um container `postgres:18-alpine`. É o caminho do CI.
+2. **Testcontainers**, se houver Docker: um container `postgres:18-alpine`.
 3. **PostgreSQL embutido** (`io.zonky.test:embedded-postgres`, binários 18.x), sem Docker, ou quando
    `EWE_TEST_DB=embedded` está definida. É um processo nativo iniciado pela JVM, com UTF-8 e locale `C`.
+   É o caminho da CI: os binários vêm do Maven Central, e a CI não depende do limite de downloads do
+   Docker Hub, que a deixou vermelha sem nenhuma mudança no código (#121).
 
 Os testes de integração nunca são ignorados por falta de banco: `./mvnw verify` executa a suíte completa
 em qualquer máquina com JDK.
