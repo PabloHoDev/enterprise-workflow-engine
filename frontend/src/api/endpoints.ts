@@ -19,6 +19,16 @@ import type {
 
 const V1 = '/api/v1'
 
+/**
+ * Codifica um valor (id da URL da página, chave, nome de usuário) como um único segmento de caminho, para que
+ * ele não mude o endpoint chamado (client-side path traversal, #111). "." e ".." passariam intactos pelo
+ * encodeURIComponent e seriam resolvidos pelo navegador como "este nível" e "nível acima".
+ */
+export function segment(value: string): string {
+  const encoded = encodeURIComponent(value)
+  return value === '.' || value === '..' ? encoded.replaceAll('.', '%2E') : encoded
+}
+
 export const authApi = {
   me: () => api.get<Me>(`${V1}/auth/me`),
   login: (username: string, password: string) =>
@@ -30,17 +40,17 @@ export const authApi = {
 
 export const definitionsApi = {
   list: (page = 0, size = 20) => api.get<Page<DefinitionSummary>>(`${V1}/workflow-definitions${query({ page, size })}`),
-  get: (key: string) => api.get<Definition>(`${V1}/workflow-definitions/${encodeURIComponent(key)}`),
+  get: (key: string) => api.get<Definition>(`${V1}/workflow-definitions/${segment(key)}`),
   version: (key: string, number: number) =>
-    api.get<Version>(`${V1}/workflow-definitions/${encodeURIComponent(key)}/versions/${number}`),
+    api.get<Version>(`${V1}/workflow-definitions/${segment(key)}/versions/${number}`),
   create: (body: { key: string; name: string; description: string | null } & VersionStructure) =>
     api.post<Definition>(`${V1}/workflow-definitions`, body),
   addVersion: (key: string, body: VersionStructure) =>
-    api.post<Version>(`${V1}/workflow-definitions/${encodeURIComponent(key)}/versions`, body),
+    api.post<Version>(`${V1}/workflow-definitions/${segment(key)}/versions`, body),
   activate: (key: string, number: number) =>
-    api.post<Version>(`${V1}/workflow-definitions/${encodeURIComponent(key)}/versions/${number}/activate`),
+    api.post<Version>(`${V1}/workflow-definitions/${segment(key)}/versions/${number}/activate`),
   deactivate: (key: string, number: number) =>
-    api.post<Version>(`${V1}/workflow-definitions/${encodeURIComponent(key)}/versions/${number}/deactivate`),
+    api.post<Version>(`${V1}/workflow-definitions/${segment(key)}/versions/${number}/deactivate`),
 }
 
 export interface WorkflowFilters {
@@ -54,15 +64,15 @@ export const workflowsApi = {
   list: ({ definitionKey, status, page = 0, size = 20 }: WorkflowFilters) =>
     api.get<Page<WorkflowSummary>>(`${V1}/workflows${query({ definitionKey, status, page, size, sort: 'createdAt,desc' })}`),
   counts: () => api.get<WorkflowCounts>(`${V1}/workflows/summary`),
-  get: (id: string) => api.get<Workflow>(`${V1}/workflows/${id}`),
-  history: (id: string) => api.get<HistoryEntry[]>(`${V1}/workflows/${id}/history`),
-  availableActions: (id: string) => api.get<AvailableAction[]>(`${V1}/workflows/${id}/actions`),
+  get: (id: string) => api.get<Workflow>(`${V1}/workflows/${segment(id)}`),
+  history: (id: string) => api.get<HistoryEntry[]>(`${V1}/workflows/${segment(id)}/history`),
+  availableActions: (id: string) => api.get<AvailableAction[]>(`${V1}/workflows/${segment(id)}/actions`),
   create: (definitionKey: string, variables: Record<string, unknown>) =>
     api.post<Workflow>(`${V1}/workflows`, { definitionKey, variables }),
-  start: (id: string) => api.post<Workflow>(`${V1}/workflows/${id}/start`),
+  start: (id: string) => api.post<Workflow>(`${V1}/workflows/${segment(id)}/start`),
   execute: (id: string, action: string, variables: Record<string, unknown>) =>
-    api.post<Workflow>(`${V1}/workflows/${id}/actions`, { action, variables }),
-  cancel: (id: string, reason: string | null) => api.post<Workflow>(`${V1}/workflows/${id}/cancel`, { reason }),
+    api.post<Workflow>(`${V1}/workflows/${segment(id)}/actions`, { action, variables }),
+  cancel: (id: string, reason: string | null) => api.post<Workflow>(`${V1}/workflows/${segment(id)}/cancel`, { reason }),
 }
 
 export interface AuditFilters {
@@ -85,8 +95,8 @@ export const usersApi = {
   create: (body: { username: string; displayName: string; password: string; roles: string[] }) =>
     api.post<User>(`${V1}/users`, body),
   update: (username: string, body: { displayName: string; roles: string[]; enabled: boolean }) =>
-    api.put<User>(`${V1}/users/${encodeURIComponent(username)}`, body),
+    api.put<User>(`${V1}/users/${segment(username)}`, body),
   resetPassword: (username: string, newPassword: string) =>
-    api.post<void>(`${V1}/users/${encodeURIComponent(username)}/password`, { newPassword }),
-  unlock: (username: string) => api.post<User>(`${V1}/users/${encodeURIComponent(username)}/unlock`),
+    api.post<void>(`${V1}/users/${segment(username)}/password`, { newPassword }),
+  unlock: (username: string) => api.post<User>(`${V1}/users/${segment(username)}/unlock`),
 }

@@ -2,8 +2,12 @@ package com.pablohenrique.workflowengine;
 
 import com.pablohenrique.workflowengine.support.AbstractIntegrationTest;
 import org.junit.jupiter.api.Test;
+import org.springframework.web.bind.annotation.GetMapping;
+
+import java.util.Arrays;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -21,6 +25,24 @@ class WebConsoleIntegrationTest extends AbstractIntegrationTest {
                     .andExpect(header().string("Cache-Control", containsString("no-store")))
                     .andExpect(content().string(containsString("<div id=\"root\">")));
         }
+    }
+
+    @Test
+    void everyConsoleRouteIsReachableWithoutAuthentication() throws Exception {
+        // A lista da cadeia de segurança precisa acompanhar as rotas do WebConsoleController.
+        String[] routes = Class.forName("com.pablohenrique.workflowengine.infrastructure.web.WebConsoleController")
+                .getDeclaredMethod("index").getAnnotation(GetMapping.class).value();
+        for (String route : Arrays.stream(routes).map(r -> r.replace("/**", "/x")).toList()) {
+            mockMvc.perform(get(route).accept("text/html")).andExpect(status().isOk());
+        }
+    }
+
+    @Test
+    void pathsOutsideTheConsoleAndTheApiAreDeniedByDefault() throws Exception {
+        mockMvc.perform(get("/index.html")).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/qualquer-caminho")).andExpect(status().isUnauthorized());
+        get_("/qualquer-caminho", user()).andExpect(status().isForbidden());
+        mockMvc.perform(get("/favicon.svg")).andExpect(status().is(not(401)));
     }
 
     @Test

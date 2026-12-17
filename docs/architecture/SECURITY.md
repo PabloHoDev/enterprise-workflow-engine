@@ -117,7 +117,12 @@ produção o gateway deve aplicar o próprio limite (§9, TD-009).
 | `POST /api/v1/workflow-definitions/**`               | `ADMIN`                            |
 | `/api/v1/audit-records/**`, `/api/v1/users/**`       | `ADMIN`                            |
 | demais `/api/**`                                     | autenticado                        |
-| demais caminhos (arquivos e rotas do console)        | público — não contêm dados         |
+| `GET` nas rotas do console, `/assets/**`, `/favicon.svg` | público — não contêm dados     |
+| qualquer outro caminho                               | negado (`401` anônimo, `403` autenticado) |
+
+A cadeia nega por padrão: um caminho novo só fica acessível depois de liberado de forma explícita. As rotas
+do console ficam na `SecurityConfiguration` e no `WebConsoleController`, e um teste confere que as duas
+listas batem.
 
 ## 5.2 Por Transition
 
@@ -159,7 +164,9 @@ conveniência: toda proteção efetiva está na API, que recusa com `403`.
 
 O console não usa `dangerouslySetInnerHTML`, não carrega recursos de terceiros e trata todo dado da API
 como texto (o React escapa por padrão). O destino após o login só aceita caminhos internos (sem
-redirecionamento aberto).
+redirecionamento aberto). Todo valor posto no caminho de uma chamada à API (id vindo da URL da página, chave,
+nome de usuário) passa por `segment()`, que o codifica como um único segmento: um id como `../users` não
+troca o endpoint chamado (client-side path traversal).
 
 ---
 
