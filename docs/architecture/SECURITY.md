@@ -46,11 +46,11 @@ Navegador (console)                         Sistema integrado
 | --------------------- | -------------------------------------------------------------------------------------- |
 | Armazenamento         | tabela `app_user`; senha apenas como hash BCrypt (`{bcrypt}…`)                          |
 | Nome de usuário       | 3 a 64 caracteres: minúsculas, dígitos, `.`, `_`, `-`                                  |
-| Política de senha     | mínimo 12 e máximo 128 caracteres; sem repetição trivial; sem conter o usuário (NIST SP 800-63B) |
+| Política de senha     | mínimo 12 e máximo 128 caracteres; sem repetição trivial; sem conter o usuário; fora da lista local de senhas comuns e vazadas (NIST SP 800-63B) |
 | Bloqueio              | 5 senhas erradas consecutivas → 15 minutos bloqueada; desbloqueio pelo administrador    |
 | Administração         | sempre existe ao menos um administrador ativo; ninguém remove o próprio acesso de administrador |
 | Revogação             | mudança de papéis, desativação, redefinição ou troca de senha encerram todas as sessões |
-| Contas iniciais       | `workflow-engine.identity.seed-users`; a aplicação não inicia sem um administrador ativo |
+| Contas iniciais       | `workflow-engine.identity.seed-users`; a aplicação não inicia sem um administrador ativo; senha em texto ou `{bcrypt}…`, e `{noop}` só nos testes (DL-034) |
 
 Contas iniciais em produção:
 
@@ -59,6 +59,10 @@ WORKFLOW_ENGINE_IDENTITY_SEED_USERS_0_USERNAME=admin
 WORKFLOW_ENGINE_IDENTITY_SEED_USERS_0_PASSWORD=<senha forte ou {bcrypt}…>
 WORKFLOW_ENGINE_IDENTITY_SEED_USERS_0_ROLES=ADMIN,USER
 ```
+
+Qualquer outro formato de hash (`{noop}`, `{sha256}`, `{MD5}`…) impede a aplicação de subir. A lista de senhas
+comuns fica em `identity/domain/common-passwords.txt` (recursos): 1.379 senhas de 12 caracteres ou mais do
+SecLists (licença MIT); as menores já são recusadas pelo comprimento.
 
 A senha em texto é cifrada na primeira inicialização; depois disso, a variável pode ser removida.
 

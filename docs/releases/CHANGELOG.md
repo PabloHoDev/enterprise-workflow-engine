@@ -13,6 +13,9 @@ Conteúdo previsto para a versão `0.1.0`.
 
 ### Segurança — 2026-12-17
 
+- A política de senha passa a recusar senhas comuns e vazadas, a partir de uma lista local (NIST SP 800-63B).
+  As contas iniciais da configuração só aceitam senha em texto ou `{bcrypt}`: `{noop}` grava a senha em texto
+  puro e agora só é aceito no perfil de testes; com ele em outro perfil, a aplicação não sobe (DL-034, #111).
 - Endurecimentos da infraestrutura local e da CI (#111). O `docker-compose.yml` publica o PostgreSQL e a
   aplicação só em `127.0.0.1`; antes, o banco ficava acessível na rede com a senha padrão. As imagens base do
   Dockerfile e do compose passam a ser fixadas pelo digest, e a imagem ganha `HEALTHCHECK` na sonda de
