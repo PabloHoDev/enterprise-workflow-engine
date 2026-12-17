@@ -2,6 +2,7 @@ package com.pablohenrique.workflowengine.identity.infrastructure.security;
 
 import com.pablohenrique.workflowengine.audit.contract.AuditEvent;
 import com.pablohenrique.workflowengine.audit.contract.AuditRecorder;
+import com.pablohenrique.workflowengine.identity.application.LoginThrottle;
 import com.pablohenrique.workflowengine.identity.application.UserAccountService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,10 +10,12 @@ import org.springframework.context.event.EventListener;
 import org.springframework.security.authentication.event.AbstractAuthenticationFailureEvent;
 import org.springframework.security.authentication.event.AuthenticationFailureBadCredentialsEvent;
 import org.springframework.security.authentication.event.AuthenticationSuccessEvent;
+import org.springframework.security.web.authentication.WebAuthenticationDetails;
 import org.springframework.stereotype.Component;
 
 /**
- * Aplica o bloqueio por tentativas e audita falhas de autenticação, venham do console web ou de HTTP Basic.
+ * Aplica o bloqueio por conta e o limite por origem, e audita falhas de autenticação, venham do console web ou
+ * de HTTP Basic. A origem vem dos {@link WebAuthenticationDetails} que acompanham cada tentativa.
  */
 @Component
 class AuthenticationEventsListener {
@@ -22,10 +25,13 @@ class AuthenticationEventsListener {
 
     private final UserAccountService service;
     private final AuditRecorder auditRecorder;
+    private final LoginThrottle loginThrottle;
 
-    AuthenticationEventsListener(UserAccountService service, AuditRecorder auditRecorder) {
+    AuthenticationEventsListener(UserAccountService service, AuditRecorder auditRecorder,
+                                 LoginThrottle loginThrottle) {
         this.service = service;
         this.auditRecorder = auditRecorder;
+        this.loginThrottle = loginThrottle;
     }
 
     @EventListener
@@ -40,6 +46,10 @@ class AuthenticationEventsListener {
 
     @EventListener
     void onFailure(AbstractAuthenticationFailureEvent event) {
+        if (event.getAuthentication().getDetails() instanceof WebAuthenticationDetails details
+                && details.getRemoteAddress() != null) {
+            loginThrottle.recordFailure(details.getRemoteAddress());
+        }
         String username = sanitize(event.getAuthentication().getName());
         try {
             if (event instanceof AuthenticationFailureBadCredentialsEvent) {

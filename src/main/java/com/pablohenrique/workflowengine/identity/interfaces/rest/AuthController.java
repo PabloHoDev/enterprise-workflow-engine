@@ -20,6 +20,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.context.SecurityContextHolderStrategy;
+import org.springframework.security.web.authentication.WebAuthenticationDetails;
 import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.CompositeSessionAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
@@ -76,16 +77,12 @@ class AuthController {
     @Operation(summary = "Abre uma sessão do console web")
     MeResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest,
                      HttpServletResponse httpResponse) {
-        String origin = httpRequest.getRemoteAddr();
-        loginThrottle.checkAllowed(origin);
-        Authentication authentication;
-        try {
-            authentication = authenticationManager.authenticate(
-                    UsernamePasswordAuthenticationToken.unauthenticated(request.username(), request.password()));
-        } catch (AuthenticationException failure) {
-            loginThrottle.recordFailure(origin);
-            throw failure;
-        }
+        loginThrottle.checkAllowed(httpRequest.getRemoteAddr());
+        UsernamePasswordAuthenticationToken attempt =
+                UsernamePasswordAuthenticationToken.unauthenticated(request.username(), request.password());
+        // A origem acompanha a tentativa: em caso de falha, o AuthenticationEventsListener a conta no limite.
+        attempt.setDetails(new WebAuthenticationDetails(httpRequest));
+        Authentication authentication = authenticationManager.authenticate(attempt);
         sessionStrategy.onAuthentication(authentication, httpRequest, httpResponse);
         SecurityContext context = contextHolder.createEmptyContext();
         context.setAuthentication(authentication);

@@ -77,7 +77,7 @@ A senha em texto é cifrada na primeira inicialização; depois disso, a variáv
 | Fixação de sessão | novo identificador de sessão a cada login                                      |
 | CSRF              | cookie `XSRF-TOKEN` (`SameSite=Strict`) devolvido no header `X-XSRF-TOKEN`; renovado a cada login |
 | Falha de login    | sempre `401 Invalid username or password`, sem revelar se a conta existe, está bloqueada ou desativada |
-| Força bruta       | bloqueio por conta (§3) + limite de 10 falhas por minuto por IP (`429` com `Retry-After`) |
+| Força bruta       | bloqueio por conta (§3) + limite de 10 falhas por minuto por IP, somadas ao HTTP Basic (`429` com `Retry-After`) |
 
 O console identifica suas chamadas com `X-Requested-With: XMLHttpRequest`; para elas, o `401` não traz
 `WWW-Authenticate: Basic`, evitando o diálogo nativo de login do navegador.
@@ -87,7 +87,16 @@ O console identifica suas chamadas com `X-Requested-With: XMLHttpRequest`; para 
 - Cada requisição envia `Authorization: Basic …`; não há sessão.
 - Requisições com `Authorization` não carregam credencial ambiente e por isso dispensam CSRF.
 - Contas, bloqueio e auditoria são os mesmos do console.
+- O limite de falhas por origem também vale aqui, com o **mesmo contador** do console: 10 falhas por minuto
+  por IP, somando login do console e HTTP Basic. Atingido o limite, a requisição com Basic recebe `429` com
+  `Retry-After` antes de a senha ser conferida, então a origem não consegue testar senhas nem bloquear
+  contas (#109, DL-032).
 - `401` inclui `WWW-Authenticate: Basic`, como exige o protocolo.
+
+**Risco residual.** O bloqueio por conta (5 falhas) é menor que o limite por origem (10 por minuto): uma
+mesma origem ainda consegue bloquear até 2 contas por minuto, e um atacante com muitos IPs não é barrado pelo
+limite por origem. O administrador desbloqueia a conta (`POST /api/v1/users/{username}/unlock`), e em
+produção o gateway deve aplicar o próprio limite (§9, TD-009).
 
 ---
 

@@ -52,6 +52,7 @@ Decisões estruturais ficam em `docs/adr/`; o resumo das decisões em vigor, em
 | DL-029 | 2026-10-03 | Testes de integração nunca são ignorados: Testcontainers com Docker, PostgreSQL embutido sem Docker, ou banco externo via `EWE_TEST_DB_URL` | Substitui DL-016. A suíte completa roda em qualquer máquina. O quality gate segue só em CI (DL-017) para não barrar ciclos locais com testes em andamento. |
 | DL-030 | 2026-12-16 | Backlog técnico e dívida técnica acompanhados em GitHub Issues (labels `enhancement` e `tech-debt`); os documentos ficam como catálogo com link para a issue | Um só lugar para acompanhar o andamento, ligado aos PRs por `Closes #N`. |
 | DL-031 | 2026-12-16 | Status do projeto consolidado no `ROADMAP.md`; removidos `backend-status.md`, `frontend-status.md` e `Stack_Consolidada.md` | Os arquivos de status repetiam o ROADMAP e estavam parados desde 03/10; a stack tem como fonte o ADR-003. |
+| DL-032 | 2026-12-17 | Limite por origem vale também para HTTP Basic, com um só contador; o bloqueio por conta continua total, sem atraso progressivo | Corrige a #109. Atraso progressivo prenderia threads do servidor e viraria ele mesmo um vetor de negação de serviço; isentar origens que já tiveram sucesso exigiria guardar origens por conta. O risco residual está em `SECURITY.md` §4.2. |
 
 ---
 
