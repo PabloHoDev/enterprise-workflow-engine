@@ -13,6 +13,10 @@ Conteúdo previsto para a versão `0.1.0`.
 
 ### Segurança — 2026-12-17
 
+- A cadeia de segurança passa a negar por padrão (#111). Antes, qualquer caminho fora de `/api/**` era
+  público; agora só as rotas do console, `/assets/**` e o ícone são, e o resto recebe `401` ou `403`. O
+  console passa a codificar todo valor que põe no caminho das chamadas à API, inclusive o id do Workflow
+  vindo da URL da página.
 - A política de senha passa a recusar senhas comuns e vazadas, a partir de uma lista local (NIST SP 800-63B).
   As contas iniciais da configuração só aceitam senha em texto ou `{bcrypt}`: `{noop}` grava a senha em texto
   puro e agora só é aceito no perfil de testes; com ele em outro perfil, a aplicação não sobe (DL-034, #111).
