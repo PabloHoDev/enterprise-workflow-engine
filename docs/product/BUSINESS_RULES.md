@@ -307,7 +307,8 @@ Um Workflow somente poderá ser cancelado quando seu State atual permitir essa o
 
 ## BR-036 — Cancelamento autorizado
 
-O Actor responsável pelo cancelamento deve possuir autorização para executar a operação.
+O Actor responsável pelo cancelamento deve possuir autorização para executar a operação: só quem criou o
+Workflow ou um administrador pode cancelá-lo (ADR-010). Os demais são recusados, e a recusa é auditada.
 
 ---
 
@@ -413,6 +414,13 @@ Uma ação pode acrescentar variáveis ao Workflow, mas não pode alterar uma va
 reenviando o mesmo valor. A ação é recusada (`422`) sem alterar o Workflow, e a recusa fica na auditoria.
 Sem essa regra, quem executa a ação trocaria o valor avaliado pelas Rules (por exemplo, o `amount` de uma
 compra acima do limite) e contornaria a regra. As variáveis acrescentadas ficam registradas na auditoria.
+
+---
+
+## BR-051 — Início autorizado
+
+Só quem criou o Workflow ou um administrador pode iniciá-lo (ADR-010). Os demais são recusados, e a recusa
+é auditada.
 
 ---
 

@@ -7,6 +7,9 @@ import java.util.Set;
  */
 public record Actor(String id, Set<String> roles) {
 
+    /** Papel de administração: pode iniciar e cancelar qualquer Workflow (ADR-010). */
+    public static final String ADMINISTRATOR = "ADMIN";
+
     public Actor {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("Actor id must not be blank");
@@ -16,5 +19,9 @@ public record Actor(String id, Set<String> roles) {
 
     public boolean hasRole(String role) {
         return roles.contains(role);
+    }
+
+    public boolean isAdministrator() {
+        return hasRole(ADMINISTRATOR);
     }
 }

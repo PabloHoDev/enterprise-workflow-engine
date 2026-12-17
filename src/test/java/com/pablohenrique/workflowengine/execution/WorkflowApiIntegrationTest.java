@@ -185,24 +185,52 @@ class WorkflowApiIntegrationTest extends AbstractIntegrationTest {
     void cancellationIsTerminalAndTraceable() throws Exception {
         String id = workflowPendingApproval(activeDefinition(), 500);
 
-        postJson(WORKFLOWS + "/" + id + "/cancel", manager(), "{\"reason\": \"duplicated request\"}")
+        postJson(WORKFLOWS + "/" + id + "/cancel", user(), "{\"reason\": \"duplicated request\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CANCELLED"))
                 .andExpect(jsonPath("$.currentState").value("PENDING_APPROVAL"));
 
         get_(WORKFLOWS + "/" + id + "/history", user())
                 .andExpect(jsonPath("$[3].type").value("CANCELLED"))
-                .andExpect(jsonPath("$[3].actorId").value("manager"))
+                .andExpect(jsonPath("$[3].actorId").value("user"))
                 .andExpect(jsonPath("$[3].comment").value("duplicated request"));
         get_(AUDIT + "?resourceId=" + id + "&operation=WORKFLOW_CANCELLED", admin())
                 .andExpect(jsonPath("$.content", hasSize(1)))
                 .andExpect(jsonPath("$.content[0].outcome").value("SUCCESS"))
                 .andExpect(jsonPath("$.content[0].detail").value("duplicated request"));
 
-        post_(WORKFLOWS + "/" + id + "/cancel", manager()).andExpect(status().isConflict());
+        post_(WORKFLOWS + "/" + id + "/cancel", user()).andExpect(status().isConflict());
         action(id, manager(), "approve").andExpect(status().isConflict());
-        postJson(WORKFLOWS + "/" + id + "/cancel", manager(), "{\"reason\": \"" + "x".repeat(501) + "\"}")
+        postJson(WORKFLOWS + "/" + id + "/cancel", user(), "{\"reason\": \"" + "x".repeat(501) + "\"}")
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void onlyTheCreatorOrAnAdministratorCanStartOrCancel() throws Exception {
+        // Reproduz a #107: qualquer usuário autenticado cancelava a compra de outra pessoa.
+        String created = createWorkflow(activeDefinition(), 500);
+        get_(WORKFLOWS + "/" + created, user()).andExpect(jsonPath("$.createdBy").value("user"));
+
+        post_(WORKFLOWS + "/" + created + "/start", manager())
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.title").value("Actor not authorized"));
+        post_(WORKFLOWS + "/" + created + "/start", user()).andExpect(status().isOk());
+
+        postJson(WORKFLOWS + "/" + created + "/cancel", manager(), "{\"reason\": \"not mine\"}")
+                .andExpect(status().isForbidden());
+        postJson(WORKFLOWS + "/" + created + "/cancel", finance(), "{\"reason\": \"not mine\"}")
+                .andExpect(status().isForbidden());
+        get_(WORKFLOWS + "/" + created, user()).andExpect(jsonPath("$.status").value("RUNNING"));
+
+        get_(AUDIT + "?resourceId=" + created + "&outcome=REJECTED&sort=occurredAt,asc", admin())
+                .andExpect(jsonPath("$.content", hasSize(3)))
+                .andExpect(jsonPath("$.content[*].operation",
+                        contains("WORKFLOW_STARTED", "WORKFLOW_CANCELLED", "WORKFLOW_CANCELLED")))
+                .andExpect(jsonPath("$.content[*].actorId", contains("manager", "manager", "finance")));
+
+        postJson(WORKFLOWS + "/" + created + "/cancel", admin(), "{\"reason\": \"duplicated request\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELLED"));
     }
 
     @Test

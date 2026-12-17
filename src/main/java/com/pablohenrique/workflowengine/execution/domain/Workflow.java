@@ -25,6 +25,7 @@ public final class Workflow {
     private final String definitionKey;
     private final UUID definitionVersionId;
     private final int definitionVersionNumber;
+    private final String createdBy;
     private final Instant createdAt;
     private final List<HistoryEntry> history;
     private WorkflowStatus status;
@@ -33,8 +34,8 @@ public final class Workflow {
     private Instant updatedAt;
 
     private Workflow(UUID id, String definitionKey, UUID definitionVersionId, int definitionVersionNumber,
-                     WorkflowStatus status, String currentState, Map<String, Object> variables, Instant createdAt,
-                     Instant updatedAt, List<HistoryEntry> history) {
+                     WorkflowStatus status, String currentState, Map<String, Object> variables, String createdBy,
+                     Instant createdAt, Instant updatedAt, List<HistoryEntry> history) {
         this.id = id;
         this.definitionKey = definitionKey;
         this.definitionVersionId = definitionVersionId;
@@ -42,32 +43,38 @@ public final class Workflow {
         this.status = status;
         this.currentState = currentState;
         this.variables = new LinkedHashMap<>(variables);
+        this.createdBy = createdBy;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.history = new ArrayList<>(history);
     }
 
-    /** Cria a execução presa à versão informada e posicionada no seu State inicial (BR-010, BR-011). */
+    /**
+     * Cria a execução presa à versão informada e posicionada no seu State inicial (BR-010, BR-011). O Actor
+     * que cria é o dono do Workflow (ADR-010).
+     */
     public static Workflow create(VersionSnapshot definition, Map<String, Object> variables, Actor actor, Instant now) {
         Workflow workflow = new Workflow(UUID.randomUUID(), definition.definitionKey(), definition.versionId(),
                 definition.versionNumber(), WorkflowStatus.CREATED, definition.initialState(),
-                variables == null ? Map.of() : variables, now, now, List.of());
+                variables == null ? Map.of() : variables, actor.id(), now, now, List.of());
         workflow.record(HistoryEventType.CREATED, null, null, definition.initialState(), actor, now, null);
         return workflow;
     }
 
     public static Workflow restore(UUID id, String definitionKey, UUID definitionVersionId,
                                    int definitionVersionNumber, WorkflowStatus status, String currentState,
-                                   Map<String, Object> variables, Instant createdAt, Instant updatedAt,
-                                   List<HistoryEntry> history) {
+                                   Map<String, Object> variables, String createdBy, Instant createdAt,
+                                   Instant updatedAt, List<HistoryEntry> history) {
         return new Workflow(id, definitionKey, definitionVersionId, definitionVersionNumber, status, currentState,
-                variables, createdAt, updatedAt, history);
+                variables, createdBy, createdAt, updatedAt, history);
     }
 
+    /** Inicia a execução; só quem criou o Workflow ou um administrador (BR-051). */
     public void start(Actor actor, Instant now) {
         if (status != WorkflowStatus.CREATED) {
             throw new InvalidWorkflowStatusException(id, status, "be started");
         }
+        requireOwnerOrAdministrator(actor, "start");
         status = WorkflowStatus.RUNNING;
         updatedAt = now;
         record(HistoryEventType.STARTED, null, currentState, currentState, actor, now, null);
@@ -112,11 +119,15 @@ public final class Workflow {
         record(HistoryEventType.TRANSITIONED, action, previousState, currentState, actor, now, null);
     }
 
-    /** Cancela a execução; permitido enquanto o Workflow não estiver encerrado (BR-035). */
+    /**
+     * Cancela a execução; permitido enquanto o Workflow não estiver encerrado (BR-035), só para quem o criou ou
+     * um administrador (BR-036).
+     */
     public void cancel(Actor actor, String reason, Instant now) {
         if (status.isTerminal()) {
             throw new InvalidWorkflowStatusException(id, status, "be cancelled");
         }
+        requireOwnerOrAdministrator(actor, "cancel");
         status = WorkflowStatus.CANCELLED;
         updatedAt = now;
         record(HistoryEventType.CANCELLED, null, currentState, currentState, actor, now, reason);
@@ -126,6 +137,13 @@ public final class Workflow {
     public List<TransitionSnapshot> availableTransitions(VersionSnapshot definition) {
         requireOwnDefinition(definition);
         return status == WorkflowStatus.RUNNING ? definition.transitionsFrom(currentState) : List.of();
+    }
+
+    private void requireOwnerOrAdministrator(Actor actor, String operation) {
+        // BR-027: estar autenticado não basta; o status é conferido antes, como nas ações (409 antes de 403).
+        if (!actor.id().equals(createdBy) && !actor.isAdministrator()) {
+            throw ActorNotAuthorizedException.notOwner(actor.id(), operation);
+        }
     }
 
     private void requireOwnDefinition(VersionSnapshot definition) {
@@ -167,6 +185,10 @@ public final class Workflow {
 
     public Map<String, Object> variables() {
         return Collections.unmodifiableMap(variables);
+    }
+
+    public String createdBy() {
+        return createdBy;
     }
 
     public Instant createdAt() {

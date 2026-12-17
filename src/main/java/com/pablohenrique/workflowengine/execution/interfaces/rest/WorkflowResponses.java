@@ -17,13 +17,13 @@ final class WorkflowResponses {
     }
 
     record WorkflowResponse(UUID id, String definitionKey, int definitionVersion, WorkflowStatus status,
-                            String currentState, Map<String, Object> variables, Instant createdAt,
-                            Instant updatedAt) {
+                            String currentState, Map<String, Object> variables, String createdBy,
+                            Instant createdAt, Instant updatedAt) {
 
         static WorkflowResponse from(Workflow workflow) {
             return new WorkflowResponse(workflow.id(), workflow.definitionKey(), workflow.definitionVersionNumber(),
-                    workflow.status(), workflow.currentState(), workflow.variables(), workflow.createdAt(),
-                    workflow.updatedAt());
+                    workflow.status(), workflow.currentState(), workflow.variables(), workflow.createdBy(),
+                    workflow.createdAt(), workflow.updatedAt());
         }
     }
 

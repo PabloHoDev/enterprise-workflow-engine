@@ -85,6 +85,7 @@ export interface WorkflowSummary {
 
 export interface Workflow extends WorkflowSummary {
   variables: Record<string, unknown>
+  createdBy: string
 }
 
 export interface HistoryEntry {
