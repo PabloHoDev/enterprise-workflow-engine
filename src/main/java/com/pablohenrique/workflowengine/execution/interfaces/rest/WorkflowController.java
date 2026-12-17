@@ -62,20 +62,20 @@ class WorkflowController {
     }
 
     @GetMapping
-    @Operation(summary = "Lista Workflows, com filtros opcionais (UC-008)")
+    @Operation(summary = "Lista os Workflows visíveis para quem consulta, com filtros opcionais (UC-008, ADR-011)")
     PagedModel<WorkflowSummaryResponse> search(
             @RequestParam(required = false) String definitionKey,
             @RequestParam(required = false) WorkflowStatus status,
             @ParameterObject @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC)
-            Pageable pageable) {
-        return new PagedModel<>(service.search(new WorkflowSearchCriteria(definitionKey, status), pageable)
-                .map(WorkflowSummaryResponse::from));
+            Pageable pageable, Authentication authentication) {
+        return new PagedModel<>(service.search(new WorkflowSearchCriteria(definitionKey, status),
+                actor(authentication), pageable).map(WorkflowSummaryResponse::from));
     }
 
     @GetMapping("/summary")
-    @Operation(summary = "Quantidade de Workflows por status")
-    SummaryResponse summary() {
-        Map<WorkflowStatus, Long> counts = service.countByStatus();
+    @Operation(summary = "Quantidade de Workflows visíveis por status")
+    SummaryResponse summary(Authentication authentication) {
+        Map<WorkflowStatus, Long> counts = service.countByStatus(actor(authentication));
         return new SummaryResponse(counts.values().stream().mapToLong(Long::longValue).sum(), counts);
     }
 
@@ -84,8 +84,8 @@ class WorkflowController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Consulta um Workflow e o seu State atual (UC-008)")
-    WorkflowResponse get(@PathVariable UUID id) {
-        return WorkflowResponse.from(service.get(id));
+    WorkflowResponse get(@PathVariable UUID id, Authentication authentication) {
+        return WorkflowResponse.from(service.get(id, actor(authentication)));
     }
 
     @PostMapping("/{id}/start")
@@ -104,8 +104,10 @@ class WorkflowController {
 
     @GetMapping("/{id}/actions")
     @Operation(summary = "Lista as ações disponíveis a partir do State atual")
-    List<AvailableActionResponse> availableActions(@PathVariable UUID id) {
-        return service.availableTransitions(id).stream().map(AvailableActionResponse::from).toList();
+    List<AvailableActionResponse> availableActions(@PathVariable UUID id, Authentication authentication) {
+        return service.availableTransitions(id, actor(authentication)).stream()
+                .map(AvailableActionResponse::from)
+                .toList();
     }
 
     @PostMapping("/{id}/cancel")
@@ -118,8 +120,10 @@ class WorkflowController {
 
     @GetMapping("/{id}/history")
     @Operation(summary = "Consulta a evolução do Workflow em ordem cronológica (UC-010)")
-    List<HistoryEntryResponse> history(@PathVariable UUID id) {
-        return service.get(id).history().stream().map(HistoryEntryResponse::from).toList();
+    List<HistoryEntryResponse> history(@PathVariable UUID id, Authentication authentication) {
+        return service.get(id, actor(authentication)).history().stream()
+                .map(HistoryEntryResponse::from)
+                .toList();
     }
 
     private Actor actor(Authentication authentication) {

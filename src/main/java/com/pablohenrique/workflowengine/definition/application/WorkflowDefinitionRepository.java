@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface WorkflowDefinitionRepository {
@@ -21,4 +22,7 @@ public interface WorkflowDefinitionRepository {
     Optional<VersionSnapshot> findActiveVersionSnapshot(String definitionKey);
 
     Optional<VersionSnapshot> findVersionSnapshot(UUID versionId);
+
+    /** @param roles não vazio */
+    Set<UUID> findVersionIdsWithTransitionsRequiring(Set<String> roles);
 }
