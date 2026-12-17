@@ -12,11 +12,16 @@ import org.springframework.stereotype.Component;
 /**
  * Cria as contas da configuração de implantação e garante que exista ao menos um administrador ativo:
  * sem ele, ninguém conseguiria administrar o sistema, então a aplicação não inicia.
+ *
+ * <p>Uma senha que já vem como hash precisa ser {@code {bcrypt}}. {@code {noop}} grava a senha em texto puro
+ * e só é aceito com {@code allow-noop-seed-passwords}, ligado apenas nos testes (ADR-005, #111).
  */
 @Component
 class SeedUsersInitializer implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(SeedUsersInitializer.class);
+    private static final String BCRYPT_PREFIX = "{bcrypt}";
+    private static final String NOOP_PREFIX = "{noop}";
 
     private final IdentityProperties properties;
     private final UserAccountService service;
@@ -28,6 +33,7 @@ class SeedUsersInitializer implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
+        properties.seedUsers().forEach(seed -> requireAcceptedHashFormat(seed, properties.allowNoopSeedPasswords()));
         for (IdentityProperties.SeedUser seed : properties.seedUsers()) {
             try {
                 if (service.seed(seed.username(), seed.displayNameOrUsername(), seed.password(), seed.roles())) {
@@ -42,6 +48,19 @@ class SeedUsersInitializer implements ApplicationRunner {
         if (!service.hasEnabledAdministrator()) {
             throw new IllegalStateException("No enabled administrator exists. Configure one with "
                     + "workflow-engine.identity.seed-users (see docs/architecture/SECURITY.md)");
+        }
+    }
+
+    static void requireAcceptedHashFormat(IdentityProperties.SeedUser seed, boolean allowNoop) {
+        String password = seed.password();
+        if (!password.startsWith("{")) {
+            return;
+        }
+        boolean accepted = password.startsWith(BCRYPT_PREFIX)
+                || (password.startsWith(NOOP_PREFIX) && allowNoop);
+        if (!accepted) {
+            throw new IllegalStateException("Seed user '" + seed.username() + "' must have a plain password or a "
+                    + BCRYPT_PREFIX + " hash (see docs/architecture/SECURITY.md)");
         }
     }
 
