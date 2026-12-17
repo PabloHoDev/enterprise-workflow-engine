@@ -17,6 +17,10 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  * </ol>
  *
  * Os testes de integração rodam sempre; nenhuma das opções exige instalação manual.
+ *
+ * <p>No container e no banco embutido, as migrations rodam com o superusuário e a aplicação com o papel
+ * {@link ApplicationRole}, só com permissão de dados, como em produção (#110). No banco externo, o mesmo
+ * usuário faz as duas coisas.
  */
 final class TestDatabase {
 
@@ -45,14 +49,23 @@ final class TestDatabase {
                 embedded = EmbeddedDatabase.startEphemeral();
             }
         }
+        String url;
+        String adminUser;
+        String adminPassword;
         if (container != null) {
-            registry.add("spring.datasource.url", container::getJdbcUrl);
-            registry.add("spring.datasource.username", container::getUsername);
-            registry.add("spring.datasource.password", container::getPassword);
+            url = container.getJdbcUrl();
+            adminUser = container.getUsername();
+            adminPassword = container.getPassword();
         } else {
-            registry.add("spring.datasource.url", () -> embedded.getJdbcUrl("postgres", "postgres"));
-            registry.add("spring.datasource.username", () -> "postgres");
-            registry.add("spring.datasource.password", () -> "");
+            url = embedded.getJdbcUrl("postgres", "postgres");
+            adminUser = "postgres";
+            adminPassword = "";
         }
+        ApplicationRole.ensureExists(url, adminUser, adminPassword);
+        registry.add("spring.datasource.url", () -> url);
+        registry.add("spring.datasource.username", () -> ApplicationRole.NAME);
+        registry.add("spring.datasource.password", () -> ApplicationRole.PASSWORD);
+        registry.add("spring.flyway.user", () -> adminUser);
+        registry.add("spring.flyway.password", () -> adminPassword);
     }
 }

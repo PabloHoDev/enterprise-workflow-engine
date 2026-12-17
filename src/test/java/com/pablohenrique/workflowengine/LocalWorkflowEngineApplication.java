@@ -1,5 +1,6 @@
 package com.pablohenrique.workflowengine;
 
+import com.pablohenrique.workflowengine.support.ApplicationRole;
 import com.pablohenrique.workflowengine.support.EmbeddedDatabase;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import org.springframework.boot.SpringApplication;
@@ -34,10 +35,15 @@ public final class LocalWorkflowEngineApplication {
             int port = Integer.parseInt(System.getenv().getOrDefault("LOCAL_DB_PORT", "5433"));
             EmbeddedPostgres postgres = EmbeddedDatabase.startPersistent(Path.of(".local", "postgres"), port);
             createDatabaseIfMissing(postgres);
+            String url = postgres.getJdbcUrl("postgres", DATABASE);
+            // Migrations com o superusuário; a aplicação com um papel só de dados, como em produção (#110).
+            ApplicationRole.ensureExists(url, "postgres", "");
             effectiveArgs = Stream.concat(Stream.of(
-                    "--spring.datasource.url=" + postgres.getJdbcUrl("postgres", DATABASE),
-                    "--spring.datasource.username=postgres",
-                    "--spring.datasource.password="), Arrays.stream(args)).toArray(String[]::new);
+                    "--spring.datasource.url=" + url,
+                    "--spring.datasource.username=" + ApplicationRole.NAME,
+                    "--spring.datasource.password=" + ApplicationRole.PASSWORD,
+                    "--spring.flyway.user=postgres",
+                    "--spring.flyway.password="), Arrays.stream(args)).toArray(String[]::new);
         }
         SpringApplication.from(WorkflowEngineApplication::main)
                 .withAdditionalProfiles("local")
