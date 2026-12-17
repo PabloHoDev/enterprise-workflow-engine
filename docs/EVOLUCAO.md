@@ -154,6 +154,10 @@ Problemas reais que aconteceram, como foram resolvidos e o que mudou depois. O f
   [#122](https://github.com/PabloHoDev/enterprise-workflow-engine/pull/122)).
 - **O que mudou:** a primeira pergunta diante de uma CI vermelha passou a ser "o que falhou de verdade?".
   Rodar de novo sem ler o log só esconde a causa, e um serviço externo não pode decidir sozinho se a CI passa.
+- **E depois:** no mesmo dia, o build da imagem bateu no limite do Maven Central, porque baixava o Maven e
+  todas as dependências a cada execução. As camadas da imagem passaram a ficar no cache do GitHub Actions, e
+  as dependências só são baixadas de novo quando o `pom.xml` muda
+  ([#123](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/123)).
 
 ---
 
