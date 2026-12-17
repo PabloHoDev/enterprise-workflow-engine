@@ -13,6 +13,10 @@ Conteúdo previsto para a versão `0.1.0`.
 
 ### Segurança — 2026-12-17
 
+- O limite de falhas por origem passa a valer também para HTTP Basic, com o mesmo contador do login do
+  console (DL-032). Antes, qualquer pessoa podia testar senhas via Basic sem limite por origem e bloquear
+  qualquer conta, inclusive a do administrador. Atingido o limite, a origem recebe `429` com `Retry-After`
+  antes de a senha ser conferida (#109).
 - Cada usuário passa a ver só os Workflows que criou, os dos processos em que atua por papel e, se for
   administrador, todos (ADR-011, BR-052). Antes, qualquer usuário autenticado lia os Workflows, as variáveis
   e o History de todos. O filtro fica na consulta, e um Workflow fora do escopo responde `404` (#108).
