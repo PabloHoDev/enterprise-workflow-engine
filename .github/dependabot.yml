@@ -63,3 +63,11 @@ updates:
       # têm suporte longo; a troca para a próxima LTS é feita à mão.
       - dependency-name: node
         update-types: ["version-update:semver-major"]
+
+  # Imagem do PostgreSQL do docker-compose.yml, fixada pelo digest como as do Dockerfile (#111).
+  - package-ecosystem: docker-compose
+    directory: /
+    commit-message:
+      prefix: "chore(deps)"
+    schedule:
+      interval: weekly
