@@ -130,7 +130,7 @@ function CancelDialog({ workflow, open, onClose }: { workflow: Workflow; open: b
 
 export function WorkflowDetailPage() {
   const { id = '' } = useParams()
-  const { hasRole } = useAuth()
+  const { user, hasRole } = useAuth()
   const queryClient = useQueryClient()
   const notify = useToast()
   const [selectedAction, setSelectedAction] = useState<AvailableAction | null>(null)
@@ -166,6 +166,8 @@ export function WorkflowDetailPage() {
   }
   const data = workflow.data
   const finished = data.status === 'COMPLETED' || data.status === 'CANCELLED'
+  // Iniciar e cancelar: quem criou o workflow ou um administrador (ADR-010). A API confere de novo.
+  const canStartOrCancel = data.createdBy === user?.username || hasRole('ADMIN')
   const variables = Object.entries(data.variables)
 
   return (
@@ -192,12 +194,12 @@ export function WorkflowDetailPage() {
         }
         actions={
           <>
-            {data.status === 'CREATED' && (
+            {data.status === 'CREATED' && canStartOrCancel && (
               <Button onClick={() => start.mutate()} loading={start.isPending} icon={<Play aria-hidden className="size-4" />}>
                 Iniciar
               </Button>
             )}
-            {!finished && (
+            {!finished && canStartOrCancel && (
               <Button variant="secondary" onClick={() => setCancelling(true)} icon={<Ban aria-hidden className="size-4" />}>
                 Cancelar
               </Button>
@@ -246,7 +248,9 @@ export function WorkflowDetailPage() {
           )}
           {data.status === 'CREATED' && (
             <Card className="p-5 text-sm text-slate-600 dark:text-slate-400">
-              O workflow foi criado e está aguardando o início para aceitar ações.
+              {canStartOrCancel
+                ? 'O workflow foi criado e está aguardando o início para aceitar ações.'
+                : `O workflow foi criado e está aguardando ${data.createdBy} iniciá-lo para aceitar ações.`}
             </Card>
           )}
 
@@ -318,6 +322,7 @@ export function WorkflowDetailPage() {
                       </Link>
                     ),
                   },
+                  { label: 'Criado por', value: <span className="font-mono">{data.createdBy}</span> },
                   { label: 'Criado em', value: formatDateTime(data.createdAt) },
                   { label: 'Atualizado em', value: formatDateTime(data.updatedAt) },
                 ]}

@@ -22,6 +22,8 @@ class WorkflowTest {
     private static final Actor REQUESTER = new Actor("ana", Set.of("USER"));
     private static final Actor MANAGER = new Actor("manager-123", Set.of("USER", "MANAGER"));
     private static final Actor FINANCE = new Actor("finance-7", Set.of("USER", "FINANCE"));
+    private static final Actor ADMIN = new Actor("admin-1", Set.of("USER", "ADMIN"));
+    private static final Actor OTHER_USER = new Actor("bruno", Set.of("USER"));
 
     private final VersionSnapshot definition = PurchaseApproval.snapshot();
     private final RuleEvaluator rules = new DeterministicRuleEvaluator();
@@ -216,13 +218,13 @@ class WorkflowTest {
         Workflow workflow = pendingApproval(500);
         Instant cancelledAt = NOW.plusSeconds(90);
 
-        workflow.cancel(MANAGER, "duplicated request", cancelledAt);
+        workflow.cancel(REQUESTER, "duplicated request", cancelledAt);
 
         assertThat(workflow.status()).isEqualTo(WorkflowStatus.CANCELLED);
         assertThat(workflow.currentState()).isEqualTo(PurchaseApproval.PENDING_APPROVAL);
         HistoryEntry last = workflow.history().getLast();
         assertThat(last.type()).isEqualTo(HistoryEventType.CANCELLED);
-        assertThat(last.actorId()).isEqualTo("manager-123");
+        assertThat(last.actorId()).isEqualTo("ana");
         assertThat(last.comment()).isEqualTo("duplicated request");
         assertThat(last.occurredAt()).isEqualTo(cancelledAt);
         assertThatThrownBy(() -> workflow.cancel(MANAGER, null, cancelledAt))
@@ -239,6 +241,62 @@ class WorkflowTest {
         workflow.cancel(REQUESTER, null, NOW);
 
         assertThat(workflow.status()).isEqualTo(WorkflowStatus.CANCELLED);
+    }
+
+    @Test
+    void theCreatorOwnsTheWorkflow() {
+        assertThat(newWorkflow(500).createdBy()).isEqualTo(REQUESTER.id());
+    }
+
+    @Test
+    void onlyTheCreatorOrAnAdministratorCanStart() {
+        Workflow workflow = newWorkflow(500);
+
+        assertThatThrownBy(() -> workflow.start(OTHER_USER, NOW))
+                .isInstanceOf(ActorNotAuthorizedException.class)
+                .hasMessageContaining("only its creator or an administrator");
+        assertThatThrownBy(() -> workflow.start(MANAGER, NOW)).isInstanceOf(ActorNotAuthorizedException.class);
+        assertThat(workflow.status()).isEqualTo(WorkflowStatus.CREATED);
+        assertThat(workflow.history()).hasSize(1);
+
+        workflow.start(ADMIN, NOW);
+        assertThat(workflow.status()).isEqualTo(WorkflowStatus.RUNNING);
+    }
+
+    @Test
+    void onlyTheCreatorOrAnAdministratorCanCancel() {
+        // BR-036: o gestor decide pelas ações do processo (approve, reject), não cancela a compra de outra pessoa.
+        Workflow workflow = pendingApproval(500);
+        int historySize = workflow.history().size();
+
+        assertThatThrownBy(() -> workflow.cancel(MANAGER, "not mine", NOW))
+                .isInstanceOf(ActorNotAuthorizedException.class);
+        assertThatThrownBy(() -> workflow.cancel(OTHER_USER, "not mine", NOW))
+                .isInstanceOf(ActorNotAuthorizedException.class);
+        assertThat(workflow.status()).isEqualTo(WorkflowStatus.RUNNING);
+        assertThat(workflow.history()).hasSize(historySize);
+
+        workflow.cancel(REQUESTER, "no longer needed", NOW);
+        assertThat(workflow.status()).isEqualTo(WorkflowStatus.CANCELLED);
+    }
+
+    @Test
+    void administratorsCanCancelAnyWorkflow() {
+        Workflow workflow = pendingApproval(500);
+
+        workflow.cancel(ADMIN, "duplicated request", NOW);
+
+        assertThat(workflow.status()).isEqualTo(WorkflowStatus.CANCELLED);
+        assertThat(workflow.history()).last().extracting(HistoryEntry::actorId).isEqualTo(ADMIN.id());
+    }
+
+    @Test
+    void statusIsCheckedBeforeOwnership() {
+        Workflow workflow = pendingApproval(500);
+        workflow.cancel(REQUESTER, null, NOW);
+
+        assertThatThrownBy(() -> workflow.cancel(OTHER_USER, null, NOW))
+                .isInstanceOf(InvalidWorkflowStatusException.class);
     }
 
     @Test

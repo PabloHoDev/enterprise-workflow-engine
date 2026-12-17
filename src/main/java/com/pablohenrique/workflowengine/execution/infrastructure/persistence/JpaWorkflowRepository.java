@@ -35,7 +35,8 @@ class JpaWorkflowRepository implements WorkflowRepository {
         if (entity == null) {
             entity = new WorkflowEntity(workflow.id(), workflow.definitionKey(), workflow.definitionVersionId(),
                     workflow.definitionVersionNumber(), workflow.status(), workflow.currentState(),
-                    new LinkedHashMap<>(workflow.variables()), workflow.createdAt(), workflow.updatedAt());
+                    new LinkedHashMap<>(workflow.variables()), workflow.createdBy(), workflow.createdAt(),
+                    workflow.updatedAt());
             workflow.history().stream().map(this::toEntity).forEach(entity::addHistory);
             workflows.save(entity);
             return;
@@ -94,6 +95,6 @@ class JpaWorkflowRepository implements WorkflowRepository {
                 .toList();
         return Workflow.restore(entity.getId(), entity.getDefinitionKey(), entity.getDefinitionVersionId(),
                 entity.getDefinitionVersionNumber(), entity.getStatus(), entity.getCurrentState(),
-                entity.getVariables(), entity.getCreatedAt(), entity.getUpdatedAt(), history);
+                entity.getVariables(), entity.getCreatedBy(), entity.getCreatedAt(), entity.getUpdatedAt(), history);
     }
 }

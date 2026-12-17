@@ -47,6 +47,9 @@ class WorkflowEntity {
     @Column(nullable = false)
     private Map<String, Object> variables;
 
+    @Column(name = "created_by", nullable = false, updatable = false)
+    private String createdBy;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -66,8 +69,8 @@ class WorkflowEntity {
     }
 
     WorkflowEntity(UUID id, String definitionKey, UUID definitionVersionId, int definitionVersionNumber,
-                   WorkflowStatus status, String currentState, Map<String, Object> variables, Instant createdAt,
-                   Instant updatedAt) {
+                   WorkflowStatus status, String currentState, Map<String, Object> variables, String createdBy,
+                   Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.definitionKey = definitionKey;
         this.definitionVersionId = definitionVersionId;
@@ -75,6 +78,7 @@ class WorkflowEntity {
         this.status = status;
         this.currentState = currentState;
         this.variables = variables;
+        this.createdBy = createdBy;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -117,6 +121,10 @@ class WorkflowEntity {
 
     Map<String, Object> getVariables() {
         return variables;
+    }
+
+    String getCreatedBy() {
+        return createdBy;
     }
 
     Instant getCreatedAt() {

@@ -22,7 +22,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class WorkflowConcurrencyIntegrationTest extends AbstractIntegrationTest {
 
-    private static final Actor ACTOR = new Actor("concurrent-actor", Set.of());
+    // O dono do Workflow criado por createWorkflow (ADR-010): pode iniciar e cancelar.
+    private static final Actor ACTOR = new Actor("user", Set.of("USER"));
 
     @Autowired
     private WorkflowRepository repository;
