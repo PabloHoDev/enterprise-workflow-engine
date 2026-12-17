@@ -4,6 +4,7 @@ import com.pablohenrique.workflowengine.support.AbstractIntegrationTest;
 import com.pablohenrique.workflowengine.support.BrowserSession;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -11,6 +12,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -140,6 +142,48 @@ class AuthenticationIntegrationTest extends AbstractIntegrationTest {
         BrowserSession again = new BrowserSession(mockMvc, randomAddress());
         again.login(username, password).andExpect(status().isUnauthorized());
         again.login(username, "another-passphrase").andExpect(status().isOk());
+    }
+
+    @Test
+    void repeatedBasicFailuresFromOneOriginAreThrottled() throws Exception {
+        // Reproduz a #109: falhas em HTTP Basic não contavam no limite por origem.
+        String address = randomAddress();
+
+        for (int i = 0; i < 10; i++) {
+            mockMvc.perform(get(WORKFLOWS).with(httpBasic("nobody-" + i, "wrong-password")).with(from(address)))
+                    .andExpect(status().isUnauthorized());
+        }
+
+        // Atingido o limite, nem a senha certa é conferida: a origem não testa senhas nem bloqueia contas.
+        mockMvc.perform(get(WORKFLOWS).with(httpBasic("user", "user-secret")).with(from(address)))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().exists(HttpHeaders.RETRY_AFTER))
+                .andExpect(jsonPath("$.title").value("Too many login attempts"));
+        // O contador é o mesmo do login do console.
+        new BrowserSession(mockMvc, address).login("user", "user-secret").andExpect(status().isTooManyRequests());
+
+        mockMvc.perform(get(WORKFLOWS).with(httpBasic("user", "user-secret")).with(from(randomAddress())))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void consoleLoginFailuresAlsoThrottleBasicFromTheSameOrigin() throws Exception {
+        String address = randomAddress();
+        BrowserSession browser = new BrowserSession(mockMvc, address);
+
+        for (int i = 0; i < 10; i++) {
+            browser.login("nobody-" + i, "wrong-password").andExpect(status().isUnauthorized());
+        }
+
+        mockMvc.perform(get(WORKFLOWS).with(httpBasic("user", "user-secret")).with(from(address)))
+                .andExpect(status().isTooManyRequests());
+    }
+
+    private static RequestPostProcessor from(String address) {
+        return request -> {
+            request.setRemoteAddr(address);
+            return request;
+        };
     }
 
     @Test
