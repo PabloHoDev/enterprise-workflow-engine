@@ -186,7 +186,9 @@ O nome digitado em uma falha de login é registrado sem caracteres de controle e
 | Atualização perdida por concorrência     | lock otimista por aggregate (ADR-004) → `409`                           |
 | Forja de linhas de log                   | `X-Request-Id` só é aceito se casar com `[A-Za-z0-9._-]{1,64}`          |
 | Segredos no repositório                  | banco e contas iniciais vêm do ambiente; `.env` ignorado pelo Git       |
-| Dependências vulneráveis                 | Dependabot (Maven, npm, Actions, Docker) e `npm audit` na CI            |
+| Dependências vulneráveis                 | Dependabot (Maven, npm, Actions, Docker) e `npm audit` na CI, inclusive das dependências de desenvolvimento |
+| Imagem base trocada sob a mesma tag      | imagens do Dockerfile e do compose fixadas pelo digest (`@sha256:`)     |
+| Banco local exposto à rede               | compose publica o PostgreSQL e a aplicação só em `127.0.0.1`            |
 | Vulnerabilidades no código               | CodeQL (`security-extended`) para Java e TypeScript                     |
 | Execução privilegiada no container       | imagem roda com usuário sem privilégios                                 |
 | Documentação da API exposta              | springdoc desabilitado no perfil `prod`                                 |
