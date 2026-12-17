@@ -138,7 +138,8 @@ Variáveis de ambiente:
 | -------------------------------------------------- | ------------------------------------------- |
 | `SPRING_PROFILES_ACTIVE`                           | perfil ativo                                |
 | `DB_URL`                                           | URL JDBC do PostgreSQL                      |
-| `DB_USERNAME` / `DB_PASSWORD`                      | credenciais do banco                        |
+| `DB_USERNAME` / `DB_PASSWORD`                      | usuário da aplicação: só lê e grava dados (§9) |
+| `DB_MIGRATION_USERNAME` / `DB_MIGRATION_PASSWORD`  | dono do schema, usado só pelo Flyway (§9); sem elas, o Flyway usa `DB_USERNAME` |
 | `WORKFLOW_ENGINE_IDENTITY_SEED_USERS_<n>_USERNAME` | conta criada na inicialização, se não existir (ex.: o primeiro administrador) |
 | `WORKFLOW_ENGINE_IDENTITY_SEED_USERS_<n>_PASSWORD` | senha em texto (cifrada ao criar) ou `{bcrypt}...` |
 | `WORKFLOW_ENGINE_IDENTITY_SEED_USERS_<n>_ROLES`    | papéis separados por vírgula                |
@@ -194,6 +195,31 @@ Application Execution
 Se a migration ou a validação falhar, a aplicação não sobe. Detalhes em `docs/architecture/DATA_MODEL.md`.
 
 Com múltiplas instâncias iniciando ao mesmo tempo, o Flyway serializa a migração por lock no banco.
+
+## 9.1 Dois usuários de banco
+
+A aplicação usa dois usuários, para que um erro ou uma injeção de SQL que chegue ao banco com a credencial da
+aplicação não consiga alterar o schema nem apagar rastros (#110, DL-033):
+
+| Usuário            | Variáveis                  | Permissões                                                            |
+| ------------------ | -------------------------- | --------------------------------------------------------------------- |
+| dono do schema     | `DB_MIGRATION_*`           | dono das tabelas; usado só pelo Flyway na inicialização               |
+| aplicação          | `DB_USERNAME`/`DB_PASSWORD`| `SELECT`, `INSERT`, `UPDATE`, `DELETE`, exceto `UPDATE` e `DELETE` em `audit_record` e `workflow_history`; nada no `flyway_schema_history`; sem DDL |
+
+As permissões são concedidas pelo callback `db/migration/afterMigrate.sql` a cada inicialização, então
+tabelas criadas por migrations novas já nascem acessíveis. Os triggers da `V8` recusam `UPDATE`, `DELETE` e
+`TRUNCATE` no History e na auditoria para qualquer usuário, inclusive o dono.
+
+Preparação de um banco novo, uma vez, por quem administra o PostgreSQL:
+
+```sql
+create role workflow_owner login password '<senha forte>';
+create role workflow_app   login password '<outra senha forte>';
+create database workflow_engine owner workflow_owner;
+```
+
+Com `DB_MIGRATION_*` ausentes, as migrations e a aplicação usam o mesmo usuário (dono das tabelas): funciona,
+mas só os triggers protegem o History e a auditoria. Não use assim em produção.
 
 ---
 
@@ -302,7 +328,12 @@ cd frontend && npm install && npm run dev        # http://localhost:5173 (proxy 
 - Argumentos extras vão por `-Dspring-boot.run.arguments=...`, por exemplo
   `--workflow-engine.web.console-location=file:frontend/dist/` para servir o build do console nos testes E2E.
 
-O `docker-compose.yml` continua disponível como alternativa com containers:
+O banco embutido, o `docker-compose.yml` e a CI usam a mesma separação da produção: migrations com o dono
+do schema e a aplicação com `workflow_app` (§9.1).
+
+O `docker-compose.yml` continua disponível como alternativa com containers. O papel da aplicação é criado na
+primeira inicialização do volume (`docker/postgres/`); um volume anterior a isso precisa ser recriado com
+`docker compose down -v`, que apaga os dados locais:
 
 ```bash
 docker compose up -d                             # apenas o PostgreSQL (:5432)

@@ -65,7 +65,9 @@ cd frontend && npm install && npm run dev    # console em :5173, com proxy para 
 Abra **http://localhost:5173** e entre com uma das contas abaixo. O PostgreSQL embutido é baixado do Maven
 Central e roda dentro da JVM. Os dados ficam em `.local/postgres` e persistem entre execuções; apague a
 pasta para recomeçar do zero. Para usar outra porta, defina `LOCAL_DB_PORT`. Para usar um PostgreSQL
-existente, defina `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`. No Windows (cmd ou PowerShell), use `mvnw.cmd`.
+existente, defina `DB_URL`, `DB_USERNAME` e `DB_PASSWORD` (usuário da aplicação) e, se as migrations usarem
+outro usuário, `DB_MIGRATION_USERNAME` e `DB_MIGRATION_PASSWORD`. No Windows (cmd ou PowerShell), use
+`mvnw.cmd`.
 
 **Tudo em containers** (opcional, com Docker):
 

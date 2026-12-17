@@ -167,7 +167,8 @@ portanto não há risco de divergência.
 
 ## 5.2 `workflow_history`
 
-Registro append-only da evolução do Workflow (BR-029 a BR-031).
+Registro append-only da evolução do Workflow (BR-029 a BR-031). Um trigger recusa `UPDATE`, `DELETE` e
+`TRUNCATE` (`V8`), e o usuário da aplicação não tem essas permissões (`DEPLOYMENT.md` §9.1).
 
 | Coluna            | Tipo           | Observação                                          |
 | ----------------- | -------------- | --------------------------------------------------- |
@@ -188,7 +189,8 @@ Registro append-only da evolução do Workflow (BR-029 a BR-031).
 
 ## 6.1 `audit_record`
 
-Registro imutável de uma operação (BR-032, BR-033).
+Registro imutável de uma operação (BR-032, BR-033). Um trigger recusa `UPDATE`, `DELETE` e `TRUNCATE`
+(`V8`), e o usuário da aplicação não tem essas permissões (`DEPLOYMENT.md` §9.1).
 
 | Coluna          | Tipo            | Observação                           |
 | --------------- | --------------- | ------------------------------------ |
@@ -290,6 +292,12 @@ Além das chaves primárias e únicas:
 | `V3`   | módulo Audit                                     |
 | `V4`   | módulo Identity                                  |
 | `V5`   | sessões do console (Spring Session JDBC)         |
+| `V6`   | dono do Workflow, `created_by` (ADR-010)         |
+| `V7`   | índices da visibilidade dos Workflows (ADR-011)  |
+| `V8`   | History e auditoria só de inserção, por trigger  |
+
+O callback `afterMigrate.sql` roda depois de toda migração e concede ao usuário da aplicação só as
+permissões de dados (`DEPLOYMENT.md` §9.1).
 
 ---
 

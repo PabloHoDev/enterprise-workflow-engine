@@ -200,8 +200,9 @@ O nome digitado em uma falha de login é registrado sem caracteres de controle e
   garanta que só o proxy confiável alcance a aplicação; caso contrário o limite por IP veria o IP do proxy
   ou um IP forjado.
 - Aplique também limite de requisições no gateway: o limite da aplicação é por instância (TD-009).
-- O usuário de banco da aplicação deve ter permissão apenas sobre o próprio schema; o banco guarda hashes
-  de senha e deve ter backup cifrado.
+- Dois usuários de banco: o dono do schema só para o Flyway (`DB_MIGRATION_*`) e o da aplicação só com
+  permissão de dados, sem `UPDATE` nem `DELETE` no History e na auditoria (`DEPLOYMENT.md` §9.1, #110). O
+  banco guarda hashes de senha e deve ter backup cifrado.
 - As credenciais do perfil `local` existem só para desenvolvimento.
 
 ---

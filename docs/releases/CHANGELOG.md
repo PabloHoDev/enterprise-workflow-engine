@@ -13,6 +13,12 @@ Conteúdo previsto para a versão `0.1.0`.
 
 ### Segurança — 2026-12-17
 
+- O banco passa a proteger o History e a auditoria (DL-033). As migrations rodam com o dono do schema
+  (`DB_MIGRATION_USERNAME`/`DB_MIGRATION_PASSWORD`), e a aplicação conecta com um usuário que só lê e grava
+  dados, sem `UPDATE` nem `DELETE` nessas duas tabelas. Triggers (`V8`) recusam alteração e exclusão nelas
+  para qualquer usuário. Antes, uma falha ou injeção com a credencial da aplicação podia alterar o schema ou
+  apagar rastros (#110). O compose, o banco embutido e a CI passam a usar os dois usuários; um volume local
+  do compose anterior a isso precisa ser recriado (`docker compose down -v`).
 - O limite de falhas por origem passa a valer também para HTTP Basic, com o mesmo contador do login do
   console (DL-032). Antes, qualquer pessoa podia testar senhas via Basic sem limite por origem e bloquear
   qualquer conta, inclusive a do administrador. Atingido o limite, a origem recebe `429` com `Retry-After`
