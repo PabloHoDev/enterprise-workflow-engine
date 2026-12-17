@@ -154,6 +154,7 @@ gravados na mesma transação.
 | `status`                    | `varchar(16)` | `CREATED`, `RUNNING`, `COMPLETED` ou `CANCELLED`     |
 | `current_state`             | `varchar(64)` | State atual (BR-012)                                 |
 | `variables`                 | `jsonb`       | dados da execução, usados pelas Rules                |
+| `created_by`                | `varchar(128)`| Actor que criou: o dono do Workflow (ADR-010)        |
 | `created_at`                | `timestamptz` |                                                      |
 | `updated_at`                | `timestamptz` |                                                      |
 | `lock_version`              | `bigint`      | controle de concorrência otimista (RNF-001)          |
@@ -265,6 +266,7 @@ Além das chaves primárias e únicas:
 | `ix_workflow_definition_key`    | listar Workflows de uma definição                    |
 | `ix_workflow_status`            | listar Workflows por status                          |
 | `ix_workflow_created_at`        | ordenação padrão da listagem                         |
+| `ix_workflow_created_by`        | Workflows de um dono (base da visibilidade, #108)     |
 | `ix_audit_record_resource`      | auditoria de um recurso                              |
 | `ix_audit_record_actor`         | auditoria de um Actor                                |
 | `ix_audit_record_occurred_at`   | ordenação e recorte temporal                         |

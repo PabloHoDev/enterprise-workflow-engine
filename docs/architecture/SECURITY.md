@@ -112,7 +112,13 @@ Cada Transition pode exigir um papel (`requiredRole`), verificado pelo aggregate
 papel `ADMIN` **não** substitui o papel exigido: administrar a plataforma e decidir dentro de um processo
 são responsabilidades distintas (DL-012).
 
-## 5.3 No console
+## 5.3 Por dono do Workflow
+
+Iniciar e cancelar um Workflow são permitidos a quem o criou e ao `ADMIN` (ADR-010, BR-036, BR-051). O
+aggregate `Workflow` confere o status antes (`409` para Workflow encerrado) e depois o dono (`403`). Toda
+recusa fica na auditoria como `REJECTED`.
+
+## 5.4 No console
 
 O console esconde menus e desabilita ações que o usuário não pode executar, mas isso é apenas
 conveniência: toda proteção efetiva está na API, que recusa com `403`.

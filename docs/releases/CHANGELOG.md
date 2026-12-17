@@ -11,6 +11,15 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 Conteúdo previsto para a versão `0.1.0`.
 
+### Segurança — 2026-12-17
+
+- Iniciar e cancelar um Workflow passam a exigir autorização (ADR-010, BR-036, BR-051): só quem o criou ou um
+  administrador. Antes, qualquer usuário autenticado cancelava o Workflow de outra pessoa. Os demais
+  recebem `403`, e a recusa fica na auditoria (#107).
+- A API passa a informar o dono do Workflow (`createdBy`), e o console mostra "Criado por" e esconde Iniciar
+  e Cancelar de quem não pode usá-los. Migration `V6` preenche o dono dos Workflows existentes a partir do
+  History.
+
 ### Segurança — 2026-12-16
 
 - Uma ação não altera mais variáveis que o Workflow já tem (BR-050). Antes, quem executava a ação podia

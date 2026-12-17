@@ -86,7 +86,7 @@ Todos os erros seguem a RFC 9457 (Problem Details):
 | ------ | --------------------------------------------------------------------------------------------- | ------------------ |
 | `400`  | corpo malformado, campo obrigatório ausente, parâmetro com tipo ou valor inválido             | `errors[]`         |
 | `401`  | credenciais ausentes ou inválidas                                                             |                    |
-| `403`  | sem permissão para o endpoint, Actor sem o papel exigido pela Transition, ou token CSRF ausente/inválido (`title: Invalid CSRF token`) | |
+| `403`  | sem permissão para o endpoint, Actor sem o papel exigido pela Transition, Actor que não é dono nem `ADMIN` ao iniciar ou cancelar (ADR-010), ou token CSRF ausente/inválido (`title: Invalid CSRF token`) | |
 | `404`  | recurso inexistente                                                                           |                    |
 | `409`  | conflito com o estado atual: chave duplicada, status incompatível, ação indisponível no State atual, modificação concorrente, regra de administração de contas | `code` (contas) |
 | `413`  | corpo da requisição acima de 256 KB                                                          |                    |
@@ -201,6 +201,7 @@ Representação do Workflow:
   "status": "RUNNING",
   "currentState": "PENDING_APPROVAL",
   "variables": { "amount": 15000 },
+  "createdBy": "user",
   "createdAt": "2026-10-02T06:23:06.188864Z",
   "updatedAt": "2026-10-02T06:23:07.091244Z"
 }
