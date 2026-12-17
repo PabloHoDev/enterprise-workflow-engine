@@ -26,6 +26,12 @@ class PasswordPolicyTest {
     }
 
     @Test
+    void rejectsCommonPasswordsIgnoringCase() {
+        assertThat(PasswordPolicy.violations("123456789012", "ana")).containsExactly("password is too common");
+        assertThat(PasswordPolicy.violations("QWERTYUIOPASDFGHJKL", "ana")).containsExactly("password is too common");
+    }
+
+    @Test
     void requireAcceptableThrowsWithEveryViolation() {
         assertThatThrownBy(() -> PasswordPolicy.requireAcceptable("short", "ana"))
                 .isInstanceOf(WeakPasswordException.class)
