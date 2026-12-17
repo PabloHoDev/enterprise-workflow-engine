@@ -44,7 +44,7 @@ export function WorkflowListPage() {
     <>
       <PageHeader
         title="Workflows"
-        description="Execuções concretas dos processos definidos."
+        description="Execuções que você criou ou dos processos em que atua (o administrador vê todas)."
         actions={
           <Button onClick={() => update({ new: '1' })} icon={<Plus aria-hidden className="size-4" />}>
             Nova solicitação

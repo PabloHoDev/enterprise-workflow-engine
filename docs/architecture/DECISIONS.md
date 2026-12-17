@@ -42,6 +42,7 @@ registro completo, onde estão o contexto, as alternativas e as consequências.
 | Rules                    | condições declarativas e determinísticas sobre as variáveis do Workflow    | ADR-006  |
 | Idioma                   | português para texto escrito para pessoas; identificadores e contrato da API em inglês | ADR-009  |
 | Dono do Workflow         | quem criou e o `ADMIN` iniciam e cancelam; demais Actors recebem `403`       | ADR-010  |
+| Visibilidade             | quem criou, papéis exigidos no processo e `ADMIN` veem; demais recebem `404` | ADR-011  |
 
 ---
 

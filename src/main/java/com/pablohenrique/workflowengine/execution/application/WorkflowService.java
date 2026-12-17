@@ -54,7 +54,7 @@ public class WorkflowService {
 
     @Transactional
     public Workflow start(UUID id, Actor actor) {
-        Workflow workflow = get(id);
+        Workflow workflow = get(id, actor);
         auditingRejections(actor, "WORKFLOW_STARTED", id, null, () -> workflow.start(actor, clock.instant()));
         repository.save(workflow);
         audit(AuditEvent.success(actor.id(), "WORKFLOW_STARTED", RESOURCE_TYPE, id.toString(), null));
@@ -63,7 +63,7 @@ public class WorkflowService {
 
     @Transactional
     public Workflow executeAction(UUID id, String action, Map<String, Object> variables, Actor actor) {
-        Workflow workflow = get(id);
+        Workflow workflow = get(id, actor);
         VersionSnapshot definition = definitionOf(workflow);
         String previousState = workflow.currentState();
         auditingRejections(actor, "WORKFLOW_ACTION_EXECUTED", id, action,
@@ -76,7 +76,7 @@ public class WorkflowService {
 
     @Transactional
     public Workflow cancel(UUID id, String reason, Actor actor) {
-        Workflow workflow = get(id);
+        Workflow workflow = get(id, actor);
         auditingRejections(actor, "WORKFLOW_CANCELLED", id, null,
                 () -> workflow.cancel(actor, reason, clock.instant()));
         repository.save(workflow);
@@ -84,31 +84,43 @@ public class WorkflowService {
         return workflow;
     }
 
+    /**
+     * Workflow visível para o Actor (ADR-011). Fora do escopo, responde como inexistente, para não revelar que o
+     * Workflow existe.
+     */
     @Transactional(readOnly = true)
-    public Workflow get(UUID id) {
-        return repository.findById(id).orElseThrow(() -> new WorkflowNotFoundException(id));
+    public Workflow get(UUID id, Actor actor) {
+        return repository.findVisible(id, scopeOf(actor)).orElseThrow(() -> new WorkflowNotFoundException(id));
     }
 
     @Transactional(readOnly = true)
-    public List<TransitionSnapshot> availableTransitions(UUID id) {
-        Workflow workflow = get(id);
+    public List<TransitionSnapshot> availableTransitions(UUID id, Actor actor) {
+        Workflow workflow = get(id, actor);
         return workflow.availableTransitions(definitionOf(workflow));
     }
 
     @Transactional(readOnly = true)
-    public Page<WorkflowSummary> search(WorkflowSearchCriteria criteria, Pageable pageable) {
-        return repository.search(criteria, pageable);
+    public Page<WorkflowSummary> search(WorkflowSearchCriteria criteria, Actor actor, Pageable pageable) {
+        return repository.search(criteria, scopeOf(actor), pageable);
     }
 
-    /** Quantidade de Workflows em cada status, incluindo os status sem nenhum Workflow. */
+    /** Quantidade de Workflows visíveis em cada status, incluindo os status sem nenhum Workflow. */
     @Transactional(readOnly = true)
-    public Map<WorkflowStatus, Long> countByStatus() {
+    public Map<WorkflowStatus, Long> countByStatus(Actor actor) {
         Map<WorkflowStatus, Long> counts = new EnumMap<>(WorkflowStatus.class);
         for (WorkflowStatus status : WorkflowStatus.values()) {
             counts.put(status, 0L);
         }
-        counts.putAll(repository.countByStatus());
+        counts.putAll(repository.countByStatus(scopeOf(actor)));
         return counts;
+    }
+
+    private WorkflowScope scopeOf(Actor actor) {
+        if (actor.isAdministrator()) {
+            return WorkflowScope.administrator(actor.id());
+        }
+        return WorkflowScope.participant(actor.id(),
+                definitionCatalog.findVersionIdsWithTransitionsRequiring(actor.roles()));
     }
 
     private VersionSnapshot definitionOf(Workflow workflow) {

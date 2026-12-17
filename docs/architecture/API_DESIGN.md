@@ -87,7 +87,7 @@ Todos os erros seguem a RFC 9457 (Problem Details):
 | `400`  | corpo malformado, campo obrigatório ausente, parâmetro com tipo ou valor inválido             | `errors[]`         |
 | `401`  | credenciais ausentes ou inválidas                                                             |                    |
 | `403`  | sem permissão para o endpoint, Actor sem o papel exigido pela Transition, Actor que não é dono nem `ADMIN` ao iniciar ou cancelar (ADR-010), ou token CSRF ausente/inválido (`title: Invalid CSRF token`) | |
-| `404`  | recurso inexistente                                                                           |                    |
+| `404`  | recurso inexistente, ou Workflow fora do escopo de visibilidade do Actor (ADR-011)            |                    |
 | `409`  | conflito com o estado atual: chave duplicada, status incompatível, ação indisponível no State atual, modificação concorrente, regra de administração de contas | `code` (contas) |
 | `413`  | corpo da requisição acima de 256 KB                                                          |                    |
 | `429`  | muitas falhas de login a partir da mesma origem                                             | header `Retry-After` |
@@ -159,6 +159,10 @@ As violações estruturais (BR-002) retornam `422` com a lista completa em `viol
 
 Base: `/api/v1/workflows`. Exige autenticação; ações podem exigir papéis conforme a definição.
 
+Cada Actor só enxerga os Workflows que criou, os dos processos em que um papel seu é exigido por alguma
+Transition e, se for `ADMIN`, todos (ADR-011). Listagem, consulta e resumo aplicam esse filtro, e um Workflow
+fora do escopo responde `404` em qualquer operação, como se não existisse.
+
 | Método | Caminho          | Caso de uso     | Sucesso |
 | ------ | ---------------- | --------------- | ------- |
 | `POST` | `/`              | UC-006          | `201`   |
@@ -212,7 +216,7 @@ Representação do Workflow:
 
 `GET /` aceita os filtros opcionais `definitionKey` e `status`.
 
-`GET /summary` devolve a quantidade de Workflows por status, incluindo os status sem nenhum Workflow:
+`GET /summary` devolve a quantidade de Workflows visíveis por status, incluindo os status sem nenhum Workflow:
 
 ```json
 { "total": 12, "byStatus": { "CREATED": 2, "RUNNING": 5, "COMPLETED": 4, "CANCELLED": 1 } }

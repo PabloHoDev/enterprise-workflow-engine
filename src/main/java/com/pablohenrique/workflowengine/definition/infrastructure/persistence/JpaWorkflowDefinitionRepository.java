@@ -93,6 +93,11 @@ class JpaWorkflowDefinitionRepository implements WorkflowDefinitionRepository {
         return versions.findById(versionId).map(this::toSnapshot);
     }
 
+    @Override
+    public Set<UUID> findVersionIdsWithTransitionsRequiring(Set<String> roles) {
+        return versions.findIdsWithTransitionsRequiring(roles);
+    }
+
     private DefinitionVersionEntity toEntity(DefinitionVersion version) {
         List<StateEmbeddable> states = version.states().stream()
                 .map(state -> new StateEmbeddable(state.name(), state.type()))

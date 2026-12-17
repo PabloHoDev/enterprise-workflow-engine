@@ -15,7 +15,10 @@ public interface WorkflowRepository {
 
     Optional<Workflow> findById(UUID id);
 
-    Page<WorkflowSummary> search(WorkflowSearchCriteria criteria, Pageable pageable);
+    /** O Workflow, se ele estiver no escopo; o filtro fica na consulta, e não depois de carregar. */
+    Optional<Workflow> findVisible(UUID id, WorkflowScope scope);
 
-    Map<WorkflowStatus, Long> countByStatus();
+    Page<WorkflowSummary> search(WorkflowSearchCriteria criteria, WorkflowScope scope, Pageable pageable);
+
+    Map<WorkflowStatus, Long> countByStatus(WorkflowScope scope);
 }

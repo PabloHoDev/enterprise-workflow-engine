@@ -168,6 +168,7 @@ Uma Transition deve possuir um State de destino válido.
 ## BR-020 — Transition autorizada
 
 Uma Transition que exija ação de um Actor somente poderá ser executada quando o Actor estiver autorizado.
+Uma Transition sem papel exigido pode ser executada por qualquer Actor que veja o Workflow (BR-052).
 
 ---
 
@@ -421,6 +422,15 @@ compra acima do limite) e contornaria a regra. As variáveis acrescentadas ficam
 
 Só quem criou o Workflow ou um administrador pode iniciá-lo (ADR-010). Os demais são recusados, e a recusa
 é auditada.
+
+---
+
+## BR-052 — Visibilidade do Workflow
+
+Um Workflow, com suas variáveis e seu History, só é visível para quem o criou, para quem tem um papel exigido
+por alguma Transition da versão do processo e para o administrador (ADR-011). Transition sem papel exigido
+não amplia a visibilidade: ela pode ser executada por quem já vê o Workflow. Para os demais, o Workflow se
+comporta como inexistente.
 
 ---
 

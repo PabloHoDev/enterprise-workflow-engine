@@ -27,7 +27,7 @@ export function DashboardPage() {
     <>
       <PageHeader
         title={`Olá, ${user?.displayName.split(' ')[0] ?? ''}`}
-        description="Visão geral das execuções de workflow."
+        description="Visão geral das execuções visíveis para você."
         actions={
           <ButtonLink to="/workflows?new=1" variant="primary" icon={<Plus aria-hidden className="size-4" />}>
             Nova solicitação

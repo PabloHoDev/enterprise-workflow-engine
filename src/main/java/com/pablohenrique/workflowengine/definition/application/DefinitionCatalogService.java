@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -26,5 +27,10 @@ class DefinitionCatalogService implements DefinitionCatalog {
     @Override
     public Optional<VersionSnapshot> findVersion(UUID versionId) {
         return repository.findVersionSnapshot(versionId);
+    }
+
+    @Override
+    public Set<UUID> findVersionIdsWithTransitionsRequiring(Set<String> roles) {
+        return roles.isEmpty() ? Set.of() : repository.findVersionIdsWithTransitionsRequiring(roles);
     }
 }

@@ -1,12 +1,20 @@
 package com.pablohenrique.workflowengine.execution.infrastructure.persistence;
 
 import com.pablohenrique.workflowengine.execution.application.WorkflowRepository;
+import com.pablohenrique.workflowengine.execution.application.WorkflowScope;
 import com.pablohenrique.workflowengine.execution.application.WorkflowSearchCriteria;
 import com.pablohenrique.workflowengine.execution.application.WorkflowSummary;
 import com.pablohenrique.workflowengine.execution.domain.HistoryEntry;
 import com.pablohenrique.workflowengine.execution.domain.Workflow;
 import com.pablohenrique.workflowengine.execution.domain.WorkflowStatus;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Tuple;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -24,9 +32,11 @@ import java.util.UUID;
 class JpaWorkflowRepository implements WorkflowRepository {
 
     private final WorkflowJpaRepository workflows;
+    private final EntityManager entityManager;
 
-    JpaWorkflowRepository(WorkflowJpaRepository workflows) {
+    JpaWorkflowRepository(WorkflowJpaRepository workflows, EntityManager entityManager) {
         this.workflows = workflows;
+        this.entityManager = entityManager;
     }
 
     @Override
@@ -57,9 +67,17 @@ class JpaWorkflowRepository implements WorkflowRepository {
     }
 
     @Override
-    public Page<WorkflowSummary> search(WorkflowSearchCriteria criteria, Pageable pageable) {
+    public Optional<Workflow> findVisible(UUID id, WorkflowScope scope) {
+        Specification<WorkflowEntity> specification = (root, query, builder) ->
+                builder.and(builder.equal(root.get("id"), id), visibleTo(scope, root, builder));
+        return workflows.findOne(specification).map(this::toDomain);
+    }
+
+    @Override
+    public Page<WorkflowSummary> search(WorkflowSearchCriteria criteria, WorkflowScope scope, Pageable pageable) {
         Specification<WorkflowEntity> specification = (root, query, builder) -> {
             List<Predicate> predicates = new ArrayList<>();
+            predicates.add(visibleTo(scope, root, builder));
             if (criteria.definitionKey() != null) {
                 predicates.add(builder.equal(root.get("definitionKey"), criteria.definitionKey()));
             }
@@ -74,12 +92,31 @@ class JpaWorkflowRepository implements WorkflowRepository {
     }
 
     @Override
-    public Map<WorkflowStatus, Long> countByStatus() {
+    public Map<WorkflowStatus, Long> countByStatus(WorkflowScope scope) {
+        CriteriaBuilder builder = entityManager.getCriteriaBuilder();
+        CriteriaQuery<Tuple> query = builder.createTupleQuery();
+        Root<WorkflowEntity> root = query.from(WorkflowEntity.class);
+        Path<WorkflowStatus> status = root.get("status");
+        Expression<Long> count = builder.count(root);
+        query.multiselect(status, count).where(visibleTo(scope, root, builder)).groupBy(status);
+
         Map<WorkflowStatus, Long> counts = new EnumMap<>(WorkflowStatus.class);
-        for (Object[] row : workflows.countByStatus()) {
-            counts.put((WorkflowStatus) row[0], (Long) row[1]);
+        for (Tuple row : entityManager.createQuery(query).getResultList()) {
+            counts.put(row.get(status), row.get(count));
         }
         return counts;
+    }
+
+    /** Escopo de visibilidade (ADR-011) como parte do {@code WHERE}: quem criou ou quem atua no processo. */
+    private static Predicate visibleTo(WorkflowScope scope, Root<WorkflowEntity> root, CriteriaBuilder builder) {
+        if (scope.unrestricted()) {
+            return builder.conjunction();
+        }
+        Predicate createdByActor = builder.equal(root.get("createdBy"), scope.actorId());
+        if (scope.definitionVersionIds().isEmpty()) {
+            return createdByActor;
+        }
+        return builder.or(createdByActor, root.get("definitionVersionId").in(scope.definitionVersionIds()));
     }
 
     private WorkflowHistoryEntity toEntity(HistoryEntry entry) {

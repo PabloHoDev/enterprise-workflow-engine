@@ -1,7 +1,11 @@
 package com.pablohenrique.workflowengine.execution;
 
+import com.jayway.jsonpath.JsonPath;
 import com.pablohenrique.workflowengine.support.AbstractIntegrationTest;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
+
+import java.util.List;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.endsWith;
@@ -9,6 +13,7 @@ import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -231,6 +236,75 @@ class WorkflowApiIntegrationTest extends AbstractIntegrationTest {
         postJson(WORKFLOWS + "/" + created + "/cancel", admin(), "{\"reason\": \"duplicated request\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CANCELLED"));
+    }
+
+    @Test
+    void workflowsAreVisibleToTheirCreatorTheProcessRolesAndAdministrators() throws Exception {
+        // Reproduz a #108: qualquer usuário autenticado lia os Workflows, as variáveis e o History de todos.
+        String key = activeDefinition();
+        long userTotalBefore = summaryTotal(user());
+        long adminTotalBefore = summaryTotal(admin());
+
+        String response = postJson(WORKFLOWS, finance(), """
+                {"definitionKey": "%s", "variables": {"amount": 300, "supplier": "Fornecedor Exemplo"}}
+                """.formatted(key))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String fromFinance = JsonPath.read(response, "$.id");
+
+        // Quem criou, quem atua no processo (MANAGER, FINANCE) e o administrador veem.
+        for (RequestPostProcessor allowed : List.of(finance(), manager(), admin())) {
+            get_(WORKFLOWS + "/" + fromFinance, allowed)
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.variables.supplier").value("Fornecedor Exemplo"));
+            get_(WORKFLOWS + "/" + fromFinance + "/history", allowed).andExpect(status().isOk());
+        }
+        get_(WORKFLOWS + "?definitionKey=" + key, manager())
+                .andExpect(jsonPath("$.content[*].id", contains(fromFinance)));
+
+        // Os demais recebem 404, como se o Workflow não existisse, em todas as operações.
+        String path = WORKFLOWS + "/" + fromFinance;
+        get_(path, user())
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.title").value("Workflow not found"));
+        get_(path + "/history", user()).andExpect(status().isNotFound());
+        get_(path + "/actions", user()).andExpect(status().isNotFound());
+        post_(path + "/start", user()).andExpect(status().isNotFound());
+        post_(path + "/cancel", user()).andExpect(status().isNotFound());
+        action(fromFinance, user(), "submit").andExpect(status().isNotFound());
+
+        // A listagem e o resumo filtram na consulta: o Workflow não aparece nem é contado.
+        get_(WORKFLOWS + "?definitionKey=" + key, user())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page.totalElements").value(0));
+        assertEquals(userTotalBefore, summaryTotal(user()));
+        assertEquals(adminTotalBefore + 1, summaryTotal(admin()));
+    }
+
+    @Test
+    void transitionsWithoutARequiredRoleDoNotWidenVisibility() throws Exception {
+        String key = uniqueKey();
+        postJson(DEFINITIONS, admin(), """
+                {
+                  "key": "%s", "name": "Pedido simples",
+                  "states": [{"name": "OPEN", "type": "INITIAL"}, {"name": "DONE", "type": "TERMINAL"}],
+                  "transitions": [{"action": "finish", "from": "OPEN", "to": "DONE"}]
+                }
+                """.formatted(key)).andExpect(status().isCreated());
+        post_(DEFINITIONS + "/" + key + "/versions/1/activate", admin()).andExpect(status().isOk());
+
+        String id = createWorkflow(key, 10);
+
+        get_(WORKFLOWS + "/" + id, user()).andExpect(status().isOk());
+        get_(WORKFLOWS + "/" + id, manager()).andExpect(status().isNotFound());
+        get_(WORKFLOWS + "/" + id, finance()).andExpect(status().isNotFound());
+        get_(WORKFLOWS + "/" + id, admin()).andExpect(status().isOk());
+    }
+
+    private long summaryTotal(RequestPostProcessor actor) throws Exception {
+        String body = get_(WORKFLOWS + "/summary", actor).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        return ((Number) JsonPath.read(body, "$.total")).longValue();
     }
 
     @Test
