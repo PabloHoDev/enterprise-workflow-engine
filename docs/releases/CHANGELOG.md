@@ -13,6 +13,11 @@ Conteúdo previsto para a versão `0.1.0`.
 
 ### Segurança — 2026-12-17
 
+- Cada usuário passa a ver só os Workflows que criou, os dos processos em que atua por papel e, se for
+  administrador, todos (ADR-011, BR-052). Antes, qualquer usuário autenticado lia os Workflows, as variáveis
+  e o History de todos. O filtro fica na consulta, e um Workflow fora do escopo responde `404` (#108).
+  Listagem, resumo e painel do console mostram só os Workflows visíveis. Migration `V7` cria os índices do
+  filtro.
 - Iniciar e cancelar um Workflow passam a exigir autorização (ADR-010, BR-036, BR-051): só quem o criou ou um
   administrador. Antes, qualquer usuário autenticado cancelava o Workflow de outra pessoa. Os demais
   recebem `403`, e a recusa fica na auditoria (#107).

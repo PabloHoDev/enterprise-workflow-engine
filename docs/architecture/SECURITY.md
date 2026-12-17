@@ -118,7 +118,14 @@ Iniciar e cancelar um Workflow são permitidos a quem o criou e ao `ADMIN` (ADR-
 aggregate `Workflow` confere o status antes (`409` para Workflow encerrado) e depois o dono (`403`). Toda
 recusa fica na auditoria como `REJECTED`.
 
-## 5.4 No console
+## 5.4 Visibilidade dos Workflows
+
+Um Actor só enxerga os Workflows que criou, os dos processos em que um papel seu é exigido por alguma
+Transition e, se for `ADMIN`, todos (ADR-011, BR-052). O filtro fica no `WHERE` da consulta, na listagem,
+na consulta por ID e no resumo. Fora do escopo, a API responde `404` em qualquer operação, para não revelar
+que o Workflow existe (proteção contra BOLA/IDOR, OWASP API1:2023).
+
+## 5.5 No console
 
 O console esconde menus e desabilita ações que o usuário não pode executar, mas isso é apenas
 conveniência: toda proteção efetiva está na API, que recusa com `403`.

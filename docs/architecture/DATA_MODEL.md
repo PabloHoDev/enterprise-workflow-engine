@@ -266,7 +266,9 @@ Além das chaves primárias e únicas:
 | `ix_workflow_definition_key`    | listar Workflows de uma definição                    |
 | `ix_workflow_status`            | listar Workflows por status                          |
 | `ix_workflow_created_at`        | ordenação padrão da listagem                         |
-| `ix_workflow_created_by`        | Workflows de um dono (base da visibilidade, #108)     |
+| `ix_workflow_created_by`        | Workflows de um dono (visibilidade, ADR-011)         |
+| `ix_workflow_definition_version`| Workflows das versões em que um papel atua (ADR-011) |
+| `ix_transition_required_role`   | versões em que um papel é exigido (ADR-011)          |
 | `ix_audit_record_resource`      | auditoria de um recurso                              |
 | `ix_audit_record_actor`         | auditoria de um Actor                                |
 | `ix_audit_record_occurred_at`   | ordenação e recorte temporal                         |

@@ -18,6 +18,7 @@ Decisões relevantes de arquitetura, tecnologia e domínio do **Enterprise Workf
 | [ADR-008](ADR-008.md) | Console web como SPA servida pela própria aplicação           | Aceito   | 2026-10-03 |
 | [ADR-009](ADR-009.md) | Português como idioma do projeto                             | Aceito   | 2026-12-16 |
 | [ADR-010](ADR-010.md) | Dono do Workflow: quem inicia e cancela                      | Aceito   | 2026-12-17 |
+| [ADR-011](ADR-011.md) | Visibilidade dos Workflows: quem vê cada execução            | Aceito   | 2026-12-17 |
 
 ## Quando escrever um ADR
 
