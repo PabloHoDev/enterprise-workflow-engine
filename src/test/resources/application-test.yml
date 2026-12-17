@@ -1,7 +1,9 @@
 # Contas dos testes de integração. O datasource é registrado por TestDatabase.
 # Senhas {noop} evitam o custo do BCrypt a cada requisição dos testes; nunca use fora deles.
+# Fora deste perfil, a aplicação recusa {noop} nas contas iniciais e não sobe (#111).
 workflow-engine:
   identity:
+    allow-noop-seed-passwords: true
     seed-users:
       - username: admin
         display-name: Test Admin

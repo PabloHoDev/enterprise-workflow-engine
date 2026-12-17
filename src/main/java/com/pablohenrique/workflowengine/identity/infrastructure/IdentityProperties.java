@@ -17,13 +17,16 @@ import java.util.Set;
  * Configuração do módulo Identity ({@code workflow-engine.identity.*}).
  *
  * @param seedUsers contas criadas na inicialização quando ainda não existem (ex.: o primeiro administrador)
+ * @param allowNoopSeedPasswords aceita senhas {@code {noop}} (texto puro gravado como "hash") nas contas iniciais;
+ *                               só o perfil de testes liga, para evitar o custo do BCrypt a cada requisição
  */
 @Validated
 @ConfigurationProperties("workflow-engine.identity")
 record IdentityProperties(
         @DefaultValue List<@Valid SeedUser> seedUsers,
         @DefaultValue @Valid Lockout lockout,
-        @DefaultValue @Valid LoginRateLimit loginRateLimit) {
+        @DefaultValue @Valid LoginRateLimit loginRateLimit,
+        @DefaultValue("false") boolean allowNoopSeedPasswords) {
 
     record SeedUser(@NotBlank String username, String displayName, @NotBlank String password,
                     @NotEmpty Set<@NotBlank String> roles) {

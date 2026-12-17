@@ -47,6 +47,10 @@ class SecurityConfiguration {
 
     private static final Logger log = LoggerFactory.getLogger(SecurityConfiguration.class);
 
+    // Rotas da SPA, as mesmas do WebConsoleController (o WebConsoleIntegrationTest confere as duas listas).
+    private static final String[] CONSOLE_ROUTES = {"/", "/login", "/dashboard", "/workflows", "/workflows/**",
+            "/definitions", "/definitions/**", "/audit", "/users", "/users/**", "/profile"};
+
     // A interface web e o Swagger UI só carregam recursos da própria origem.
     private static final String CONTENT_SECURITY_POLICY = String.join("; ",
             "default-src 'self'",
@@ -100,8 +104,11 @@ class SecurityConfiguration {
                         .requestMatchers("/api/v1/audit-records/**").hasRole(ROLE_ADMIN)
                         .requestMatchers("/api/v1/users/**").hasRole(ROLE_ADMIN)
                         .requestMatchers("/api/**").authenticated()
-                        // Demais caminhos: arquivos estáticos e rotas da interface web, que não contêm dados.
-                        .anyRequest().permitAll())
+                        // Console web: rotas da SPA e arquivos do build, que não contêm dados.
+                        .requestMatchers(HttpMethod.GET, CONSOLE_ROUTES).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/assets/**", "/favicon.svg").permitAll()
+                        // Negar por padrão (#111): um caminho novo só fica acessível se for liberado acima.
+                        .anyRequest().denyAll())
                 .httpBasic(basic -> basic.authenticationEntryPoint(entryPoint))
                 .exceptionHandling(handling -> handling
                         .authenticationEntryPoint(entryPoint)
