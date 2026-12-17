@@ -2,20 +2,27 @@
 #
 #   docker compose up -d                      -> apenas o PostgreSQL (aplicação via ./mvnw spring-boot:run)
 #   docker compose --profile app up --build   -> PostgreSQL + aplicação em container
+#
+# Dois usuários de banco (#110): o dono do schema roda as migrations; a aplicação só lê e grava dados.
+# O papel da aplicação é criado na primeira inicialização do volume. Se o seu volume é anterior a isso,
+# recrie-o com "docker compose down -v" (apaga os dados locais).
 
 services:
   postgres:
     image: postgres:18-alpine
     environment:
       POSTGRES_DB: workflow_engine
-      POSTGRES_USER: ${DB_USERNAME:-workflow}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-workflow}
+      POSTGRES_USER: ${DB_MIGRATION_USERNAME:-workflow}
+      POSTGRES_PASSWORD: ${DB_MIGRATION_PASSWORD:-workflow}
+      APP_DB_USERNAME: ${DB_USERNAME:-workflow_app}
+      APP_DB_PASSWORD: ${DB_PASSWORD:-workflow_app}
     ports:
       - "${DB_PORT:-5432}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql
+      - ./docker/postgres:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-workflow} -d workflow_engine"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_MIGRATION_USERNAME:-workflow} -d workflow_engine"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -29,8 +36,10 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: local
       DB_URL: jdbc:postgresql://postgres:5432/workflow_engine
-      DB_USERNAME: ${DB_USERNAME:-workflow}
-      DB_PASSWORD: ${DB_PASSWORD:-workflow}
+      DB_USERNAME: ${DB_USERNAME:-workflow_app}
+      DB_PASSWORD: ${DB_PASSWORD:-workflow_app}
+      DB_MIGRATION_USERNAME: ${DB_MIGRATION_USERNAME:-workflow}
+      DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD:-workflow}
     ports:
       - "8080:8080"
 

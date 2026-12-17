@@ -7,6 +7,14 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+  flyway:
+    # Menor privilégio (#110): as migrations rodam com o dono do schema; o tráfego da aplicação usa
+    # DB_USERNAME, que só lê e grava dados. Sem DB_MIGRATION_*, as duas coisas usam o mesmo usuário.
+    user: ${DB_MIGRATION_USERNAME:${spring.datasource.username}}
+    password: ${DB_MIGRATION_PASSWORD:${spring.datasource.password}}
+    placeholders:
+      # Papel que recebe as permissões a cada inicialização (db/migration/afterMigrate.sql).
+      "[app_role]": ${spring.datasource.username}
   jpa:
     open-in-view: false
     hibernate:

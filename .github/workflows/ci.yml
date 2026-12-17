@@ -139,6 +139,15 @@ jobs:
           chmod +x mvnw
           ./mvnw -B -q -DskipTests package
 
+      - name: Cria o papel da aplicação no banco
+        # Como em produção (#110): "workflow" é o dono do schema e roda as migrations; a aplicação conecta
+        # com "workflow_app", só com permissão de dados (padrões do perfil local).
+        env:
+          PGPASSWORD: workflow
+        run: >-
+          psql -h localhost -U workflow -d workflow_engine -v ON_ERROR_STOP=1
+          -c "create role workflow_app login password 'workflow_app'"
+
       - name: Sobe a aplicação servindo o console
         run: |
           java -jar target/*.jar --spring.profiles.active=local \
