@@ -97,6 +97,9 @@ Características da imagem:
 - jar extraído em camadas (dependências, loader, aplicação), para que uma mudança de código não invalide
   a camada de dependências;
 - execução com usuário sem privilégios;
+- imagens base fixadas pelo digest (`@sha256:`), atualizado pelo Dependabot junto com a tag;
+- `HEALTHCHECK` na sonda de liveness (`/actuator/health/liveness`), por um script em bash sem `curl`
+  (`docker/app/healthcheck.sh`); a CI sobe a imagem e espera o estado `healthy`;
 - porta `8080`.
 
 ```bash
@@ -333,7 +336,8 @@ do schema e a aplicação com `workflow_app` (§9.1).
 
 O `docker-compose.yml` continua disponível como alternativa com containers. O papel da aplicação é criado na
 primeira inicialização do volume (`docker/postgres/`); um volume anterior a isso precisa ser recriado com
-`docker compose down -v`, que apaga os dados locais:
+`docker compose down -v`, que apaga os dados locais. O banco e a aplicação são publicados só em `127.0.0.1`,
+para que a senha padrão de desenvolvimento não fique exposta à rede:
 
 ```bash
 docker compose up -d                             # apenas o PostgreSQL (:5432)
@@ -353,7 +357,7 @@ A pipeline está em `.github/workflows/ci.yml` e roda a cada push em `main` e a 
 Source Code
      │
      ├──► Backend           ./mvnw verify: unitários, arquitetura, integração; cobertura mínima
-     ├──► Console           lint, tipos, testes unitários, build, npm audit
+     ├──► Console           lint, tipos, testes unitários, build, npm audit (inclusive dev)
      ├──► CodeQL            análise de segurança de Java e TypeScript
      │
      ▼

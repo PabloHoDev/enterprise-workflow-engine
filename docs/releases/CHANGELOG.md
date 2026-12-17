@@ -13,6 +13,11 @@ Conteúdo previsto para a versão `0.1.0`.
 
 ### Segurança — 2026-12-17
 
+- Endurecimentos da infraestrutura local e da CI (#111). O `docker-compose.yml` publica o PostgreSQL e a
+  aplicação só em `127.0.0.1`; antes, o banco ficava acessível na rede com a senha padrão. As imagens base do
+  Dockerfile e do compose passam a ser fixadas pelo digest, e a imagem ganha `HEALTHCHECK` na sonda de
+  liveness, conferido pela CI ao subir a imagem. O `npm audit` da CI passa a incluir as dependências de
+  desenvolvimento, que rodam na CI e na máquina de quem desenvolve.
 - O banco passa a proteger o History e a auditoria (DL-033). As migrations rodam com o dono do schema
   (`DB_MIGRATION_USERNAME`/`DB_MIGRATION_PASSWORD`), e a aplicação conecta com um usuário que só lê e grava
   dados, sem `UPDATE` nem `DELETE` nessas duas tabelas. Triggers (`V8`) recusam alteração e exclusão nelas

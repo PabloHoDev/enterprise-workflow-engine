@@ -9,15 +9,16 @@
 
 services:
   postgres:
-    image: postgres:18-alpine
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     environment:
       POSTGRES_DB: workflow_engine
       POSTGRES_USER: ${DB_MIGRATION_USERNAME:-workflow}
       POSTGRES_PASSWORD: ${DB_MIGRATION_PASSWORD:-workflow}
       APP_DB_USERNAME: ${DB_USERNAME:-workflow_app}
       APP_DB_PASSWORD: ${DB_PASSWORD:-workflow_app}
+    # Só na interface local (#111): publicar em 0.0.0.0 expõe o banco, com a senha padrão, à rede.
     ports:
-      - "${DB_PORT:-5432}:5432"
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql
       - ./docker/postgres:/docker-entrypoint-initdb.d:ro
@@ -41,7 +42,7 @@ services:
       DB_MIGRATION_USERNAME: ${DB_MIGRATION_USERNAME:-workflow}
       DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD:-workflow}
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
 
 volumes:
   postgres-data:
