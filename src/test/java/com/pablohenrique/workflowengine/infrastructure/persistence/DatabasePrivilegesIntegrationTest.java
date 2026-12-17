@@ -59,7 +59,13 @@ class DatabasePrivilegesIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void theApplicationRoleOnlyReadsAndWritesData() {
-        assumeFalse(applicationOwnsTheSchema(), "banco externo: aplicação e migrations usam o mesmo usuário");
+        // Só o banco externo usa um usuário para tudo; no container e no embutido, a separação é obrigatória.
+        assumeFalse(System.getenv("EWE_TEST_DB_URL") != null,
+                "banco externo: aplicação e migrations usam o mesmo usuário");
+
+        assertThat(applicationOwnsTheSchema()).isFalse();
+        assertThat(jdbc.queryForObject("select rolsuper from pg_roles where rolname = current_user",
+                Boolean.class)).isFalse();
 
         assertThat(privilege("audit_record", "INSERT")).isTrue();
         assertThat(privilege("audit_record", "UPDATE")).isFalse();

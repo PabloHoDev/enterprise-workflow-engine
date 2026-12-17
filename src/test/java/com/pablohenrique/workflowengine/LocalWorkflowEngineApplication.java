@@ -35,7 +35,8 @@ public final class LocalWorkflowEngineApplication {
             int port = Integer.parseInt(System.getenv().getOrDefault("LOCAL_DB_PORT", "5433"));
             EmbeddedPostgres postgres = EmbeddedDatabase.startPersistent(Path.of(".local", "postgres"), port);
             createDatabaseIfMissing(postgres);
-            String url = postgres.getJdbcUrl("postgres", DATABASE);
+            // Sem o "?user=" de getJdbcUrl, que prevaleceria sobre o usuário da aplicação.
+            String url = "jdbc:postgresql://localhost:" + postgres.getPort() + "/" + DATABASE;
             // Migrations com o superusuário; a aplicação com um papel só de dados, como em produção (#110).
             ApplicationRole.ensureExists(url, "postgres", "");
             effectiveArgs = Stream.concat(Stream.of(

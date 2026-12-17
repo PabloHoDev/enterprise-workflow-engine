@@ -57,7 +57,9 @@ final class TestDatabase {
             adminUser = container.getUsername();
             adminPassword = container.getPassword();
         } else {
-            url = embedded.getJdbcUrl("postgres", "postgres");
+            // Sem o "?user=" que getJdbcUrl acrescenta: ele prevalece sobre o usuário informado e a aplicação
+            // conectaria como superusuário.
+            url = "jdbc:postgresql://localhost:" + embedded.getPort() + "/postgres";
             adminUser = "postgres";
             adminPassword = "";
         }
