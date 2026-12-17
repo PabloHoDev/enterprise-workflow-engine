@@ -173,15 +173,22 @@ jobs:
         with:
           persist-credentials: false
 
-      # O Docker do runner passa a buscar no espelho público do Docker Hub (Google) as imagens base e o frontend
-      # do Dockerfile; se o espelho não tiver a imagem, ele volta ao Docker Hub (#121).
-      - name: Usa o espelho do Docker Hub
-        run: |
-          config=/etc/docker/daemon.json
-          current=$(sudo cat "$config" 2>/dev/null || echo '{}')
-          echo "$current" | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' | sudo tee "$config"
-          sudo systemctl restart docker
-          docker info --format '{{.RegistryConfig.Mirrors}}'
+      # Builder com o espelho público do Docker Hub (Google) para as imagens base e o frontend do Dockerfile;
+      # se o espelho não tiver a imagem, o BuildKit volta ao Docker Hub (#121).
+      - name: Prepara o builder
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
 
+      # As camadas ficam no cache do GitHub Actions: a camada das dependências Maven só é refeita quando o
+      # pom.xml muda, e o build deixa de baixar tudo do Maven Central a cada execução (#123).
       - name: Build da imagem
-        run: docker build -t enterprise-workflow-engine:${{ github.sha }} .
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: false
+          tags: enterprise-workflow-engine:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
