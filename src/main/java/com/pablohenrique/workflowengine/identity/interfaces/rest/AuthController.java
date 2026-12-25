@@ -1,5 +1,6 @@
 package com.pablohenrique.workflowengine.identity.interfaces.rest;
 
+import com.pablohenrique.workflowengine.identity.application.AccountOriginLockout;
 import com.pablohenrique.workflowengine.identity.application.LoginThrottle;
 import com.pablohenrique.workflowengine.identity.application.UserAccountService;
 import com.pablohenrique.workflowengine.identity.domain.UserAccount;
@@ -50,6 +51,7 @@ class AuthController {
     private final SecurityContextRepository securityContextRepository;
     private final SessionAuthenticationStrategy sessionStrategy;
     private final LoginThrottle loginThrottle;
+    private final AccountOriginLockout accountOriginLockout;
     private final UserAccountService service;
     private final SecurityContextHolderStrategy contextHolder = SecurityContextHolder.getContextHolderStrategy();
 
@@ -58,6 +60,7 @@ class AuthController {
             SecurityContextRepository securityContextRepository,
             CsrfTokenRepository csrfTokenRepository,
             LoginThrottle loginThrottle,
+            AccountOriginLockout accountOriginLockout,
             UserAccountService service) {
         this.authenticationManager = authenticationManager;
         this.securityContextRepository = securityContextRepository;
@@ -65,6 +68,7 @@ class AuthController {
         this.sessionStrategy = new CompositeSessionAuthenticationStrategy(List.of(
                 new ChangeSessionIdAuthenticationStrategy(), new CsrfAuthenticationStrategy(csrfTokenRepository)));
         this.loginThrottle = loginThrottle;
+        this.accountOriginLockout = accountOriginLockout;
         this.service = service;
     }
 
@@ -82,6 +86,7 @@ class AuthController {
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
         loginThrottle.checkAllowed(httpRequest.getRemoteAddr());
+        accountOriginLockout.checkAllowed(request.username(), httpRequest.getRemoteAddr());
         UsernamePasswordAuthenticationToken attempt =
                 UsernamePasswordAuthenticationToken.unauthenticated(request.username(), request.password());
         // A origem acompanha a tentativa: em caso de falha, o AuthenticationEventsListener a conta no limite.

@@ -1,6 +1,7 @@
 package com.pablohenrique.workflowengine.identity.infrastructure;
 
 import com.pablohenrique.workflowengine.audit.contract.AuditRecorder;
+import com.pablohenrique.workflowengine.identity.application.AccountOriginLockout;
 import com.pablohenrique.workflowengine.identity.application.LoginThrottle;
 import com.pablohenrique.workflowengine.identity.application.SessionTerminator;
 import com.pablohenrique.workflowengine.identity.application.UserAccountRepository;
@@ -35,6 +36,14 @@ class IdentityConfiguration {
                 properties.lockout().maxFailedAttempts(), properties.lockout().duration());
         return new UserAccountService(
                 repository, passwordEncoder, sessionTerminator, auditRecorder, lockoutPolicy, clock);
+    }
+
+    @Bean
+    AccountOriginLockout accountOriginLockout(IdentityProperties properties, Clock clock) {
+        return new AccountOriginLockout(
+                properties.lockout().maxFailedAttemptsPerOrigin(),
+                properties.lockout().duration(),
+                clock);
     }
 
     @Bean

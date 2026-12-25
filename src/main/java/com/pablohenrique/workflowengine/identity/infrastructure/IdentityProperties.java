@@ -38,9 +38,18 @@ record IdentityProperties(
         }
     }
 
-    /** Bloqueio de conta após senhas erradas consecutivas. */
+    /**
+     * Bloqueio após senhas erradas (DL-037).
+     *
+     * @param maxFailedAttempts falhas consecutivas, de qualquer origem, que bloqueiam a conta inteira no banco
+     * @param maxFailedAttemptsPerOrigin falhas na janela que impedem uma origem de tentar a conta; deve ser menor
+     *                                   que {@code maxFailedAttempts}, para que uma origem sozinha não bloqueie
+     *                                   a conta
+     * @param duration duração dos dois bloqueios
+     */
     record Lockout(
-            @DefaultValue("5") @Min(1) int maxFailedAttempts,
+            @DefaultValue("20") @Min(1) int maxFailedAttempts,
+            @DefaultValue("5") @Min(1) int maxFailedAttemptsPerOrigin,
             @DefaultValue("15m") @NotNull Duration duration) {}
 
     /** Limite de tentativas de login por origem. */

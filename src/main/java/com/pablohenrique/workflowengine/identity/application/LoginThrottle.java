@@ -66,6 +66,11 @@ public class LoginThrottle {
         }
     }
 
+    /** Esquece as falhas da origem, por exemplo depois de um login bem-sucedido. */
+    public void clear(String origin) {
+        attemptsByOrigin.remove(origin);
+    }
+
     private void discardOlderThanWindow(Deque<Instant> attempts, Instant now) {
         Instant limit = now.minus(window);
         while (!attempts.isEmpty() && !attempts.peekFirst().isAfter(limit)) {
