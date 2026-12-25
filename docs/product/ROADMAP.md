@@ -21,6 +21,22 @@ Legenda:
 | 🔲      | Próximo                                                         |
 | ⚪      | Planejado                                                       |
 
+## Em uma tabela
+
+| Etapa | Entrega                                        | Marco    | Status                      | Issues |
+| ----- | ---------------------------------------------- | -------- | --------------------------- | ------ |
+| 00    | Visão e definição do produto (Fases 01–07)     | `v0.1.0` | ✅ pronta                   |        |
+| 01    | Núcleo do motor (Fases 08–13)                  | `v0.1.0` | ✅ pronta                   |        |
+| 02    | Segurança e console (Fases 14–16)              | `v0.1.0` | 🟡 falta a validação visual | #58    |
+| —     | Profissionalização do repositório              | `v0.1.0` | 🔄 segurança concluída      | #97    |
+| 03    | Release 0.1.0 (Fase 17)                        | `v0.1.0` | 🔄 em preparação            | #58    |
+| 03    | OIDC, MFA e SSO (Fase 18)                      |          | ⏳ planejada                | #71    |
+| 03    | Transições automáticas e eventos (Fase 19)     |          | ⏳ planejada                | #61, #62 |
+| 03    | Operação: métricas, tracing e deploy (Fase 20) | `v1.0.0` | ⏳ planejada                | #63, #67 |
+
+A mesma tabela, com o critério de pronto de cada etapa, abre o [README](../../README.md#roteiro). Os marcos
+abaixo detalham o que cada um entrega.
+
 ---
 
 # 2. Milestones
