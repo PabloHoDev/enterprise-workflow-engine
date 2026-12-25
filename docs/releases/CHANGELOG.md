@@ -11,6 +11,12 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 Conteúdo previsto para a versão `0.1.0`.
 
+### Corrigido — 2026-12-25 (console)
+
+- O diagrama do fluxo aparecia cortado, sem sinal de que havia mais para o lado (#153). Na página do Workflow,
+  ele passa a ocupar a largura inteira, e no desktop o processo de exemplo cabe sem rolar. Quando não cabe, a
+  borda ganha um degradê e a tela avisa que dá para rolar.
+
 ### Documentação — 2026-12-25
 
 - O CONTRIBUTING orienta usar o JDK 25 também localmente, o mesmo da CI; a validação local no JDK 25 foi
