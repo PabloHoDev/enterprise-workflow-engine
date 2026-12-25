@@ -47,7 +47,7 @@ Navegador (console)                         Sistema integrado
 | Armazenamento         | tabela `app_user`; senha apenas como hash BCrypt (`{bcrypt}…`)                          |
 | Nome de usuário       | 3 a 64 caracteres: minúsculas, dígitos, `.`, `_`, `-`                                  |
 | Política de senha     | mínimo 12 e máximo 128 caracteres; sem repetição trivial; sem conter o usuário; fora da lista local de senhas comuns e vazadas (NIST SP 800-63B) |
-| Bloqueio              | 5 senhas erradas consecutivas → 15 minutos bloqueada; desbloqueio pelo administrador    |
+| Bloqueio              | 5 senhas erradas do mesmo IP → esse IP não tenta a conta por 15 minutos; 20 consecutivas de qualquer origem → conta bloqueada 15 minutos; desbloqueio pelo administrador (BR-047) |
 | Administração         | sempre existe ao menos um administrador ativo; ninguém remove o próprio acesso de administrador |
 | Revogação             | mudança de papéis, desativação, redefinição ou troca de senha encerram todas as sessões |
 | Contas iniciais       | `workflow-engine.identity.seed-users`; a aplicação não inicia sem um administrador ativo; senha em texto ou `{bcrypt}…`, e `{noop}` só nos testes (DL-034) |
@@ -81,7 +81,7 @@ A senha em texto é cifrada na primeira inicialização; depois disso, a variáv
 | Fixação de sessão | novo identificador de sessão a cada login                                      |
 | CSRF              | cookie `XSRF-TOKEN` (`SameSite=Strict`) devolvido no header `X-XSRF-TOKEN`; renovado a cada login |
 | Falha de login    | sempre `401 Invalid username or password`, sem revelar se a conta existe, está bloqueada ou desativada |
-| Força bruta       | bloqueio por conta (§3) + limite de 10 falhas por minuto por IP, somadas ao HTTP Basic (`429` com `Retry-After`) |
+| Força bruta       | bloqueio por conta + origem e por conta (§3) + limite de 10 falhas por minuto por IP, somadas ao HTTP Basic (`429` com `Retry-After`) |
 
 O console identifica suas chamadas com `X-Requested-With: XMLHttpRequest`; para elas, o `401` não traz
 `WWW-Authenticate: Basic`, evitando o diálogo nativo de login do navegador.
@@ -97,10 +97,19 @@ O console identifica suas chamadas com `X-Requested-With: XMLHttpRequest`; para 
   contas (#109, DL-032).
 - `401` inclui `WWW-Authenticate: Basic`, como exige o protocolo.
 
-**Risco residual.** O bloqueio por conta (5 falhas) é menor que o limite por origem (10 por minuto): uma
-mesma origem ainda consegue bloquear até 2 contas por minuto, e um atacante com muitos IPs não é barrado pelo
-limite por origem. O administrador desbloqueia a conta (`POST /api/v1/users/{username}/unlock`), e em
-produção o gateway deve aplicar o próprio limite (§9, TD-009).
+O bloqueio por conta + origem também vale aqui: o nome enviado no Basic é lido antes da cadeia de
+segurança, e um IP que errou 5 vezes a senha de uma conta recebe `429` para ela, de novo sem conferir a senha.
+
+**Bloqueio usado para negar acesso (#136, DL-037).** Antes, 5 senhas erradas de qualquer origem bloqueavam a
+conta inteira: quem soubesse o nome de usuário de alguém conseguia travar a conta dessa pessoa, inclusive a do
+administrador. Agora as falhas de um IP só bloqueiam esse IP para aquela conta, e o login da pessoa vindo de
+outro IP continua. A conta inteira só bloqueia com 20 falhas consecutivas, o que exige ao menos 4 origens.
+
+**Risco residual.** Um atacante com 4 ou mais IPs ainda bloqueia uma conta por 15 minutos, e quem divide o IP
+com ele (mesma rede atrás de NAT) é barrado na conta atacada. Em troca, uma força bruta distribuída tem 20
+tentativas por conta a cada bloqueio, em vez de 5, contra senhas de 12 caracteres ou mais e fora da lista de
+senhas comuns. O administrador desbloqueia a conta (`POST /api/v1/users/{username}/unlock`), e em produção o
+gateway deve aplicar o próprio limite (§9, TD-009).
 
 ---
 
@@ -226,7 +235,7 @@ Registradas em `docs/releases/TECHNICAL_DEBT.md`:
 
 - TD-001: sem MFA nem SSO (evolução: OIDC, TB-013);
 - TD-002: requisições anônimas a rotas protegidas (`401`) não são auditadas, por serem ruído;
-- TD-009: limite de falhas de login por IP mantido em memória, por instância.
+- TD-009: limite de falhas de login por IP e bloqueio por conta + IP mantidos em memória, por instância.
 
 ---
 

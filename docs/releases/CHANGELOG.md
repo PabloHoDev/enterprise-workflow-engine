@@ -11,6 +11,13 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 Conteúdo previsto para a versão `0.1.0`.
 
+### Segurança — 2026-12-25
+
+- Errar a senha de alguém de propósito não bloqueia mais a conta dessa pessoa (#136, BR-047, DL-037). Cinco
+  senhas erradas vindas de um IP impedem só esse IP de tentar a conta (`429` com `Retry-After`), no console e
+  no HTTP Basic; de outro IP, o login segue normal. A conta inteira passa a bloquear com 20 falhas consecutivas,
+  em vez de 5. Nova propriedade: `workflow-engine.identity.lockout.max-failed-attempts-per-origin` (padrão 5).
+
 ### Corrigido — 2026-12-24
 
 - As Rules passam a comparar pelo tipo JSON da variável (BR-053, DL-035). Antes, um texto que parecia número
