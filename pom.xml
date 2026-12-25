@@ -16,7 +16,7 @@
 
     <groupId>com.pablohenrique</groupId>
     <artifactId>enterprise-workflow-engine</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
 
     <name>Enterprise Workflow Engine</name>
     <description>Plataforma backend para modelagem, execução e gerenciamento de workflows corporativos</description>

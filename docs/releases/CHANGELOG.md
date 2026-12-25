@@ -9,7 +9,20 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
-Conteúdo previsto para a versão `0.1.0`.
+Nada ainda.
+
+---
+
+## [0.1.0] — 2026-12-25
+
+Primeira versão publicada: modelar um processo de aprovação, executá-lo de ponta a ponta pela API ou pelo
+console e auditar tudo o que aconteceu. Notas para quem usa a aplicação: `docs/releases/RELEASE_NOTES.md`.
+
+### Release — 2026-12-25
+
+- Validação final: Milestones 2 e 3 aprovados; validação visual do console com capturas geradas pela CI a
+  partir do roteiro E2E (#152), que encontrou o diagrama cortado (#153, corrigido abaixo). As imagens do README
+  foram refeitas a partir dessas capturas, e o painel deu lugar à trilha de auditoria.
 
 ### Corrigido — 2026-12-25 (console)
 

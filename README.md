@@ -3,6 +3,7 @@
 > Plataforma para modelagem, execução e auditoria de workflows corporativos — API REST e console web.
 
 [![CI](https://github.com/PabloHoDev/enterprise-workflow-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/PabloHoDev/enterprise-workflow-engine/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/PabloHoDev/enterprise-workflow-engine?label=release)](https://github.com/PabloHoDev/enterprise-workflow-engine/releases/latest)
 [![CodeQL](https://github.com/PabloHoDev/enterprise-workflow-engine/actions/workflows/codeql.yml/badge.svg)](https://github.com/PabloHoDev/enterprise-workflow-engine/actions/workflows/codeql.yml)
 ![Java 25](https://img.shields.io/badge/Java-25-informational)
 ![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-informational)
@@ -19,9 +20,10 @@
 > real, e os testes usam só endereços de rede privados. Qualquer pessoa sobe tudo na própria máquina, sem
 > Docker, conta ou segredo ([Como executar](#como-executar)).
 
-> **Situação:** em desenvolvimento. As Etapas 00 a 02 do [roteiro](#roteiro) estão implementadas: definição do
-> produto, núcleo do motor (definições versionadas, execução, Rules, History, auditoria e API) e a camada de
-> segurança com o console web. A release `v0.1.0` está em preparação ([#58](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/58)). Em paralelo, o repositório passou
+> **Situação:** em desenvolvimento. A release [`v0.1.0`](https://github.com/PabloHoDev/enterprise-workflow-engine/releases/tag/v0.1.0) fecha as Etapas 00 a 02 do
+> [roteiro](#roteiro): definição do produto, núcleo do motor (definições versionadas, execução, Rules, History,
+> auditoria e API) e a camada de segurança com o console web. A próxima é a Etapa 03, com OIDC e MFA,
+> transições automáticas e operação. Em paralelo, o repositório passou
 > por um [plano de profissionalização](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/97), com uma auditoria de segurança cujas correções viraram
 > testes. Veja o [roteiro por etapa](#roteiro), o [Roadmap completo](docs/product/ROADMAP.md) e
 > [como o projeto evoluiu](docs/EVOLUCAO.md).
@@ -112,9 +114,9 @@ tag SemVer com release notes. O detalhe de cada marco está no [Roadmap](docs/pr
 | --- | --- | --- | --- | --- |
 | 00 | **Visão e definição** (Fases 01–07) | visão, domínio, requisitos, casos de uso, regras de negócio e arquitetura documentados; base técnica com migrations, testes e CI | `v0.1.0` | ✅ pronta |
 | 01 | **Núcleo do motor** (Fases 08–13) | definições versionadas, execução, Rules, History, auditoria e API REST, com testes de domínio, integração e arquitetura | `v0.1.0` | ✅ pronta |
-| 02 | **Segurança e console** (Fases 14–16) | identidade e sessão segura (ADR-007), console web (ADR-008), E2E em navegador real e WCAG 2 AA | `v0.1.0` | 🟡 falta a validação visual |
+| 02 | **Segurança e console** (Fases 14–16) | identidade e sessão segura (ADR-007), console web (ADR-008), E2E em navegador real e WCAG 2 AA | `v0.1.0` | ✅ pronta |
 | — | **Profissionalização** ([#97](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/97)) | `main` protegida, tudo por PR com CI obrigatória, auditoria de segurança com as correções testadas, formatação automática | `v0.1.0` | 🔄 segurança concluída |
-| 03 | **Release 0.1.0** (Fase 17, [#58](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/58)) | CHANGELOG fechado, release notes, tag e GitHub Release | `v0.1.0` | 🔄 em preparação |
+| 03 | **Release 0.1.0** (Fase 17, [#58](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/58)) | CHANGELOG fechado, release notes, tag e GitHub Release | `v0.1.0` | ✅ [publicada](https://github.com/PabloHoDev/enterprise-workflow-engine/releases/tag/v0.1.0) |
 | 03 | **OIDC, MFA e SSO** (Fase 18, [#71](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/71)) | login por um provedor de identidade, com MFA | | ⏳ planejada |
 | 03 | **Transições automáticas e eventos** (Fase 19, [#61](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/61), [#62](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/62)) | Transitions disparadas pelo sistema e eventos de domínio com outbox | | ⏳ planejada |
 | 03 | **Operação** (Fase 20, [#63](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/63), [#67](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/67)) | métricas, tracing, imagem publicada em registry e deploy automatizado | `v1.0.0` | ⏳ planejada |
@@ -189,8 +191,11 @@ criados pelo console ([SECURITY.md](docs/architecture/SECURITY.md)).
 
 | | |
 | --- | --- |
-| ![Painel](docs/images/console-dashboard.png) | ![Definição com versões e diagrama](docs/images/console-definition.png) |
+| ![Trilha de auditoria com a tentativa recusada pela regra](docs/images/console-audit.png) | ![Editor de definição com a pré-visualização do fluxo](docs/images/console-definition.png) |
 | ![Regra de negócio recusando a aprovação](docs/images/console-rule-refused.png) | ![Celular, tema escuro](docs/images/console-mobile-dark.png) |
+
+As capturas saem da CI: o roteiro end-to-end percorre a aplicação real no Chromium e guarda uma imagem de cada
+tela no artefato `capturas-do-console`.
 
 Pelo console, o roteiro de demonstração é:
 
