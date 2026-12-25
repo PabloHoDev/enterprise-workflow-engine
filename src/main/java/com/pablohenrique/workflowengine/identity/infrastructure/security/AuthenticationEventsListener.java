@@ -2,6 +2,7 @@ package com.pablohenrique.workflowengine.identity.infrastructure.security;
 
 import com.pablohenrique.workflowengine.audit.contract.AuditEvent;
 import com.pablohenrique.workflowengine.audit.contract.AuditRecorder;
+import com.pablohenrique.workflowengine.identity.application.AccountOriginLockout;
 import com.pablohenrique.workflowengine.identity.application.LoginThrottle;
 import com.pablohenrique.workflowengine.identity.application.UserAccountService;
 import org.slf4j.Logger;
@@ -10,12 +11,14 @@ import org.springframework.context.event.EventListener;
 import org.springframework.security.authentication.event.AbstractAuthenticationFailureEvent;
 import org.springframework.security.authentication.event.AuthenticationFailureBadCredentialsEvent;
 import org.springframework.security.authentication.event.AuthenticationSuccessEvent;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.WebAuthenticationDetails;
 import org.springframework.stereotype.Component;
 
 /**
- * Aplica o bloqueio por conta e o limite por origem, e audita falhas de autenticação, venham do console web ou
- * de HTTP Basic. A origem vem dos {@link WebAuthenticationDetails} que acompanham cada tentativa.
+ * Aplica o bloqueio por conta, o bloqueio por conta + origem e o limite por origem, e audita falhas de
+ * autenticação, venham do console web ou de HTTP Basic. A origem vem dos {@link WebAuthenticationDetails} que
+ * acompanham cada tentativa.
  */
 @Component
 class AuthenticationEventsListener {
@@ -26,15 +29,25 @@ class AuthenticationEventsListener {
     private final UserAccountService service;
     private final AuditRecorder auditRecorder;
     private final LoginThrottle loginThrottle;
+    private final AccountOriginLockout accountOriginLockout;
 
-    AuthenticationEventsListener(UserAccountService service, AuditRecorder auditRecorder, LoginThrottle loginThrottle) {
+    AuthenticationEventsListener(
+            UserAccountService service,
+            AuditRecorder auditRecorder,
+            LoginThrottle loginThrottle,
+            AccountOriginLockout accountOriginLockout) {
         this.service = service;
         this.auditRecorder = auditRecorder;
         this.loginThrottle = loginThrottle;
+        this.accountOriginLockout = accountOriginLockout;
     }
 
     @EventListener
     void onSuccess(AuthenticationSuccessEvent event) {
+        String origin = originOf(event.getAuthentication());
+        if (origin != null) {
+            accountOriginLockout.clear(event.getAuthentication().getName(), origin);
+        }
         try {
             service.recordSuccessfulAuthentication(event.getAuthentication().getName());
         } catch (RuntimeException e) {
@@ -45,9 +58,12 @@ class AuthenticationEventsListener {
 
     @EventListener
     void onFailure(AbstractAuthenticationFailureEvent event) {
-        if (event.getAuthentication().getDetails() instanceof WebAuthenticationDetails details
-                && details.getRemoteAddress() != null) {
-            loginThrottle.recordFailure(details.getRemoteAddress());
+        String origin = originOf(event.getAuthentication());
+        if (origin != null) {
+            loginThrottle.recordFailure(origin);
+            if (event instanceof AuthenticationFailureBadCredentialsEvent) {
+                accountOriginLockout.recordFailure(event.getAuthentication().getName(), origin);
+            }
         }
         String username = sanitize(event.getAuthentication().getName());
         try {
@@ -63,6 +79,12 @@ class AuthenticationEventsListener {
         } catch (RuntimeException e) {
             log.warn("Could not record failed authentication", e);
         }
+    }
+
+    private static String originOf(Authentication authentication) {
+        return authentication.getDetails() instanceof WebAuthenticationDetails details
+                ? details.getRemoteAddress()
+                : null;
     }
 
     /** O nome digitado é entrada não confiável: limita o tamanho e remove caracteres de controle. */

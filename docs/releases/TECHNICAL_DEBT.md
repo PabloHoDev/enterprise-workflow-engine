@@ -89,10 +89,11 @@ Resolvidos em 2026-10-03:
 
 ## TD-009 — Limite de falhas de login por IP local à instância
 
-- **Descrição:** o contador de falhas por IP (`LoginThrottle`) fica em memória.
+- **Descrição:** o contador de falhas por IP (`LoginThrottle`) e o de falhas por conta + IP
+  (`AccountOriginLockout`, #136) ficam em memória.
 - **Motivo:** evita uma dependência nova (Redis) para um controle que, em produção, cabe ao gateway.
-- **Impacto:** com N instâncias, o limite efetivo é N vezes maior. O bloqueio por conta, que fica no banco,
-  não é afetado.
+- **Impacto:** com N instâncias, os limites efetivos são N vezes maiores, e um reinício zera os contadores. O
+  bloqueio da conta inteira, que fica no banco, não é afetado.
 - **Prioridade:** Média.
 - **Possível solução:** limite no gateway/WAF; ou contador compartilhado no PostgreSQL ou Redis.
 

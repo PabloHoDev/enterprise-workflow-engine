@@ -56,8 +56,8 @@ Testes de carga estão no backlog (TB-008).
 | `WorkflowApiIntegrationTest`          | UC-006 a UC-012, versionamento em execução, auditoria de sucesso e de recusa                    |
 | `WorkflowConcurrencyIntegrationTest`  | RNF-001: uma operação baseada em leitura desatualizada falha em vez de sobrescrever             |
 | `WorkflowEngineApplicationTests`      | inicialização, health checks, autenticação, correlação, OpenAPI                                 |
-| `UserAccountTest`, `PasswordPolicyTest`, `LoginThrottleTest` | contas, bloqueio por tentativas, política de senha, limite por origem (BR-046 a BR-049) |
-| `AuthenticationIntegrationTest`       | login por sessão, CSRF, logout, falhas genéricas, bloqueio, limite por IP, troca de senha, cabeçalhos, limite de tamanho, auditoria de acesso negado |
+| `UserAccountTest`, `PasswordPolicyTest`, `LoginThrottleTest`, `AccountOriginLockoutTest` | contas, bloqueio por tentativas e por conta + origem, política de senha, limite por origem (BR-046 a BR-049) |
+| `AuthenticationIntegrationTest`       | login por sessão, CSRF, logout, falhas genéricas, bloqueio por conta + IP e por conta (#136), limite por IP, troca de senha, cabeçalhos, limite de tamanho, auditoria de acesso negado |
 | `UserManagementIntegrationTest`       | gestão de contas, revogação imediata de sessões, proteção do último administrador |
 | `WebConsoleIntegrationTest`           | entrega da SPA e cache dos arquivos, resumo por status                                          |
 | `RequestSizeLimitFilterTest`          | corpo declarado e não declarado acima do limite                                                 |

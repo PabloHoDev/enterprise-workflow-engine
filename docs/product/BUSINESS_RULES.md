@@ -392,8 +392,15 @@ própria conta nem remover o próprio papel de administrador.
 
 ## BR-047 — Bloqueio por tentativas
 
-Após 5 senhas erradas consecutivas, a conta fica bloqueada por 15 minutos ou até um administrador
-desbloqueá-la. Um login bem-sucedido zera a contagem.
+O bloqueio tem duas camadas (DL-037):
+
+| Camada          | Quando                                                        | Efeito                                                          |
+| --------------- | ------------------------------------------------------------- | --------------------------------------------------------------- |
+| Conta + origem  | 5 senhas erradas para a conta vindas do mesmo IP, em 15 minutos | esse IP recebe `429` com `Retry-After` ao tentar a conta, até a janela passar; de outros IPs, o login segue normal |
+| Conta inteira   | 20 senhas erradas consecutivas, de qualquer origem            | a conta fica bloqueada por 15 minutos ou até um administrador desbloqueá-la |
+
+Um login bem-sucedido zera a contagem da conta e a da origem de onde ele veio. Como cada origem contribui
+com no máximo 5 falhas por janela, bloquear a conta inteira exige ao menos 4 origens.
 
 ---
 

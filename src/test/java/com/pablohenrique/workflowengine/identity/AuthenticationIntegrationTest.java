@@ -82,15 +82,41 @@ class AuthenticationIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void consecutiveWrongPasswordsLockTheAccountUntilAnAdministratorUnlocksIt() throws Exception {
+    void wrongPasswordsFromOneOriginDoNotLockTheOwnerOutFromAnotherOrigin() throws Exception {
+        // Reproduz a #136: errar a senha de alguém de propósito bloqueava a conta inteira.
         String password = "a-strong-passphrase";
         String username = createUser(password);
-        BrowserSession browser = new BrowserSession(mockMvc, randomAddress());
+        BrowserSession attacker = new BrowserSession(mockMvc, randomAddress());
 
         for (int i = 0; i < 5; i++) {
-            browser.login(username, "wrong-password").andExpect(status().isUnauthorized());
+            attacker.login(username, "wrong-password").andExpect(status().isUnauthorized());
         }
-        browser.login(username, password).andExpect(status().isUnauthorized());
+
+        // A origem que errou não testa mais senhas dessa conta, nem a certa.
+        attacker.login(username, password)
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().exists(HttpHeaders.RETRY_AFTER))
+                .andExpect(jsonPath("$.title").value("Too many login attempts"));
+        // A dona da conta, vinda de outra origem, entra normalmente.
+        new BrowserSession(mockMvc, randomAddress()).login(username, password).andExpect(status().isOk());
+        get_("/api/v1/users/" + username, admin())
+                .andExpect(jsonPath("$.locked").value(false));
+    }
+
+    @Test
+    void wrongPasswordsFromManyOriginsLockTheAccountUntilAnAdministratorUnlocksIt() throws Exception {
+        String password = "a-strong-passphrase";
+        String username = createUser(password);
+
+        // Força bruta distribuída: 4 origens × 5 falhas atingem o limite da conta (20).
+        for (int origin = 0; origin < 4; origin++) {
+            BrowserSession browser = new BrowserSession(mockMvc, randomAddress());
+            for (int i = 0; i < 5; i++) {
+                browser.login(username, "wrong-password").andExpect(status().isUnauthorized());
+            }
+        }
+        BrowserSession owner = new BrowserSession(mockMvc, randomAddress());
+        owner.login(username, password).andExpect(status().isUnauthorized());
 
         get_("/api/v1/users/" + username, admin())
                 .andExpect(jsonPath("$.locked").value(true))
@@ -101,9 +127,34 @@ class AuthenticationIntegrationTest extends AbstractIntegrationTest {
         post_("/api/v1/users/" + username + "/unlock", admin())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.locked").value(false));
-        browser.login(username, password).andExpect(status().isOk());
+        owner.login(username, password).andExpect(status().isOk());
         get_("/api/v1/users/" + username, admin())
                 .andExpect(jsonPath("$.lastLoginAt").isNotEmpty());
+    }
+
+    @Test
+    void wrongBasicPasswordsBlockOnlyTheOriginForThatAccount() throws Exception {
+        String password = "a-strong-passphrase";
+        String username = createUser(password);
+        String address = randomAddress();
+
+        for (int i = 0; i < 5; i++) {
+            mockMvc.perform(get(WORKFLOWS)
+                            .with(httpBasic(username, "wrong-password"))
+                            .with(from(address)))
+                    .andExpect(status().isUnauthorized());
+        }
+
+        mockMvc.perform(get(WORKFLOWS).with(httpBasic(username, password)).with(from(address)))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().exists(HttpHeaders.RETRY_AFTER));
+        // O contador é o mesmo do login do console.
+        new BrowserSession(mockMvc, address).login(username, password).andExpect(status().isTooManyRequests());
+        // Outras contas a partir da mesma origem e a mesma conta de outra origem seguem funcionando.
+        mockMvc.perform(get(WORKFLOWS).with(httpBasic("user", "user-secret")).with(from(address)))
+                .andExpect(status().isOk());
+        mockMvc.perform(get(WORKFLOWS).with(httpBasic(username, password)).with(from(randomAddress())))
+                .andExpect(status().isOk());
     }
 
     @Test
