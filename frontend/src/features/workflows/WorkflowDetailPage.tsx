@@ -221,67 +221,70 @@ export function WorkflowDetailPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <div className="space-y-6 xl:col-span-2">
-          {data.status === 'RUNNING' && (
-            <Card>
-              <CardHeader title="Ações disponíveis" description="Transições permitidas a partir do estado atual." />
-              <div className="p-5">
-                {actions.isError && <ErrorAlert error={actions.error} />}
-                {actions.isPending && <LoadingBlock label="Carregando ações…" />}
-                {actions.data && actions.data.length === 0 && (
-                  <p className="text-sm text-slate-600 dark:text-slate-400">Nenhuma ação disponível.</p>
-                )}
-                <div className="flex flex-wrap gap-3">
-                  {actions.data?.map((action) => {
-                    const allowed = !action.requiredRole || hasRole(action.requiredRole)
-                    return (
-                      <div key={action.action} className="flex flex-col gap-1">
-                        <Button
-                          variant={allowed ? 'primary' : 'secondary'}
-                          disabled={!allowed}
-                          onClick={() => setSelectedAction(action)}
-                          icon={<Zap aria-hidden className="size-4" />}
-                        >
-                          {action.action}
-                        </Button>
-                        <span className="text-xs text-slate-500 dark:text-slate-400">
-                          → {action.targetState}
-                          {action.requiredRole && ` · exige ${action.requiredRole}`}
-                        </span>
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-            </Card>
-          )}
-          {data.status === 'CREATED' && (
-            <Card className="p-5 text-sm text-slate-600 dark:text-slate-400">
-              {canStartOrCancel
-                ? 'O workflow foi criado e está aguardando o início para aceitar ações.'
-                : `O workflow foi criado e está aguardando ${data.createdBy} iniciá-lo para aceitar ações.`}
-            </Card>
-          )}
-
+      <div className="mb-6 space-y-6">
+        {data.status === 'RUNNING' && (
           <Card>
-            <CardHeader
-              title="Fluxo do processo"
-              description={`Versão ${data.definitionVersion} de ${data.definitionKey}`}
-            />
+            <CardHeader title="Ações disponíveis" description="Transições permitidas a partir do estado atual." />
             <div className="p-5">
-              {version.isError && <ErrorAlert error={version.error} />}
-              {version.isPending && <LoadingBlock label="Carregando diagrama…" />}
-              {version.data && (
-                <StateDiagram
-                  states={version.data.states}
-                  transitions={version.data.transitions}
-                  currentState={data.currentState}
-                />
+              {actions.isError && <ErrorAlert error={actions.error} />}
+              {actions.isPending && <LoadingBlock label="Carregando ações…" />}
+              {actions.data && actions.data.length === 0 && (
+                <p className="text-sm text-slate-600 dark:text-slate-400">Nenhuma ação disponível.</p>
               )}
+              <div className="flex flex-wrap gap-3">
+                {actions.data?.map((action) => {
+                  const allowed = !action.requiredRole || hasRole(action.requiredRole)
+                  return (
+                    <div key={action.action} className="flex flex-col gap-1">
+                      <Button
+                        variant={allowed ? 'primary' : 'secondary'}
+                        disabled={!allowed}
+                        onClick={() => setSelectedAction(action)}
+                        icon={<Zap aria-hidden className="size-4" />}
+                      >
+                        {action.action}
+                      </Button>
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
+                        → {action.targetState}
+                        {action.requiredRole && ` · exige ${action.requiredRole}`}
+                      </span>
+                    </div>
+                  )
+                })}
+              </div>
             </div>
           </Card>
+        )}
+        {data.status === 'CREATED' && (
+          <Card className="p-5 text-sm text-slate-600 dark:text-slate-400">
+            {canStartOrCancel
+              ? 'O workflow foi criado e está aguardando o início para aceitar ações.'
+              : `O workflow foi criado e está aguardando ${data.createdBy} iniciá-lo para aceitar ações.`}
+          </Card>
+        )}
 
+        {/* O diagrama ocupa a largura inteira: no desktop, o fluxo do exemplo cabe sem rolar (#153). */}
+        <Card>
+          <CardHeader
+            title="Fluxo do processo"
+            description={`Versão ${data.definitionVersion} de ${data.definitionKey}`}
+          />
+          <div className="p-5">
+            {version.isError && <ErrorAlert error={version.error} />}
+            {version.isPending && <LoadingBlock label="Carregando diagrama…" />}
+            {version.data && (
+              <StateDiagram
+                states={version.data.states}
+                transitions={version.data.transitions}
+                currentState={data.currentState}
+              />
+            )}
+          </div>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <div className="space-y-6 xl:col-span-2">
           <Card>
             <CardHeader title="Histórico" description="Toda mudança relevante, em ordem cronológica." />
             <div className="p-5">
