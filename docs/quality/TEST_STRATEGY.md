@@ -104,6 +104,9 @@ cd frontend && npx playwright install chromium && npm run e2e
 
 Cada execução cria uma definição com chave única; os dados permanecem no banco local.
 
+Com `E2E_SCREENSHOTS=<pasta>`, o roteiro também tira uma captura de cada tela. A CI faz isso a cada execução e
+publica as imagens no artefato `capturas-do-console` (14 dias), usado na validação visual e no README.
+
 ---
 
 # 6. Cobertura
