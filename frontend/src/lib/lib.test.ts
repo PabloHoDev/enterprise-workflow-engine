@@ -11,6 +11,12 @@ describe('variables', () => {
     expect(parseValue('-2.5')).toBe(-2.5)
     expect(parseValue('true')).toBe(true)
     expect(parseValue('12a')).toBe('12a')
+    expect(parseValue('0.5')).toBe(0.5)
+    expect(parseValue('0')).toBe(0)
+    // #137: identificador com zero à esquerda e inteiro grande demais continuam texto.
+    expect(parseValue('007')).toBe('007')
+    expect(parseValue('01310-100')).toBe('01310-100')
+    expect(parseValue('12345678901234567890')).toBe('12345678901234567890')
     expect(parseValue('')).toBe('')
   })
 
