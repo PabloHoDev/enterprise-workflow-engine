@@ -11,6 +11,9 @@ import java.util.Optional;
 
 /**
  * Avaliação determinística (BR-024): o resultado depende apenas das regras e das variáveis recebidas.
+ *
+ * <p>A comparação segue o tipo JSON da variável (BR-053): só um número JSON compara como número. Um texto como
+ * {@code "007"} é um identificador e compara como texto; nunca vira {@code 7}.
  */
 public final class DeterministicRuleEvaluator implements RuleEvaluator {
 
@@ -50,30 +53,60 @@ public final class DeterministicRuleEvaluator implements RuleEvaluator {
         return current;
     }
 
+    /**
+     * Igualdade pelo tipo JSON da variável (BR-053): número compara por valor, booleano só com {@code true} ou
+     * {@code false}, e texto compara exatamente, sem converter em número nem remover espaços.
+     */
     private boolean areEqual(Object actual, String expected) {
-        return compare(actual, expected)
-                .map(c -> c == 0)
-                .orElseGet(() -> actual.toString().equals(expected));
+        if (actual instanceof Number) {
+            return compare(actual, expected).map(c -> c == 0).orElse(false);
+        }
+        if (actual instanceof Boolean value) {
+            return parseBoolean(expected).map(value::equals).orElse(false);
+        }
+        if (actual instanceof String text) {
+            return text.equals(expected);
+        }
+        // Objetos e listas não têm igualdade com o valor de referência da Rule.
+        return false;
     }
 
-    /** Comparação numérica; vazio quando algum dos lados não é um número. */
+    /** Comparação numérica; vazio quando a variável não é um número JSON ou o valor de referência não é número. */
     private Optional<Integer> compare(Object actual, String expected) {
-        Optional<BigDecimal> left = toNumber(actual);
-        Optional<BigDecimal> right = toNumber(expected);
+        if (!(actual instanceof Number number)) {
+            return Optional.empty();
+        }
+        Optional<BigDecimal> left = toBigDecimal(number);
+        Optional<BigDecimal> right = parseNumber(expected);
         if (left.isEmpty() || right.isEmpty()) {
             return Optional.empty();
         }
         return Optional.of(left.get().compareTo(right.get()));
     }
 
-    private Optional<BigDecimal> toNumber(Object value) {
-        if (value instanceof Boolean) {
-            return Optional.empty();
+    private static Optional<BigDecimal> toBigDecimal(Number number) {
+        if (number instanceof BigDecimal decimal) {
+            return Optional.of(decimal);
         }
+        // NaN e infinito não são números comparáveis.
+        return parseNumber(number.toString());
+    }
+
+    private static Optional<BigDecimal> parseNumber(String value) {
         try {
-            return Optional.of(new BigDecimal(value.toString().trim()));
+            return Optional.of(new BigDecimal(value.trim()));
         } catch (NumberFormatException e) {
             return Optional.empty();
         }
+    }
+
+    private static Optional<Boolean> parseBoolean(String value) {
+        if ("true".equalsIgnoreCase(value.trim())) {
+            return Optional.of(true);
+        }
+        if ("false".equalsIgnoreCase(value.trim())) {
+            return Optional.of(false);
+        }
+        return Optional.empty();
     }
 }
