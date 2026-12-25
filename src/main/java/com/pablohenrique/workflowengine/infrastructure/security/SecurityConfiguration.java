@@ -48,11 +48,23 @@ class SecurityConfiguration {
     private static final Logger log = LoggerFactory.getLogger(SecurityConfiguration.class);
 
     // Rotas da SPA, as mesmas do WebConsoleController (o WebConsoleIntegrationTest confere as duas listas).
-    private static final String[] CONSOLE_ROUTES = {"/", "/login", "/dashboard", "/workflows", "/workflows/**",
-            "/definitions", "/definitions/**", "/audit", "/users", "/users/**", "/profile"};
+    private static final String[] CONSOLE_ROUTES = {
+        "/",
+        "/login",
+        "/dashboard",
+        "/workflows",
+        "/workflows/**",
+        "/definitions",
+        "/definitions/**",
+        "/audit",
+        "/users",
+        "/users/**",
+        "/profile"
+    };
 
     // A interface web e o Swagger UI só carregam recursos da própria origem.
-    private static final String CONTENT_SECURITY_POLICY = String.join("; ",
+    private static final String CONTENT_SECURITY_POLICY = String.join(
+            "; ",
             "default-src 'self'",
             "script-src 'self'",
             "style-src 'self' 'unsafe-inline'",
@@ -71,58 +83,65 @@ class SecurityConfiguration {
             CsrfTokenRepository csrfTokenRepository,
             SecurityContextRepository securityContextRepository,
             AuditRecorder auditRecorder,
-            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver exceptionResolver) throws Exception {
+            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver exceptionResolver)
+            throws Exception {
         // Erros de segurança seguem o mesmo formato (RFC 9457) dos demais erros da API.
-        AuthenticationEntryPoint entryPoint =
-                (request, response, exception) -> exceptionResolver.resolveException(request, response, null, exception);
+        AuthenticationEntryPoint entryPoint = (request, response, exception) ->
+                exceptionResolver.resolveException(request, response, null, exception);
         AccessDeniedHandler accessDeniedHandler = (request, response, exception) -> {
             auditAccessDenied(auditRecorder, request, exception.getClass().getSimpleName());
             exceptionResolver.resolveException(request, response, null, exception);
         };
         LogoutHandler auditLogout = (request, response, authentication) -> {
             if (authentication != null) {
-                auditRecorder.record(AuditEvent.success(authentication.getName(), "LOGOUT", "USER",
-                        authentication.getName(), "web session"));
+                auditRecorder.record(AuditEvent.success(
+                        authentication.getName(), "LOGOUT", "USER", authentication.getName(), "web session"));
             }
         };
 
-        http
-                .authenticationManager(authenticationManager)
+        http.authenticationManager(authenticationManager)
                 .securityContext(context -> context.securityContextRepository(securityContextRepository))
-                .csrf(csrf -> csrf
-                        .spa()
+                .csrf(csrf -> csrf.spa()
                         .csrfTokenRepository(csrfTokenRepository)
                         .ignoringRequestMatchers(request -> request.getHeader(HttpHeaders.AUTHORIZATION) != null))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
+                        .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info")
+                        .permitAll()
                         .requestMatchers("/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**")
                         .permitAll()
-                        .requestMatchers("/error").permitAll()
-                        .requestMatchers("/api/v1/auth/csrf", "/api/v1/auth/login").permitAll()
-                        .requestMatchers("/actuator/**").hasRole(ROLE_ADMIN)
-                        .requestMatchers(HttpMethod.POST, "/api/v1/workflow-definitions/**").hasRole(ROLE_ADMIN)
-                        .requestMatchers("/api/v1/audit-records/**").hasRole(ROLE_ADMIN)
-                        .requestMatchers("/api/v1/users/**").hasRole(ROLE_ADMIN)
-                        .requestMatchers("/api/**").authenticated()
+                        .requestMatchers("/error")
+                        .permitAll()
+                        .requestMatchers("/api/v1/auth/csrf", "/api/v1/auth/login")
+                        .permitAll()
+                        .requestMatchers("/actuator/**")
+                        .hasRole(ROLE_ADMIN)
+                        .requestMatchers(HttpMethod.POST, "/api/v1/workflow-definitions/**")
+                        .hasRole(ROLE_ADMIN)
+                        .requestMatchers("/api/v1/audit-records/**")
+                        .hasRole(ROLE_ADMIN)
+                        .requestMatchers("/api/v1/users/**")
+                        .hasRole(ROLE_ADMIN)
+                        .requestMatchers("/api/**")
+                        .authenticated()
                         // Console web: rotas da SPA e arquivos do build, que não contêm dados.
-                        .requestMatchers(HttpMethod.GET, CONSOLE_ROUTES).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/assets/**", "/favicon.svg").permitAll()
+                        .requestMatchers(HttpMethod.GET, CONSOLE_ROUTES)
+                        .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/assets/**", "/favicon.svg")
+                        .permitAll()
                         // Negar por padrão (#111): um caminho novo só fica acessível se for liberado acima.
-                        .anyRequest().denyAll())
+                        .anyRequest()
+                        .denyAll())
                 .httpBasic(basic -> basic.authenticationEntryPoint(entryPoint))
-                .exceptionHandling(handling -> handling
-                        .authenticationEntryPoint(entryPoint)
-                        .accessDeniedHandler(accessDeniedHandler))
-                .logout(logout -> logout
-                        .logoutUrl("/api/v1/auth/logout")
+                .exceptionHandling(handling ->
+                        handling.authenticationEntryPoint(entryPoint).accessDeniedHandler(accessDeniedHandler))
+                .logout(logout -> logout.logoutUrl("/api/v1/auth/logout")
                         .addLogoutHandler(auditLogout)
                         .deleteCookies("EWE_SESSION")
                         .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
-                .headers(headers -> headers
-                        .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
+                .headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
                         .referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
-                        .permissionsPolicyHeader(permissions -> permissions
-                                .policy("camera=(), microphone=(), geolocation=(), payment=()")));
+                        .permissionsPolicyHeader(permissions ->
+                                permissions.policy("camera=(), microphone=(), geolocation=(), payment=()")));
         return http.build();
     }
 
@@ -130,16 +149,22 @@ class SecurityConfiguration {
         try {
             Authentication authentication = request.getUserPrincipal() instanceof Authentication value ? value : null;
             String actor = authentication == null ? "anonymous" : authentication.getName();
-            auditRecorder.record(AuditEvent.rejected(actor, "ACCESS_DENIED", "HTTP_ENDPOINT",
-                    request.getMethod() + " " + request.getRequestURI(), reason));
+            auditRecorder.record(AuditEvent.rejected(
+                    actor,
+                    "ACCESS_DENIED",
+                    "HTTP_ENDPOINT",
+                    request.getMethod() + " " + request.getRequestURI(),
+                    reason));
         } catch (RuntimeException e) {
             log.warn("Could not audit access denial", e);
         }
     }
 
     @Bean
-    AuthenticationManager authenticationManager(UserDetailsService userDetailsService, PasswordEncoder passwordEncoder,
-                                                AuthenticationEventPublisher eventPublisher) {
+    AuthenticationManager authenticationManager(
+            UserDetailsService userDetailsService,
+            PasswordEncoder passwordEncoder,
+            AuthenticationEventPublisher eventPublisher) {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
         provider.setPasswordEncoder(passwordEncoder);
         ProviderManager manager = new ProviderManager(provider);

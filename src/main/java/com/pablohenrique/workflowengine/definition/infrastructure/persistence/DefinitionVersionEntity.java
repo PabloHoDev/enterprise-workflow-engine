@@ -16,7 +16,6 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
-
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -52,11 +51,15 @@ class DefinitionVersionEntity {
     @OrderBy("position ASC")
     private List<TransitionEntity> transitions = new ArrayList<>();
 
-    protected DefinitionVersionEntity() {
-    }
+    protected DefinitionVersionEntity() {}
 
-    DefinitionVersionEntity(UUID id, int number, VersionStatus status, Instant createdAt,
-                            List<StateEmbeddable> states, List<TransitionEntity> transitions) {
+    DefinitionVersionEntity(
+            UUID id,
+            int number,
+            VersionStatus status,
+            Instant createdAt,
+            List<StateEmbeddable> states,
+            List<TransitionEntity> transitions) {
         this.id = id;
         this.number = number;
         this.status = status;

@@ -10,10 +10,9 @@ import jakarta.persistence.PostLoad;
 import jakarta.persistence.PostPersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
-import org.springframework.data.domain.Persistable;
-
 import java.time.Instant;
 import java.util.UUID;
+import org.springframework.data.domain.Persistable;
 
 @Entity
 @Table(name = "audit_record")
@@ -48,11 +47,17 @@ class AuditRecordEntity implements Persistable<UUID> {
     @Transient
     private boolean isNew = true;
 
-    protected AuditRecordEntity() {
-    }
+    protected AuditRecordEntity() {}
 
-    AuditRecordEntity(UUID id, String actorId, String operation, String resourceType, String resourceId,
-                      AuditOutcome outcome, String detail, Instant occurredAt) {
+    AuditRecordEntity(
+            UUID id,
+            String actorId,
+            String operation,
+            String resourceType,
+            String resourceId,
+            AuditOutcome outcome,
+            String detail,
+            Instant occurredAt) {
         this.id = id;
         this.actorId = actorId;
         this.operation = operation;

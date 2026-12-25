@@ -34,9 +34,19 @@ public final class UserAccount {
     private Instant passwordChangedAt;
     private Instant updatedAt;
 
-    private UserAccount(UUID id, String username, String displayName, String passwordHash, Set<String> roles,
-                        boolean enabled, int failedLoginAttempts, Instant lockedUntil, Instant lastLoginAt,
-                        Instant passwordChangedAt, Instant createdAt, Instant updatedAt) {
+    private UserAccount(
+            UUID id,
+            String username,
+            String displayName,
+            String passwordHash,
+            Set<String> roles,
+            boolean enabled,
+            int failedLoginAttempts,
+            Instant lockedUntil,
+            Instant lastLoginAt,
+            Instant passwordChangedAt,
+            Instant createdAt,
+            Instant updatedAt) {
         this.id = id;
         this.username = username;
         this.displayName = displayName;
@@ -51,8 +61,8 @@ public final class UserAccount {
         this.updatedAt = updatedAt;
     }
 
-    public static UserAccount create(String username, String displayName, String passwordHash, Set<String> roles,
-                                     Instant now) {
+    public static UserAccount create(
+            String username, String displayName, String passwordHash, Set<String> roles, Instant now) {
         List<String> violations = new ArrayList<>();
         if (username == null || !USERNAME.matcher(username).matches()) {
             violations.add("username must have 3 to 64 lowercase letters, digits, '.', '_' or '-'");
@@ -61,22 +71,52 @@ public final class UserAccount {
         if (!violations.isEmpty()) {
             throw new InvalidUserException(violations);
         }
-        return new UserAccount(UUID.randomUUID(), username, displayName.trim(), passwordHash, roles, true, 0, null,
-                null, now, now, now);
+        return new UserAccount(
+                UUID.randomUUID(),
+                username,
+                displayName.trim(),
+                passwordHash,
+                roles,
+                true,
+                0,
+                null,
+                null,
+                now,
+                now,
+                now);
     }
 
-    public static UserAccount restore(UUID id, String username, String displayName, String passwordHash,
-                                      Set<String> roles, boolean enabled, int failedLoginAttempts,
-                                      Instant lockedUntil, Instant lastLoginAt, Instant passwordChangedAt,
-                                      Instant createdAt, Instant updatedAt) {
-        return new UserAccount(id, username, displayName, passwordHash, roles, enabled, failedLoginAttempts,
-                lockedUntil, lastLoginAt, passwordChangedAt, createdAt, updatedAt);
+    public static UserAccount restore(
+            UUID id,
+            String username,
+            String displayName,
+            String passwordHash,
+            Set<String> roles,
+            boolean enabled,
+            int failedLoginAttempts,
+            Instant lockedUntil,
+            Instant lastLoginAt,
+            Instant passwordChangedAt,
+            Instant createdAt,
+            Instant updatedAt) {
+        return new UserAccount(
+                id,
+                username,
+                displayName,
+                passwordHash,
+                roles,
+                enabled,
+                failedLoginAttempts,
+                lockedUntil,
+                lastLoginAt,
+                passwordChangedAt,
+                createdAt,
+                updatedAt);
     }
 
     private static void validateProfile(String displayName, Set<String> roles, List<String> violations) {
         if (displayName == null || displayName.isBlank() || displayName.length() > MAX_DISPLAY_NAME_LENGTH) {
-            violations.add("display name is required and must have at most " + MAX_DISPLAY_NAME_LENGTH
-                    + " characters");
+            violations.add("display name is required and must have at most " + MAX_DISPLAY_NAME_LENGTH + " characters");
         }
         if (roles == null || roles.isEmpty()) {
             violations.add("at least one role is required");

@@ -147,7 +147,11 @@ test('regular users do not see administrative areas', async ({ page }) => {
 })
 
 test('layout works on a 360px phone and in dark mode', async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 360, height: 780 }, colorScheme: 'dark', locale: 'pt-BR' })
+  const context = await browser.newContext({
+    viewport: { width: 360, height: 780 },
+    colorScheme: 'dark',
+    locale: 'pt-BR',
+  })
   const page = await context.newPage()
   await login(page, 'admin')
   await page.goto(workflowUrl)

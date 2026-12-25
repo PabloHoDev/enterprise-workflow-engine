@@ -5,13 +5,12 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.boot.context.properties.bind.DefaultValue;
-import org.springframework.validation.annotation.Validated;
-
 import java.time.Duration;
 import java.util.List;
 import java.util.Set;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
+import org.springframework.validation.annotation.Validated;
 
 /**
  * Configuração do módulo Identity ({@code workflow-engine.identity.*}).
@@ -28,8 +27,11 @@ record IdentityProperties(
         @DefaultValue @Valid LoginRateLimit loginRateLimit,
         @DefaultValue("false") boolean allowNoopSeedPasswords) {
 
-    record SeedUser(@NotBlank String username, String displayName, @NotBlank String password,
-                    @NotEmpty Set<@NotBlank String> roles) {
+    record SeedUser(
+            @NotBlank String username,
+            String displayName,
+            @NotBlank String password,
+            @NotEmpty Set<@NotBlank String> roles) {
 
         String displayNameOrUsername() {
             return displayName == null || displayName.isBlank() ? username : displayName;
@@ -37,12 +39,12 @@ record IdentityProperties(
     }
 
     /** Bloqueio de conta após senhas erradas consecutivas. */
-    record Lockout(@DefaultValue("5") @Min(1) int maxFailedAttempts,
-                   @DefaultValue("15m") @NotNull Duration duration) {
-    }
+    record Lockout(
+            @DefaultValue("5") @Min(1) int maxFailedAttempts,
+            @DefaultValue("15m") @NotNull Duration duration) {}
 
     /** Limite de tentativas de login por origem. */
-    record LoginRateLimit(@DefaultValue("10") @Min(1) int maxAttempts,
-                          @DefaultValue("1m") @NotNull Duration window) {
-    }
+    record LoginRateLimit(
+            @DefaultValue("10") @Min(1) int maxAttempts,
+            @DefaultValue("1m") @NotNull Duration window) {}
 }

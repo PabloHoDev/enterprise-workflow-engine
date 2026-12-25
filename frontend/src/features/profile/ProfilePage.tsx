@@ -68,10 +68,19 @@ export function ProfilePage() {
             {change.isError && <ErrorAlert error={change.error} />}
             <Field label="Senha atual">
               {({ id }) => (
-                <Input id={id} type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+                <Input
+                  id={id}
+                  type="password"
+                  autoComplete="current-password"
+                  value={current}
+                  onChange={(e) => setCurrent(e.target.value)}
+                />
               )}
             </Field>
-            <Field label="Nova senha" hint="Mínimo de 12 caracteres. Frases longas são mais seguras e fáceis de lembrar.">
+            <Field
+              label="Nova senha"
+              hint="Mínimo de 12 caracteres. Frases longas são mais seguras e fáceis de lembrar."
+            >
               {({ id, describedBy }) => (
                 <Input
                   id={id}

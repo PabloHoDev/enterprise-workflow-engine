@@ -13,17 +13,18 @@ public final class ApplicationRole {
 
     /** Nome e senha valem só para testes e desenvolvimento local. */
     public static final String NAME = "workflow_app";
+
     public static final String PASSWORD = "workflow_app";
 
-    private ApplicationRole() {
-    }
+    private ApplicationRole() {}
 
     /** Cria o papel, se ainda não existir, conectado como um usuário que pode criar papéis. */
     public static void ensureExists(String jdbcUrl, String adminUser, String adminPassword) {
         try (Connection connection = DriverManager.getConnection(jdbcUrl, adminUser, adminPassword);
-             Statement statement = connection.createStatement()) {
-            boolean exists = statement.executeQuery(
-                    "select 1 from pg_roles where rolname = '" + NAME + "'").next();
+                Statement statement = connection.createStatement()) {
+            boolean exists = statement
+                    .executeQuery("select 1 from pg_roles where rolname = '" + NAME + "'")
+                    .next();
             if (!exists) {
                 statement.execute("create role " + NAME + " login password '" + PASSWORD + "'");
             }

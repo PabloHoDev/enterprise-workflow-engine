@@ -33,7 +33,15 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
   )
 }
 
-export function CardHeader({ title, actions, description }: { title: ReactNode; actions?: ReactNode; description?: ReactNode }) {
+export function CardHeader({
+  title,
+  actions,
+  description,
+}: {
+  title: ReactNode
+  actions?: ReactNode
+  description?: ReactNode
+}) {
   return (
     <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
       <div>
@@ -61,7 +69,9 @@ export function Badge({
     sky: 'bg-sky-50 text-sky-700 ring-sky-600/20 dark:bg-sky-950 dark:text-sky-300',
   }
   return (
-    <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${tones[tone]}`}>
+    <span
+      className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${tones[tone]}`}
+    >
       {children}
     </span>
   )
@@ -98,7 +108,9 @@ export function DescriptionList({ items }: { items: { label: string; value: Reac
     <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
       {items.map((item) => (
         <div key={item.label}>
-          <dt className="text-xs font-medium tracking-wide text-slate-500 uppercase dark:text-slate-400">{item.label}</dt>
+          <dt className="text-xs font-medium tracking-wide text-slate-500 uppercase dark:text-slate-400">
+            {item.label}
+          </dt>
           <dd className="mt-1 text-sm break-words">{item.value}</dd>
         </div>
       ))}

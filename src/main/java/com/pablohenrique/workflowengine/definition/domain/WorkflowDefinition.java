@@ -26,8 +26,14 @@ public final class WorkflowDefinition {
     private final List<DefinitionVersion> versions;
     private Instant updatedAt;
 
-    private WorkflowDefinition(UUID id, String key, String name, String description, Instant createdAt,
-                               Instant updatedAt, List<DefinitionVersion> versions) {
+    private WorkflowDefinition(
+            UUID id,
+            String key,
+            String name,
+            String description,
+            Instant createdAt,
+            Instant updatedAt,
+            List<DefinitionVersion> versions) {
         this.id = id;
         this.key = key;
         this.name = name;
@@ -38,8 +44,13 @@ public final class WorkflowDefinition {
     }
 
     /** Cria a definição já com a sua primeira versão (UC-001). */
-    public static WorkflowDefinition create(String key, String name, String description, List<StateDefinition> states,
-                                            List<TransitionDefinition> transitions, Instant now) {
+    public static WorkflowDefinition create(
+            String key,
+            String name,
+            String description,
+            List<StateDefinition> states,
+            List<TransitionDefinition> transitions,
+            Instant now) {
         List<String> violations = new ArrayList<>();
         if (key == null || key.length() > MAX_KEY_LENGTH || !KEY.matcher(key).matches()) {
             violations.add("key must be lowercase kebab-case with at most " + MAX_KEY_LENGTH + " characters");
@@ -54,17 +65,26 @@ public final class WorkflowDefinition {
             throw new InvalidDefinitionException(violations);
         }
         DefinitionVersion firstVersion = DefinitionVersion.create(1, states, transitions, now);
-        return new WorkflowDefinition(UUID.randomUUID(), key, name.trim(), description, now, now, List.of(firstVersion));
+        return new WorkflowDefinition(
+                UUID.randomUUID(), key, name.trim(), description, now, now, List.of(firstVersion));
     }
 
-    public static WorkflowDefinition restore(UUID id, String key, String name, String description, Instant createdAt,
-                                             Instant updatedAt, List<DefinitionVersion> versions) {
+    public static WorkflowDefinition restore(
+            UUID id,
+            String key,
+            String name,
+            String description,
+            Instant createdAt,
+            Instant updatedAt,
+            List<DefinitionVersion> versions) {
         return new WorkflowDefinition(id, key, name, description, createdAt, updatedAt, versions);
     }
 
     /** Alterações de comportamento sempre resultam em uma nova versão; as anteriores não são tocadas (BR-003, BR-007). */
-    public DefinitionVersion addVersion(List<StateDefinition> states, List<TransitionDefinition> transitions, Instant now) {
-        int nextNumber = versions.stream().mapToInt(DefinitionVersion::number).max().orElse(0) + 1;
+    public DefinitionVersion addVersion(
+            List<StateDefinition> states, List<TransitionDefinition> transitions, Instant now) {
+        int nextNumber =
+                versions.stream().mapToInt(DefinitionVersion::number).max().orElse(0) + 1;
         DefinitionVersion version = DefinitionVersion.create(nextNumber, states, transitions, now);
         versions.add(version);
         updatedAt = now;
@@ -101,7 +121,9 @@ public final class WorkflowDefinition {
     }
 
     public Optional<DefinitionVersion> activeVersion() {
-        return versions.stream().filter(version -> version.status() == VersionStatus.ACTIVE).findFirst();
+        return versions.stream()
+                .filter(version -> version.status() == VersionStatus.ACTIVE)
+                .findFirst();
     }
 
     public UUID id() {

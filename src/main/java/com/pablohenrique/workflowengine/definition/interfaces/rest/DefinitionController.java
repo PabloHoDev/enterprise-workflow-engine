@@ -11,6 +11,7 @@ import com.pablohenrique.workflowengine.definition.interfaces.rest.DefinitionRes
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.net.URI;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -26,8 +27,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.net.URI;
-
 @RestController
 @RequestMapping("/api/v1/workflow-definitions")
 @Tag(name = "Workflow Definitions", description = "Modelos versionados de processos")
@@ -41,10 +40,16 @@ class DefinitionController {
 
     @PostMapping
     @Operation(summary = "Cria uma Workflow Definition com a sua primeira versão (UC-001)")
-    ResponseEntity<DefinitionResponse> create(@Valid @RequestBody CreateDefinitionRequest request,
-                                              Authentication authentication, UriComponentsBuilder uriBuilder) {
-        WorkflowDefinition definition = service.create(request.key(), request.name(), request.description(),
-                DefinitionRequests.toStates(request.states()), DefinitionRequests.toTransitions(request.transitions()),
+    ResponseEntity<DefinitionResponse> create(
+            @Valid @RequestBody CreateDefinitionRequest request,
+            Authentication authentication,
+            UriComponentsBuilder uriBuilder) {
+        WorkflowDefinition definition = service.create(
+                request.key(),
+                request.name(),
+                request.description(),
+                DefinitionRequests.toStates(request.states()),
+                DefinitionRequests.toTransitions(request.transitions()),
                 authentication.getName());
         URI location = uriBuilder.path("/api/v1/workflow-definitions/{key}").build(definition.key());
         return ResponseEntity.created(location).body(DefinitionResponse.from(definition));
@@ -54,7 +59,7 @@ class DefinitionController {
     @Operation(summary = "Lista as Workflow Definitions (UC-005)")
     PagedModel<DefinitionSummaryResponse> list(
             @ParameterObject @PageableDefault(size = 20, sort = "key", direction = Sort.Direction.ASC)
-            Pageable pageable) {
+                    Pageable pageable) {
         return new PagedModel<>(service.list(pageable).map(DefinitionSummaryResponse::from));
     }
 
@@ -66,12 +71,18 @@ class DefinitionController {
 
     @PostMapping("/{key}/versions")
     @Operation(summary = "Cria uma nova versão sem alterar as anteriores (UC-002)")
-    ResponseEntity<VersionResponse> addVersion(@PathVariable String key,
-                                               @Valid @RequestBody CreateVersionRequest request,
-                                               Authentication authentication, UriComponentsBuilder uriBuilder) {
-        DefinitionVersion version = service.addVersion(key, DefinitionRequests.toStates(request.states()),
-                DefinitionRequests.toTransitions(request.transitions()), authentication.getName());
-        URI location = uriBuilder.path("/api/v1/workflow-definitions/{key}/versions/{number}")
+    ResponseEntity<VersionResponse> addVersion(
+            @PathVariable String key,
+            @Valid @RequestBody CreateVersionRequest request,
+            Authentication authentication,
+            UriComponentsBuilder uriBuilder) {
+        DefinitionVersion version = service.addVersion(
+                key,
+                DefinitionRequests.toStates(request.states()),
+                DefinitionRequests.toTransitions(request.transitions()),
+                authentication.getName());
+        URI location = uriBuilder
+                .path("/api/v1/workflow-definitions/{key}/versions/{number}")
                 .build(key, version.number());
         return ResponseEntity.created(location).body(VersionResponse.from(key, version));
     }

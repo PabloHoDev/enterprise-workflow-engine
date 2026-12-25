@@ -1,11 +1,5 @@
 package com.pablohenrique.workflowengine.identity;
 
-import com.pablohenrique.workflowengine.support.AbstractIntegrationTest;
-import com.pablohenrique.workflowengine.support.BrowserSession;
-import org.junit.jupiter.api.Test;
-
-import java.util.UUID;
-
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.hasItem;
@@ -14,6 +8,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.pablohenrique.workflowengine.support.AbstractIntegrationTest;
+import com.pablohenrique.workflowengine.support.BrowserSession;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
 
 class UserManagementIntegrationTest extends AbstractIntegrationTest {
 
@@ -90,8 +89,12 @@ class UserManagementIntegrationTest extends AbstractIntegrationTest {
         browser.login(username, PASSWORD).andExpect(status().isOk());
         browser.perform(get("/api/v1/auth/me")).andExpect(status().isOk());
 
-        mockMvc.perform(put(USERS + "/" + username).with(admin()).contentType("application/json")
-                        .content("{\"displayName\": \"Bruna C.\", \"roles\": [\"USER\", \"MANAGER\"], \"enabled\": true}"))
+        mockMvc.perform(
+                        put(USERS + "/" + username)
+                                .with(admin())
+                                .contentType("application/json")
+                                .content(
+                                        "{\"displayName\": \"Bruna C.\", \"roles\": [\"USER\", \"MANAGER\"], \"enabled\": true}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.roles", contains("MANAGER", "USER")));
 
@@ -104,7 +107,9 @@ class UserManagementIntegrationTest extends AbstractIntegrationTest {
     void disabledAccountsCannotAuthenticate() throws Exception {
         String username = createUser(newUsername(), "\"USER\"");
 
-        mockMvc.perform(put(USERS + "/" + username).with(admin()).contentType("application/json")
+        mockMvc.perform(put(USERS + "/" + username)
+                        .with(admin())
+                        .contentType("application/json")
                         .content("{\"displayName\": \"Bruna\", \"roles\": [\"USER\"], \"enabled\": false}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.enabled").value(false));
@@ -116,11 +121,15 @@ class UserManagementIntegrationTest extends AbstractIntegrationTest {
     void administratorsCannotLockThemselvesOut() throws Exception {
         String otherAdmin = createUser(newUsername(), "\"ADMIN\", \"USER\"");
 
-        mockMvc.perform(put(USERS + "/admin").with(admin()).contentType("application/json")
+        mockMvc.perform(put(USERS + "/admin")
+                        .with(admin())
+                        .contentType("application/json")
                         .content("{\"displayName\": \"Admin\", \"roles\": [\"USER\"], \"enabled\": true}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("SELF_LOCKOUT"));
-        mockMvc.perform(put(USERS + "/" + otherAdmin).with(admin()).contentType("application/json")
+        mockMvc.perform(put(USERS + "/" + otherAdmin)
+                        .with(admin())
+                        .contentType("application/json")
                         .content("{\"displayName\": \"Ex-admin\", \"roles\": [\"USER\"], \"enabled\": true}"))
                 .andExpect(status().isOk());
     }
@@ -135,7 +144,9 @@ class UserManagementIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isNoContent());
 
         new BrowserSession(mockMvc, "10.9.9.4").login(username, PASSWORD).andExpect(status().isUnauthorized());
-        new BrowserSession(mockMvc, "10.9.9.5").login(username, "a-brand-new-passphrase").andExpect(status().isOk());
+        new BrowserSession(mockMvc, "10.9.9.5")
+                .login(username, "a-brand-new-passphrase")
+                .andExpect(status().isOk());
         get_(AUDIT + "?resourceId=" + username + "&operation=USER_PASSWORD_RESET", admin())
                 .andExpect(jsonPath("$.content[0].outcome").value("SUCCESS"));
     }

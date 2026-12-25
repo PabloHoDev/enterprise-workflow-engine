@@ -1,11 +1,10 @@
 package com.pablohenrique.workflowengine.identity.infrastructure;
 
-import org.junit.jupiter.api.Test;
-
-import java.util.Set;
-
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.util.Set;
+import org.junit.jupiter.api.Test;
 
 class SeedUsersInitializerTest {
 

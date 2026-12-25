@@ -58,7 +58,11 @@ export function CreateWorkflowDialog({ open, onClose }: { open: boolean; onClose
       ) : (
         <Field
           label="Processo"
-          hint={executable.length === 0 ? 'Nenhuma definição com versão ativa. Peça a um administrador para ativar uma.' : undefined}
+          hint={
+            executable.length === 0
+              ? 'Nenhuma definição com versão ativa. Peça a um administrador para ativar uma.'
+              : undefined
+          }
         >
           {({ id, describedBy }) => (
             <Select

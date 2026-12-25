@@ -1,10 +1,5 @@
 package com.pablohenrique.workflowengine;
 
-import com.pablohenrique.workflowengine.support.AbstractIntegrationTest;
-import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
@@ -14,6 +9,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.pablohenrique.workflowengine.support.AbstractIntegrationTest;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+
 class WorkflowEngineApplicationTests extends AbstractIntegrationTest {
 
     @Test
@@ -21,8 +21,7 @@ class WorkflowEngineApplicationTests extends AbstractIntegrationTest {
         mockMvc.perform(get("/actuator/health"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"));
-        mockMvc.perform(get("/actuator/health/readiness"))
-                .andExpect(status().isOk());
+        mockMvc.perform(get("/actuator/health/readiness")).andExpect(status().isOk());
     }
 
     @Test
@@ -61,7 +60,8 @@ class WorkflowEngineApplicationTests extends AbstractIntegrationTest {
         mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.info.title").value("Enterprise Workflow Engine API"))
-                .andExpect(jsonPath("$.paths['/api/v1/workflows/{id}/actions'].post").exists());
+                .andExpect(jsonPath("$.paths['/api/v1/workflows/{id}/actions'].post")
+                        .exists());
     }
 
     @Test

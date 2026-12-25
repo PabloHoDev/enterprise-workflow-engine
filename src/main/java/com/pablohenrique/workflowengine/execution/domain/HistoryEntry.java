@@ -9,6 +9,12 @@ import java.time.Instant;
  * @param action   ação que disparou a Transition; {@code null} para eventos de ciclo de vida
  * @param comment  observação livre, como o motivo de um cancelamento
  */
-public record HistoryEntry(int sequence, HistoryEventType type, String action, String fromState, String toState,
-                           String actorId, Instant occurredAt, String comment) {
-}
+public record HistoryEntry(
+        int sequence,
+        HistoryEventType type,
+        String action,
+        String fromState,
+        String toState,
+        String actorId,
+        Instant occurredAt,
+        String comment) {}

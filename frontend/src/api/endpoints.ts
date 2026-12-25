@@ -62,7 +62,9 @@ export interface WorkflowFilters {
 
 export const workflowsApi = {
   list: ({ definitionKey, status, page = 0, size = 20 }: WorkflowFilters) =>
-    api.get<Page<WorkflowSummary>>(`${V1}/workflows${query({ definitionKey, status, page, size, sort: 'createdAt,desc' })}`),
+    api.get<Page<WorkflowSummary>>(
+      `${V1}/workflows${query({ definitionKey, status, page, size, sort: 'createdAt,desc' })}`,
+    ),
   counts: () => api.get<WorkflowCounts>(`${V1}/workflows/summary`),
   get: (id: string) => api.get<Workflow>(`${V1}/workflows/${segment(id)}`),
   history: (id: string) => api.get<HistoryEntry[]>(`${V1}/workflows/${segment(id)}/history`),
@@ -72,7 +74,8 @@ export const workflowsApi = {
   start: (id: string) => api.post<Workflow>(`${V1}/workflows/${segment(id)}/start`),
   execute: (id: string, action: string, variables: Record<string, unknown>) =>
     api.post<Workflow>(`${V1}/workflows/${segment(id)}/actions`, { action, variables }),
-  cancel: (id: string, reason: string | null) => api.post<Workflow>(`${V1}/workflows/${segment(id)}/cancel`, { reason }),
+  cancel: (id: string, reason: string | null) =>
+    api.post<Workflow>(`${V1}/workflows/${segment(id)}/cancel`, { reason }),
 }
 
 export interface AuditFilters {

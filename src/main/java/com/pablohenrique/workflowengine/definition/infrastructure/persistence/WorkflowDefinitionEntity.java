@@ -8,7 +8,6 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,11 +43,10 @@ class WorkflowDefinitionEntity {
     @OrderBy("number ASC")
     private List<DefinitionVersionEntity> versions = new ArrayList<>();
 
-    protected WorkflowDefinitionEntity() {
-    }
+    protected WorkflowDefinitionEntity() {}
 
-    WorkflowDefinitionEntity(UUID id, String key, String name, String description, Instant createdAt,
-                             Instant updatedAt) {
+    WorkflowDefinitionEntity(
+            UUID id, String key, String name, String description, Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.key = key;
         this.name = name;

@@ -27,8 +27,7 @@ class AuthenticationEventsListener {
     private final AuditRecorder auditRecorder;
     private final LoginThrottle loginThrottle;
 
-    AuthenticationEventsListener(UserAccountService service, AuditRecorder auditRecorder,
-                                 LoginThrottle loginThrottle) {
+    AuthenticationEventsListener(UserAccountService service, AuditRecorder auditRecorder, LoginThrottle loginThrottle) {
         this.service = service;
         this.auditRecorder = auditRecorder;
         this.loginThrottle = loginThrottle;
@@ -55,7 +54,11 @@ class AuthenticationEventsListener {
             if (event instanceof AuthenticationFailureBadCredentialsEvent) {
                 service.recordFailedAuthentication(username);
             }
-            auditRecorder.record(AuditEvent.rejected(username, "LOGIN_FAILED", "USER", username,
+            auditRecorder.record(AuditEvent.rejected(
+                    username,
+                    "LOGIN_FAILED",
+                    "USER",
+                    username,
                     event.getException().getClass().getSimpleName()));
         } catch (RuntimeException e) {
             log.warn("Could not record failed authentication", e);

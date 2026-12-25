@@ -22,8 +22,6 @@ public record Rule(String field, RuleOperator operator, String expectedValue) {
     }
 
     public String describe() {
-        return operator.requiresExpectedValue()
-                ? field + " " + operator + " " + expectedValue
-                : field + " " + operator;
+        return operator.requiresExpectedValue() ? field + " " + operator + " " + expectedValue : field + " " + operator;
     }
 }

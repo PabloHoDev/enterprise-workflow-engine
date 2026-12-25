@@ -1,20 +1,19 @@
 package com.pablohenrique.workflowengine.execution.domain;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
+
 import com.pablohenrique.workflowengine.definition.contract.TransitionSnapshot;
 import com.pablohenrique.workflowengine.definition.contract.VersionSnapshot;
 import com.pablohenrique.workflowengine.rules.contract.RuleEvaluator;
 import com.pablohenrique.workflowengine.rules.domain.DeterministicRuleEvaluator;
 import com.pablohenrique.workflowengine.support.PurchaseApproval;
-import org.junit.jupiter.api.Test;
-
 import java.time.Instant;
 import java.util.Map;
 import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import org.junit.jupiter.api.Test;
 
 class WorkflowTest {
 
@@ -86,7 +85,8 @@ class WorkflowTest {
         assertThat(workflow.status()).isEqualTo(WorkflowStatus.RUNNING);
         assertThat(workflow.currentState()).isEqualTo(PurchaseApproval.REQUESTED);
         assertThat(workflow.updatedAt()).isEqualTo(startedAt);
-        assertThat(workflow.history()).extracting(HistoryEntry::type)
+        assertThat(workflow.history())
+                .extracting(HistoryEntry::type)
                 .containsExactly(HistoryEventType.CREATED, HistoryEventType.STARTED);
         assertThatThrownBy(() -> workflow.start(REQUESTER, startedAt))
                 .isInstanceOf(InvalidWorkflowStatusException.class);
@@ -116,7 +116,8 @@ class WorkflowTest {
     void exposesOnlyTheTransitionsOfTheCurrentState() {
         Workflow workflow = pendingApproval(500);
 
-        assertThat(workflow.availableTransitions(definition)).extracting(TransitionSnapshot::action)
+        assertThat(workflow.availableTransitions(definition))
+                .extracting(TransitionSnapshot::action)
                 .containsExactly("approve", "send-to-finance", "reject");
     }
 
@@ -149,7 +150,8 @@ class WorkflowTest {
         Workflow workflow = pendingApproval(15000);
         int historySize = workflow.history().size();
 
-        RuleNotSatisfiedException exception = catchThrowableOfType(RuleNotSatisfiedException.class,
+        RuleNotSatisfiedException exception = catchThrowableOfType(
+                RuleNotSatisfiedException.class,
                 () -> workflow.execute("approve", Map.of("note", "rush"), definition, MANAGER, rules, NOW));
 
         assertThat(exception.unsatisfiedRules()).containsExactly("amount LESS_THAN_OR_EQUAL 10000");
@@ -178,8 +180,8 @@ class WorkflowTest {
 
         VariableOverwriteNotAllowedException exception = catchThrowableOfType(
                 VariableOverwriteNotAllowedException.class,
-                () -> workflow.execute("approve", Map.of("amount", 8000, "note", "renegotiated"), definition,
-                        MANAGER, rules, NOW));
+                () -> workflow.execute(
+                        "approve", Map.of("amount", 8000, "note", "renegotiated"), definition, MANAGER, rules, NOW));
 
         assertThat(exception.variables()).containsExactly("amount");
         assertThat(workflow.currentState()).isEqualTo(PurchaseApproval.PENDING_APPROVAL);
@@ -317,9 +319,14 @@ class WorkflowTest {
         workflow.execute("reject", null, definition, FINANCE, rules, NOW);
 
         assertThat(workflow.history()).extracting(HistoryEntry::sequence).containsExactly(1, 2, 3, 4, 5);
-        assertThat(workflow.history()).extracting(HistoryEntry::toState).containsExactly(
-                PurchaseApproval.REQUESTED, PurchaseApproval.REQUESTED, PurchaseApproval.PENDING_APPROVAL,
-                PurchaseApproval.FINANCIAL_VALIDATION, PurchaseApproval.REJECTED);
+        assertThat(workflow.history())
+                .extracting(HistoryEntry::toState)
+                .containsExactly(
+                        PurchaseApproval.REQUESTED,
+                        PurchaseApproval.REQUESTED,
+                        PurchaseApproval.PENDING_APPROVAL,
+                        PurchaseApproval.FINANCIAL_VALIDATION,
+                        PurchaseApproval.REJECTED);
     }
 
     @Test

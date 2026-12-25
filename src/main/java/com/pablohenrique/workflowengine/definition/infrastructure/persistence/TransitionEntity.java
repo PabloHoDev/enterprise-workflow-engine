@@ -12,7 +12,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -49,11 +48,15 @@ class TransitionEntity {
     @OrderColumn(name = "ordinal")
     private List<RuleEmbeddable> rules = new ArrayList<>();
 
-    protected TransitionEntity() {
-    }
+    protected TransitionEntity() {}
 
-    TransitionEntity(int position, String action, String fromState, String toState, String requiredRole,
-                     List<RuleEmbeddable> rules) {
+    TransitionEntity(
+            int position,
+            String action,
+            String fromState,
+            String toState,
+            String requiredRole,
+            List<RuleEmbeddable> rules) {
         this.position = position;
         this.action = action;
         this.fromState = fromState;

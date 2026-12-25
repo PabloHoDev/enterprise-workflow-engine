@@ -6,6 +6,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -13,8 +14,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.servlet.HandlerExceptionResolver;
-
-import java.io.IOException;
 
 /**
  * Aplica às credenciais HTTP Basic o mesmo limite de falhas por origem do login do console (#109). Roda antes
@@ -31,8 +30,9 @@ class BasicAuthenticationThrottleFilter extends OncePerRequestFilter {
     private final LoginThrottle loginThrottle;
     private final HandlerExceptionResolver exceptionResolver;
 
-    BasicAuthenticationThrottleFilter(LoginThrottle loginThrottle,
-                                      @Qualifier("handlerExceptionResolver") HandlerExceptionResolver exceptionResolver) {
+    BasicAuthenticationThrottleFilter(
+            LoginThrottle loginThrottle,
+            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver exceptionResolver) {
         this.loginThrottle = loginThrottle;
         this.exceptionResolver = exceptionResolver;
     }

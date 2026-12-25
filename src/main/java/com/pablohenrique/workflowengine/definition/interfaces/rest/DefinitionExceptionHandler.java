@@ -33,8 +33,8 @@ class DefinitionExceptionHandler {
 
     @ExceptionHandler(InvalidDefinitionException.class)
     ProblemDetail invalid(InvalidDefinitionException exception) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT,
-                "The workflow definition structure is not valid for execution");
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.UNPROCESSABLE_CONTENT, "The workflow definition structure is not valid for execution");
         problem.setTitle("Invalid workflow definition");
         problem.setProperty("violations", exception.violations());
         return problem;

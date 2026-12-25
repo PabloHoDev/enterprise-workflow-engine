@@ -56,8 +56,7 @@ class SeedUsersInitializer implements ApplicationRunner {
         if (!password.startsWith("{")) {
             return;
         }
-        boolean accepted = password.startsWith(BCRYPT_PREFIX)
-                || (password.startsWith(NOOP_PREFIX) && allowNoop);
+        boolean accepted = password.startsWith(BCRYPT_PREFIX) || (password.startsWith(NOOP_PREFIX) && allowNoop);
         if (!accepted) {
             throw new IllegalStateException("Seed user '" + seed.username() + "' must have a plain password or a "
                     + BCRYPT_PREFIX + " hash (see docs/architecture/SECURITY.md)");
@@ -65,9 +64,12 @@ class SeedUsersInitializer implements ApplicationRunner {
     }
 
     private void warnIfWeak(IdentityProperties.SeedUser seed) {
-        if (!seed.password().startsWith("{") && !PasswordPolicy.violations(seed.password(), seed.username()).isEmpty()) {
-            log.warn("Seeded user '{}' has a password that does not meet the password policy. "
-                    + "Acceptable only for local development", seed.username());
+        if (!seed.password().startsWith("{")
+                && !PasswordPolicy.violations(seed.password(), seed.username()).isEmpty()) {
+            log.warn(
+                    "Seeded user '{}' has a password that does not meet the password policy. "
+                            + "Acceptable only for local development",
+                    seed.username());
         }
     }
 }

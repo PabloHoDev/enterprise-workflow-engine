@@ -1,13 +1,12 @@
 package com.pablohenrique.workflowengine.identity.infrastructure.security;
 
 import com.pablohenrique.workflowengine.identity.application.UserAccountService;
+import java.time.Clock;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
-
-import java.time.Clock;
 
 /** Ponte entre as contas do módulo Identity e a autenticação do Spring Security. */
 @Component

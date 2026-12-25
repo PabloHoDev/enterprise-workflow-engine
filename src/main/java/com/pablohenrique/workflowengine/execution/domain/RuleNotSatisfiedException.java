@@ -1,7 +1,6 @@
 package com.pablohenrique.workflowengine.execution.domain;
 
 import com.pablohenrique.workflowengine.rules.contract.Rule;
-
 import java.util.List;
 
 /** Ao menos uma Rule obrigatória da Transition não foi satisfeita (BR-021, BR-025). */

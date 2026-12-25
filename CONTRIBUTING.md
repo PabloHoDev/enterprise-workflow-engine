@@ -80,8 +80,8 @@ docs(adr): registra a escolha do provedor de identidade
 ## Pull Requests
 
 1. Abra o PR para a `main` preenchendo o template, com `Closes #N` apontando para a issue.
-2. A CI precisa estar verde: Gitleaks, backend (testes e cobertura mínima de 80%), console (lint, tipos,
-   testes, build e auditoria de dependências), end-to-end, imagem Docker e CodeQL.
+2. A CI precisa estar verde: Gitleaks, backend (formatação, testes e cobertura mínima de 80%), console
+   (formatação, lint, tipos, testes, build e auditoria de dependências), end-to-end, imagem Docker e CodeQL.
 3. Revisão obrigatória antes do merge.
 4. Merge sempre por **Squash and merge**, com título em Conventional Commits. A branch é apagada depois.
 
@@ -93,13 +93,20 @@ atenção a saltos de versão principal.
 Rode antes de abrir o PR:
 
 ```bash
-./mvnw verify                                        # unitários, arquitetura, integração e cobertura
+./mvnw spotless:apply                                # formata o Java (Palantir Java Format)
+./mvnw verify                                        # formatação, unitários, arquitetura, integração e cobertura
 
 cd frontend
-npm run lint && npm run typecheck && npm test        # console
+npm run format                                       # formata o console (Prettier)
+npm run format:check && npm run lint && npm run typecheck && npm test   # console
 npm run build
 npm run e2e                                          # navegador real (docs/quality/TEST_STRATEGY.md)
 ```
+
+A formatação não é discutida na revisão: o código segue o Palantir Java Format (Java) e o Prettier
+(console), e a CI recusa o que estiver fora do padrão (DL-036). Configure o editor para formatar ao salvar.
+Um commit só de formatação vai para o `.git-blame-ignore-revs`; para o `git blame` local ignorá-lo, rode uma
+vez `git config blame.ignoreRevsFile .git-blame-ignore-revs` (o GitHub já lê o arquivo sozinho).
 
 Regras de qualidade:
 

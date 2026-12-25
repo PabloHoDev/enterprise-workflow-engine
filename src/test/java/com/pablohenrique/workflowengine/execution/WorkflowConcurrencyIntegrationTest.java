@@ -1,9 +1,16 @@
 package com.pablohenrique.workflowengine.execution;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+
 import com.pablohenrique.workflowengine.execution.application.WorkflowRepository;
 import com.pablohenrique.workflowengine.execution.domain.Actor;
 import com.pablohenrique.workflowengine.execution.domain.Workflow;
 import com.pablohenrique.workflowengine.support.AbstractIntegrationTest;
+import java.time.Instant;
+import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -11,14 +18,6 @@ import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
-
-import java.time.Instant;
-import java.util.Set;
-import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.hamcrest.Matchers.hasSize;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 class WorkflowConcurrencyIntegrationTest extends AbstractIntegrationTest {
 
@@ -43,17 +42,18 @@ class WorkflowConcurrencyIntegrationTest extends AbstractIntegrationTest {
         concurrentTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
 
         assertThatThrownBy(() -> staleTransaction.executeWithoutResult(status -> {
-            Workflow stale = repository.findById(id).orElseThrow();
+                    Workflow stale = repository.findById(id).orElseThrow();
 
-            concurrentTransaction.executeWithoutResult(inner -> {
-                Workflow fresh = repository.findById(id).orElseThrow();
-                fresh.start(ACTOR, Instant.now());
-                repository.save(fresh);
-            });
+                    concurrentTransaction.executeWithoutResult(inner -> {
+                        Workflow fresh = repository.findById(id).orElseThrow();
+                        fresh.start(ACTOR, Instant.now());
+                        repository.save(fresh);
+                    });
 
-            stale.cancel(ACTOR, "based on a stale read", Instant.now());
-            repository.save(stale);
-        })).isInstanceOfAny(OptimisticLockingFailureException.class, DataIntegrityViolationException.class);
+                    stale.cancel(ACTOR, "based on a stale read", Instant.now());
+                    repository.save(stale);
+                }))
+                .isInstanceOfAny(OptimisticLockingFailureException.class, DataIntegrityViolationException.class);
 
         get_(WORKFLOWS + "/" + id, user()).andExpect(jsonPath("$.status").value("RUNNING"));
         get_(WORKFLOWS + "/" + id + "/history", user())

@@ -53,12 +53,16 @@ jobs:
 
       # CI=true ativa o profile coverage-gate. Os testes de integração usam o PostgreSQL embutido, baixado do
       # Maven Central: com Testcontainers, a CI ficava vermelha quando o Docker Hub limitava os downloads (#121).
+      # Falha em segundos, antes dos testes, se o Java não estiver formatado (#56).
+      - name: Formatação do Java
+        run: |
+          chmod +x mvnw
+          ./mvnw -B spotless:check
+
       - name: Build e testes
         env:
           EWE_TEST_DB: embedded
-        run: |
-          chmod +x mvnw
-          ./mvnw -B verify
+        run: ./mvnw -B verify
 
       - name: Relatório de cobertura
         if: always()
@@ -86,6 +90,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - run: npm ci
+      - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test

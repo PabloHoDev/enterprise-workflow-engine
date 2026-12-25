@@ -14,7 +14,14 @@ import { formatDateTime, formatRelative } from '../../lib/format'
 const KNOWN_ROLES = ['ADMIN', 'USER', 'MANAGER', 'FINANCE']
 
 function parseRoles(text: string): string[] {
-  return [...new Set(text.split(/[\s,]+/).map((role) => role.trim().toUpperCase()).filter(Boolean))]
+  return [
+    ...new Set(
+      text
+        .split(/[\s,]+/)
+        .map((role) => role.trim().toUpperCase())
+        .filter(Boolean),
+    ),
+  ]
 }
 
 function RolesInput({ roles, onChange }: { roles: string[]; onChange: (roles: string[]) => void }) {
@@ -38,7 +45,9 @@ function RolesInput({ roles, onChange }: { roles: string[]; onChange: (roles: st
             id={id}
             aria-describedby={describedBy}
             defaultValue={extra.join(', ')}
-            onBlur={(event) => onChange([...roles.filter((role) => KNOWN_ROLES.includes(role)), ...parseRoles(event.target.value)])}
+            onBlur={(event) =>
+              onChange([...roles.filter((role) => KNOWN_ROLES.includes(role)), ...parseRoles(event.target.value)])
+            }
           />
         )}
       </Field>
@@ -100,7 +109,9 @@ function UserDialog({ user, open, onClose }: { user: User | null; open: boolean;
         </Field>
       )}
       <Field label="Nome de exibição">
-        {({ id }) => <Input id={id} maxLength={120} value={displayName} onChange={(event) => setDisplayName(event.target.value)} />}
+        {({ id }) => (
+          <Input id={id} maxLength={120} value={displayName} onChange={(event) => setDisplayName(event.target.value)} />
+        )}
       </Field>
       {!editing && (
         <Field label="Senha inicial" hint="Mínimo de 12 caracteres, sem conter o nome de usuário.">
@@ -117,7 +128,9 @@ function UserDialog({ user, open, onClose }: { user: User | null; open: boolean;
         </Field>
       )}
       <RolesInput roles={roles} onChange={setRoles} />
-      {editing && <Checkbox label="Conta ativa" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} />}
+      {editing && (
+        <Checkbox label="Conta ativa" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} />
+      )}
     </Dialog>
   )
 }
@@ -244,7 +257,9 @@ export function UsersPage() {
                       <Badge tone="slate">Desativado</Badge>
                     )}
                   </Td>
-                  <Td className="whitespace-nowrap text-slate-600 dark:text-slate-400">{formatRelative(user.lastLoginAt)}</Td>
+                  <Td className="whitespace-nowrap text-slate-600 dark:text-slate-400">
+                    {formatRelative(user.lastLoginAt)}
+                  </Td>
                   <Td>
                     <div className="flex justify-end gap-1">
                       {user.locked && (

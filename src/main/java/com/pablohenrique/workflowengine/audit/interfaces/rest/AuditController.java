@@ -6,6 +6,8 @@ import com.pablohenrique.workflowengine.audit.contract.AuditOutcome;
 import com.pablohenrique.workflowengine.audit.domain.AuditRecord;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.time.Instant;
+import java.util.UUID;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -15,9 +17,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.time.Instant;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/audit-records")
@@ -39,17 +38,31 @@ class AuditController {
             @RequestParam(required = false) String resourceId,
             @RequestParam(required = false) AuditOutcome outcome,
             @ParameterObject @PageableDefault(size = 20, sort = "occurredAt", direction = Sort.Direction.DESC)
-            Pageable pageable) {
+                    Pageable pageable) {
         AuditSearchCriteria criteria = new AuditSearchCriteria(actorId, operation, resourceType, resourceId, outcome);
         return new PagedModel<>(service.search(criteria, pageable).map(AuditRecordResponse::from));
     }
 
-    record AuditRecordResponse(UUID id, String actorId, String operation, String resourceType, String resourceId,
-                               AuditOutcome outcome, String detail, Instant occurredAt) {
+    record AuditRecordResponse(
+            UUID id,
+            String actorId,
+            String operation,
+            String resourceType,
+            String resourceId,
+            AuditOutcome outcome,
+            String detail,
+            Instant occurredAt) {
 
         static AuditRecordResponse from(AuditRecord record) {
-            return new AuditRecordResponse(record.id(), record.actorId(), record.operation(), record.resourceType(),
-                    record.resourceId(), record.outcome(), record.detail(), record.occurredAt());
+            return new AuditRecordResponse(
+                    record.id(),
+                    record.actorId(),
+                    record.operation(),
+                    record.resourceType(),
+                    record.resourceId(),
+                    record.outcome(),
+                    record.detail(),
+                    record.occurredAt());
         }
     }
 }

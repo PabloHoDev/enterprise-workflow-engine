@@ -27,8 +27,13 @@ public final class DefinitionVersion {
     private final Instant createdAt;
     private VersionStatus status;
 
-    private DefinitionVersion(UUID id, int number, VersionStatus status, List<StateDefinition> states,
-                              List<TransitionDefinition> transitions, Instant createdAt) {
+    private DefinitionVersion(
+            UUID id,
+            int number,
+            VersionStatus status,
+            List<StateDefinition> states,
+            List<TransitionDefinition> transitions,
+            Instant createdAt) {
         this.id = id;
         this.number = number;
         this.status = status;
@@ -37,8 +42,8 @@ public final class DefinitionVersion {
         this.createdAt = createdAt;
     }
 
-    static DefinitionVersion create(int number, List<StateDefinition> states,
-                                    List<TransitionDefinition> transitions, Instant now) {
+    static DefinitionVersion create(
+            int number, List<StateDefinition> states, List<TransitionDefinition> transitions, Instant now) {
         List<StateDefinition> safeStates = states == null ? List.of() : states;
         List<TransitionDefinition> safeTransitions = transitions == null ? List.of() : transitions;
         List<String> violations = validate(safeStates, safeTransitions);
@@ -49,8 +54,13 @@ public final class DefinitionVersion {
     }
 
     /** Reconstitui uma versão já validada a partir do mecanismo de persistência. */
-    public static DefinitionVersion restore(UUID id, int number, VersionStatus status, List<StateDefinition> states,
-                                            List<TransitionDefinition> transitions, Instant createdAt) {
+    public static DefinitionVersion restore(
+            UUID id,
+            int number,
+            VersionStatus status,
+            List<StateDefinition> states,
+            List<TransitionDefinition> transitions,
+            Instant createdAt) {
         return new DefinitionVersion(id, number, status, states, transitions, createdAt);
     }
 
@@ -87,7 +97,8 @@ public final class DefinitionVersion {
         Set<String> statesWithOutgoing = new HashSet<>();
         for (TransitionDefinition transition : transitions) {
             String label = "transition '" + transition.action() + "' from '" + transition.from() + "'";
-            if (transition.action() == null || !IDENTIFIER.matcher(transition.action()).matches()) {
+            if (transition.action() == null
+                    || !IDENTIFIER.matcher(transition.action()).matches()) {
                 violations.add(label + " has an invalid action name");
             }
             if (!stateNames.contains(transition.from())) {
@@ -105,7 +116,9 @@ public final class DefinitionVersion {
         }
 
         for (StateDefinition state : states) {
-            if (state.type() != null && state.type() != StateType.TERMINAL && !statesWithOutgoing.contains(state.name())) {
+            if (state.type() != null
+                    && state.type() != StateType.TERMINAL
+                    && !statesWithOutgoing.contains(state.name())) {
                 violations.add("state '" + state.name() + "' is not TERMINAL and has no outgoing transition");
             }
         }

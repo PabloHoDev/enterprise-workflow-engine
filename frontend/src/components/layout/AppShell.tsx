@@ -176,7 +176,10 @@ export function AppShell() {
         </button>
       </header>
       {menuOpen && (
-        <div id="mobile-menu" className="space-y-4 border-b border-slate-200 bg-white px-4 py-4 lg:hidden dark:border-slate-800 dark:bg-slate-900">
+        <div
+          id="mobile-menu"
+          className="space-y-4 border-b border-slate-200 bg-white px-4 py-4 lg:hidden dark:border-slate-800 dark:bg-slate-900"
+        >
           <Navigation onNavigate={() => setMenuOpen(false)} />
           <UserPanel onNavigate={() => setMenuOpen(false)} />
         </div>

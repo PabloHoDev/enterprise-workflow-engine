@@ -1,21 +1,23 @@
 package com.pablohenrique.workflowengine.identity.domain;
 
-import org.junit.jupiter.api.Test;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import org.junit.jupiter.api.Test;
 
 class PasswordPolicyTest {
 
     @Test
     void acceptsLongPassphrasesWithoutCompositionRules() {
-        assertThat(PasswordPolicy.violations("correct horse battery staple", "ana")).isEmpty();
+        assertThat(PasswordPolicy.violations("correct horse battery staple", "ana"))
+                .isEmpty();
         assertThat(PasswordPolicy.violations("workflow-demo-2026", "manager")).isEmpty();
     }
 
     @Test
     void rejectsShortRepetitiveOversizedOrUsernameBasedPasswords() {
-        assertThat(PasswordPolicy.violations("short", "ana")).containsExactly("password must have at least 12 characters");
+        assertThat(PasswordPolicy.violations("short", "ana"))
+                .containsExactly("password must have at least 12 characters");
         assertThat(PasswordPolicy.violations(null, "ana")).hasSize(1);
         assertThat(PasswordPolicy.violations("aaaaaaaaaaaaaaa", "ana"))
                 .containsExactly("password must not repeat the same few characters");
@@ -35,6 +37,7 @@ class PasswordPolicyTest {
     void requireAcceptableThrowsWithEveryViolation() {
         assertThatThrownBy(() -> PasswordPolicy.requireAcceptable("short", "ana"))
                 .isInstanceOf(WeakPasswordException.class)
-                .satisfies(e -> assertThat(((WeakPasswordException) e).violations()).hasSize(1));
+                .satisfies(e ->
+                        assertThat(((WeakPasswordException) e).violations()).hasSize(1));
     }
 }

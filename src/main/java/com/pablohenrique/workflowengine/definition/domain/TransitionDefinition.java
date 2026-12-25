@@ -1,7 +1,6 @@
 package com.pablohenrique.workflowengine.definition.domain;
 
 import com.pablohenrique.workflowengine.rules.contract.Rule;
-
 import java.util.List;
 
 /**

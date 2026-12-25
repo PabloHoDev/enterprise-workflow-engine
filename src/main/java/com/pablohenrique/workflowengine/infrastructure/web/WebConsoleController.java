@@ -18,14 +18,28 @@ class WebConsoleController {
 
     private final Resource index;
 
-    WebConsoleController(ResourceLoader resourceLoader,
-                         @Value("${workflow-engine.web.console-location:classpath:/static/}") String consoleLocation) {
+    WebConsoleController(
+            ResourceLoader resourceLoader,
+            @Value("${workflow-engine.web.console-location:classpath:/static/}") String consoleLocation) {
         String location = consoleLocation.endsWith("/") ? consoleLocation : consoleLocation + "/";
         this.index = resourceLoader.getResource(location + "index.html");
     }
 
-    @GetMapping(value = {"/", "/login", "/dashboard", "/workflows", "/workflows/**", "/definitions",
-            "/definitions/**", "/audit", "/users", "/users/**", "/profile"}, produces = MediaType.TEXT_HTML_VALUE)
+    @GetMapping(
+            value = {
+                "/",
+                "/login",
+                "/dashboard",
+                "/workflows",
+                "/workflows/**",
+                "/definitions",
+                "/definitions/**",
+                "/audit",
+                "/users",
+                "/users/**",
+                "/profile"
+            },
+            produces = MediaType.TEXT_HTML_VALUE)
     ResponseEntity<Resource> index() {
         if (!index.exists()) {
             return ResponseEntity.notFound().build();

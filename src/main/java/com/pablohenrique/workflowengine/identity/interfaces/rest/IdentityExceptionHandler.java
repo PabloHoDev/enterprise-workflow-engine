@@ -25,21 +25,22 @@ class IdentityExceptionHandler {
             case WRONG_CURRENT_PASSWORD -> HttpStatus.BAD_REQUEST;
         };
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, exception.getMessage());
-        problem.setTitle(switch (exception.reason()) {
-            case USER_NOT_FOUND -> "User not found";
-            case USERNAME_TAKEN -> "Username already in use";
-            case LAST_ADMINISTRATOR -> "Last administrator";
-            case SELF_LOCKOUT -> "Operation not allowed on own account";
-            case WRONG_CURRENT_PASSWORD -> "Incorrect current password";
-        });
+        problem.setTitle(
+                switch (exception.reason()) {
+                    case USER_NOT_FOUND -> "User not found";
+                    case USERNAME_TAKEN -> "Username already in use";
+                    case LAST_ADMINISTRATOR -> "Last administrator";
+                    case SELF_LOCKOUT -> "Operation not allowed on own account";
+                    case WRONG_CURRENT_PASSWORD -> "Incorrect current password";
+                });
         problem.setProperty("code", exception.reason().name());
         return problem;
     }
 
     @ExceptionHandler(InvalidUserException.class)
     ProblemDetail invalidUser(InvalidUserException exception) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT,
-                "The user data is not valid");
+        ProblemDetail problem =
+                ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, "The user data is not valid");
         problem.setTitle("Invalid user");
         problem.setProperty("violations", exception.violations());
         return problem;
@@ -47,8 +48,8 @@ class IdentityExceptionHandler {
 
     @ExceptionHandler(WeakPasswordException.class)
     ProblemDetail weakPassword(WeakPasswordException exception) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT,
-                exception.getMessage());
+        ProblemDetail problem =
+                ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, exception.getMessage());
         problem.setTitle("Weak password");
         problem.setProperty("violations", exception.violations());
         return problem;

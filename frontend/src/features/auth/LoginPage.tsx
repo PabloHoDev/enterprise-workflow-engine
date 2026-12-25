@@ -63,7 +63,9 @@ export function LoginPage() {
               <LockKeyhole aria-hidden className="size-6" />
             </span>
             <h1 className="text-2xl font-semibold tracking-tight">Entrar no console</h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400">Use as credenciais fornecidas pelo administrador.</p>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              Use as credenciais fornecidas pelo administrador.
+            </p>
           </div>
 
           <form onSubmit={submit} className="space-y-5" noValidate>
@@ -71,10 +73,7 @@ export function LoginPage() {
               <SuccessAlert>Senha alterada. Entre novamente com a nova senha.</SuccessAlert>
             )}
             {error !== null && (
-              <ErrorAlert
-                error={error}
-                title={invalidCredentials ? 'Usuário ou senha inválidos.' : undefined}
-              />
+              <ErrorAlert error={error} title={invalidCredentials ? 'Usuário ou senha inválidos.' : undefined} />
             )}
             <Field label="Usuário">
               {({ id, describedBy }) => (

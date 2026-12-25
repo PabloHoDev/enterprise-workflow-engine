@@ -10,16 +10,15 @@ import com.pablohenrique.workflowengine.execution.domain.Workflow;
 import com.pablohenrique.workflowengine.execution.domain.WorkflowException;
 import com.pablohenrique.workflowengine.execution.domain.WorkflowStatus;
 import com.pablohenrique.workflowengine.rules.contract.RuleEvaluator;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.time.Clock;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class WorkflowService {
@@ -32,8 +31,12 @@ public class WorkflowService {
     private final AuditRecorder auditRecorder;
     private final Clock clock;
 
-    WorkflowService(WorkflowRepository repository, DefinitionCatalog definitionCatalog, RuleEvaluator ruleEvaluator,
-                    AuditRecorder auditRecorder, Clock clock) {
+    WorkflowService(
+            WorkflowRepository repository,
+            DefinitionCatalog definitionCatalog,
+            RuleEvaluator ruleEvaluator,
+            AuditRecorder auditRecorder,
+            Clock clock) {
         this.repository = repository;
         this.definitionCatalog = definitionCatalog;
         this.ruleEvaluator = ruleEvaluator;
@@ -43,11 +46,16 @@ public class WorkflowService {
 
     @Transactional
     public Workflow create(String definitionKey, Map<String, Object> variables, Actor actor) {
-        VersionSnapshot definition = definitionCatalog.findActiveVersion(definitionKey)
+        VersionSnapshot definition = definitionCatalog
+                .findActiveVersion(definitionKey)
                 .orElseThrow(() -> new DefinitionUnavailableException(definitionKey));
         Workflow workflow = Workflow.create(definition, variables, actor, clock.instant());
         repository.save(workflow);
-        audit(AuditEvent.success(actor.id(), "WORKFLOW_CREATED", RESOURCE_TYPE, workflow.id().toString(),
+        audit(AuditEvent.success(
+                actor.id(),
+                "WORKFLOW_CREATED",
+                RESOURCE_TYPE,
+                workflow.id().toString(),
                 definitionKey + " v" + definition.versionNumber()));
         return workflow;
     }
@@ -66,10 +74,18 @@ public class WorkflowService {
         Workflow workflow = get(id, actor);
         VersionSnapshot definition = definitionOf(workflow);
         String previousState = workflow.currentState();
-        auditingRejections(actor, "WORKFLOW_ACTION_EXECUTED", id, action,
+        auditingRejections(
+                actor,
+                "WORKFLOW_ACTION_EXECUTED",
+                id,
+                action,
                 () -> workflow.execute(action, variables, definition, actor, ruleEvaluator, clock.instant()));
         repository.save(workflow);
-        audit(AuditEvent.success(actor.id(), "WORKFLOW_ACTION_EXECUTED", RESOURCE_TYPE, id.toString(),
+        audit(AuditEvent.success(
+                actor.id(),
+                "WORKFLOW_ACTION_EXECUTED",
+                RESOURCE_TYPE,
+                id.toString(),
                 action + ": " + previousState + " -> " + workflow.currentState() + addedVariables(variables)));
         return workflow;
     }
@@ -77,8 +93,8 @@ public class WorkflowService {
     @Transactional
     public Workflow cancel(UUID id, String reason, Actor actor) {
         Workflow workflow = get(id, actor);
-        auditingRejections(actor, "WORKFLOW_CANCELLED", id, null,
-                () -> workflow.cancel(actor, reason, clock.instant()));
+        auditingRejections(
+                actor, "WORKFLOW_CANCELLED", id, null, () -> workflow.cancel(actor, reason, clock.instant()));
         repository.save(workflow);
         audit(AuditEvent.success(actor.id(), "WORKFLOW_CANCELLED", RESOURCE_TYPE, id.toString(), reason));
         return workflow;
@@ -119,19 +135,20 @@ public class WorkflowService {
         if (actor.isAdministrator()) {
             return WorkflowScope.administrator(actor.id());
         }
-        return WorkflowScope.participant(actor.id(),
-                definitionCatalog.findVersionIdsWithTransitionsRequiring(actor.roles()));
+        return WorkflowScope.participant(
+                actor.id(), definitionCatalog.findVersionIdsWithTransitionsRequiring(actor.roles()));
     }
 
     private VersionSnapshot definitionOf(Workflow workflow) {
-        return definitionCatalog.findVersion(workflow.definitionVersionId())
+        return definitionCatalog
+                .findVersion(workflow.definitionVersionId())
                 .orElseThrow(() -> new IllegalStateException("Definition version " + workflow.definitionVersionId()
                         + " referenced by workflow " + workflow.id() + " no longer exists"));
     }
 
     /** Tentativas recusadas pelo domínio também são rastreáveis (BR-032), mesmo com o rollback da operação. */
-    private void auditingRejections(Actor actor, String operation, UUID workflowId, String action,
-                                    Runnable operationBody) {
+    private void auditingRejections(
+            Actor actor, String operation, UUID workflowId, String action, Runnable operationBody) {
         try {
             operationBody.run();
         } catch (WorkflowException rejection) {
@@ -146,7 +163,8 @@ public class WorkflowService {
         if (variables == null || variables.isEmpty()) {
             return "";
         }
-        return "; variables added: " + String.join(", ", variables.keySet().stream().sorted().toList());
+        return "; variables added: "
+                + String.join(", ", variables.keySet().stream().sorted().toList());
     }
 
     private void audit(AuditEvent event) {

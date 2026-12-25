@@ -25,7 +25,9 @@ describe('workflowsApi', () => {
   })
 
   it('encodes the workflow id taken from the page URL', async () => {
-    fetchMock.mockResolvedValueOnce(new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }))
+    fetchMock.mockResolvedValueOnce(
+      new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }),
+    )
 
     await workflowsApi.get('../users')
 

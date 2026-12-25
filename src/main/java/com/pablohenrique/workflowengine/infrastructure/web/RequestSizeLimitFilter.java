@@ -7,6 +7,10 @@ import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -15,11 +19,6 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.util.unit.DataSize;
 import org.springframework.web.filter.OncePerRequestFilter;
-
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 
 /**
  * Limita o tamanho do corpo das requisições (padrão 256 KB): um usuário autenticado não consegue inflar o
@@ -55,8 +54,9 @@ class RequestSizeLimitFilter extends OncePerRequestFilter {
         response.setStatus(HttpStatus.CONTENT_TOO_LARGE.value());
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        response.getWriter().write("{\"title\":\"Payload too large\",\"status\":413,\"detail\":\"The request body "
-                + "exceeds the limit of " + maxBytes + " bytes\"}");
+        response.getWriter()
+                .write("{\"title\":\"Payload too large\",\"status\":413,\"detail\":\"The request body "
+                        + "exceeds the limit of " + maxBytes + " bytes\"}");
     }
 
     /** Sinaliza que o corpo excedeu o limite durante a leitura. */

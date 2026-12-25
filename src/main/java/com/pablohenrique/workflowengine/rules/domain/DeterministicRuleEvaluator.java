@@ -3,7 +3,6 @@ package com.pablohenrique.workflowengine.rules.domain;
 import com.pablohenrique.workflowengine.rules.contract.Rule;
 import com.pablohenrique.workflowengine.rules.contract.RuleEvaluationResult;
 import com.pablohenrique.workflowengine.rules.contract.RuleEvaluator;
-
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -19,9 +18,8 @@ public final class DeterministicRuleEvaluator implements RuleEvaluator {
 
     @Override
     public RuleEvaluationResult evaluate(List<Rule> rules, Map<String, Object> variables) {
-        List<Rule> unsatisfied = rules.stream()
-                .filter(rule -> !isSatisfied(rule, variables))
-                .toList();
+        List<Rule> unsatisfied =
+                rules.stream().filter(rule -> !isSatisfied(rule, variables)).toList();
         return new RuleEvaluationResult(unsatisfied);
     }
 
@@ -35,10 +33,14 @@ public final class DeterministicRuleEvaluator implements RuleEvaluator {
             case EXISTS -> true;
             case EQUALS -> areEqual(actual, rule.expectedValue());
             case NOT_EQUALS -> !areEqual(actual, rule.expectedValue());
-            case GREATER_THAN -> compare(actual, rule.expectedValue()).map(c -> c > 0).orElse(false);
-            case GREATER_THAN_OR_EQUAL -> compare(actual, rule.expectedValue()).map(c -> c >= 0).orElse(false);
-            case LESS_THAN -> compare(actual, rule.expectedValue()).map(c -> c < 0).orElse(false);
-            case LESS_THAN_OR_EQUAL -> compare(actual, rule.expectedValue()).map(c -> c <= 0).orElse(false);
+            case GREATER_THAN ->
+                compare(actual, rule.expectedValue()).map(c -> c > 0).orElse(false);
+            case GREATER_THAN_OR_EQUAL ->
+                compare(actual, rule.expectedValue()).map(c -> c >= 0).orElse(false);
+            case LESS_THAN ->
+                compare(actual, rule.expectedValue()).map(c -> c < 0).orElse(false);
+            case LESS_THAN_OR_EQUAL ->
+                compare(actual, rule.expectedValue()).map(c -> c <= 0).orElse(false);
         };
     }
 

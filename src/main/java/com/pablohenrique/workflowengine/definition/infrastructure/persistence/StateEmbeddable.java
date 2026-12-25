@@ -16,8 +16,7 @@ class StateEmbeddable {
     @Column(name = "state_type", nullable = false)
     private StateType type;
 
-    protected StateEmbeddable() {
-    }
+    protected StateEmbeddable() {}
 
     StateEmbeddable(String name, StateType type) {
         this.name = name;

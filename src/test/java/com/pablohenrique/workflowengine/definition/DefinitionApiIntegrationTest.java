@@ -1,9 +1,5 @@
 package com.pablohenrique.workflowengine.definition;
 
-import com.pablohenrique.workflowengine.support.AbstractIntegrationTest;
-import com.pablohenrique.workflowengine.support.PurchaseApproval;
-import org.junit.jupiter.api.Test;
-
 import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
@@ -11,6 +7,10 @@ import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.pablohenrique.workflowengine.support.AbstractIntegrationTest;
+import com.pablohenrique.workflowengine.support.PurchaseApproval;
+import org.junit.jupiter.api.Test;
 
 class DefinitionApiIntegrationTest extends AbstractIntegrationTest {
 
@@ -98,8 +98,8 @@ class DefinitionApiIntegrationTest extends AbstractIntegrationTest {
         String structural = body.replace("\"operator\": \"GREATER_THAN\"", "\"operator\": \"EXISTS\"");
         postJson(DEFINITIONS, admin(), structural)
                 .andExpect(status().isUnprocessableContent())
-                .andExpect(jsonPath("$.violations",
-                        hasItem("state 'LIMBO' is not TERMINAL and has no outgoing transition")))
+                .andExpect(jsonPath(
+                        "$.violations", hasItem("state 'LIMBO' is not TERMINAL and has no outgoing transition")))
                 .andExpect(jsonPath("$.violations", hasItem("state 'LIMBO' is unreachable from the INITIAL state")));
     }
 
@@ -151,7 +151,8 @@ class DefinitionApiIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("INACTIVE"));
         post_(versions + "/2/deactivate", admin()).andExpect(status().isConflict());
-        get_(DEFINITIONS + "/" + key, user()).andExpect(jsonPath("$.activeVersion").value(nullValue()));
+        get_(DEFINITIONS + "/" + key, user())
+                .andExpect(jsonPath("$.activeVersion").value(nullValue()));
     }
 
     @Test
