@@ -11,6 +11,11 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 Conteúdo previsto para a versão `0.1.0`.
 
+### Documentação — 2026-12-25
+
+- O CONTRIBUTING orienta usar o JDK 25 também localmente, o mesmo da CI; a validação local no JDK 25 foi
+  feita, e a TD-007 está resolvida (#76).
+
 ### Segurança — 2026-12-25
 
 - Errar a senha de alguém de propósito não bloqueia mais a conta dessa pessoa (#136, BR-047, DL-037). Cinco

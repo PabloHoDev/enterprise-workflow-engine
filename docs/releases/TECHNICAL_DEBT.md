@@ -24,10 +24,15 @@ limitações do que existe ficam em `docs/product/TECHNICAL_BACKLOG.md`.
 | TD-002 | Requisições anônimas recusadas (`401`) não são auditadas    | Baixa      | Aberto (reduzido em 2026-10-03) | [#74](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/74) |
 | TD-004 | History carregado por inteiro a cada operação               | Média      | Aberto    | [#59](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/59) |
 | TD-005 | Aggregate de definição carrega todas as versões             | Baixa      | Aberto    | [#75](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/75) |
-| TD-007 | Validação local feita em JDK 27, não no JDK 25 alvo         | Baixa      | Aberto    | [#76](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/76) |
 | TD-009 | Limite de falhas de login por IP local à instância          | Média      | Aberto    | [#77](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/77) |
 | TD-010 | Conflitos de concorrência (`409`) não são auditados         | Baixa      | Aberto    | [#78](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/78) |
 | TD-011 | Dados dos testes de integração e end-to-end se acumulam     | Baixa      | Aberto    | [#79](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/79) |
+
+Resolvidos em 2026-12-25:
+
+| ID     | Item                                                        | Resolução                                              |
+| ------ | ----------------------------------------------------------- | ------------------------------------------------------ |
+| TD-007 | Validação local feita em JDK 27, não no JDK 25 alvo         | `./mvnw verify` completo no Temurin 25; JDK 25 local orientado no CONTRIBUTING ([#76](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/76)) |
 
 Resolvidos em 2026-10-03:
 
@@ -78,14 +83,6 @@ Resolvidos em 2026-10-03:
 - **Impacto:** restrito a operações administrativas; a execução de Workflows usa consulta direta à versão.
 - **Prioridade:** Baixa.
 - **Possível solução:** carregar apenas número e status das versões nas operações de ativação.
-
-## TD-007 — Validação local feita em JDK 27, não no JDK 25 alvo
-
-- **Descrição:** o projeto compila para Java 25 (`--release 25`), mas o build local roda sobre JDK 27.
-- **Motivo:** único JDK disponível na máquina de desenvolvimento.
-- **Impacto:** baixo; a CI usa JDK 25 e passou.
-- **Prioridade:** Baixa.
-- **Possível solução:** instalar o JDK 25 localmente.
 
 ## TD-009 — Limite de falhas de login por IP local à instância
 
