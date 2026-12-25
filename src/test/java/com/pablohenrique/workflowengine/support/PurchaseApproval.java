@@ -7,7 +7,6 @@ import com.pablohenrique.workflowengine.definition.domain.StateType;
 import com.pablohenrique.workflowengine.definition.domain.TransitionDefinition;
 import com.pablohenrique.workflowengine.rules.contract.Rule;
 import com.pablohenrique.workflowengine.rules.contract.RuleOperator;
-
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -24,8 +23,7 @@ public final class PurchaseApproval {
     public static final String APPROVED = "APPROVED";
     public static final String REJECTED = "REJECTED";
 
-    private PurchaseApproval() {
-    }
+    private PurchaseApproval() {}
 
     public static List<StateDefinition> states() {
         return List.of(
@@ -39,9 +37,17 @@ public final class PurchaseApproval {
     public static List<TransitionDefinition> transitions() {
         return List.of(
                 new TransitionDefinition("submit", REQUESTED, PENDING_APPROVAL, null, List.of()),
-                new TransitionDefinition("approve", PENDING_APPROVAL, APPROVED, "MANAGER",
+                new TransitionDefinition(
+                        "approve",
+                        PENDING_APPROVAL,
+                        APPROVED,
+                        "MANAGER",
                         List.of(new Rule("amount", RuleOperator.LESS_THAN_OR_EQUAL, "10000"))),
-                new TransitionDefinition("send-to-finance", PENDING_APPROVAL, FINANCIAL_VALIDATION, "MANAGER",
+                new TransitionDefinition(
+                        "send-to-finance",
+                        PENDING_APPROVAL,
+                        FINANCIAL_VALIDATION,
+                        "MANAGER",
                         List.of(new Rule("amount", RuleOperator.GREATER_THAN, "10000"))),
                 new TransitionDefinition("reject", PENDING_APPROVAL, REJECTED, "MANAGER", List.of()),
                 new TransitionDefinition("approve", FINANCIAL_VALIDATION, APPROVED, "FINANCE", List.of()),
@@ -50,11 +56,15 @@ public final class PurchaseApproval {
 
     public static VersionSnapshot snapshot() {
         List<TransitionSnapshot> transitions = transitions().stream()
-                .map(transition -> new TransitionSnapshot(transition.action(), transition.from(), transition.to(),
-                        transition.requiredRole(), transition.rules()))
+                .map(transition -> new TransitionSnapshot(
+                        transition.action(),
+                        transition.from(),
+                        transition.to(),
+                        transition.requiredRole(),
+                        transition.rules()))
                 .toList();
-        return new VersionSnapshot(UUID.randomUUID(), "purchase-approval", 1, REQUESTED,
-                Set.of(APPROVED, REJECTED), transitions);
+        return new VersionSnapshot(
+                UUID.randomUUID(), "purchase-approval", 1, REQUESTED, Set.of(APPROVED, REJECTED), transitions);
     }
 
     /** Corpo JSON da estrutura (States e Transitions) aceito pela API. */

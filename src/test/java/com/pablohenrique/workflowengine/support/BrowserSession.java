@@ -1,6 +1,11 @@
 package com.pablohenrique.workflowengine.support;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+
 import jakarta.servlet.http.Cookie;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
@@ -8,12 +13,6 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
-
-import java.util.LinkedHashMap;
-import java.util.Map;
-
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
  * Simula o navegador do console web: guarda os cookies recebidos (sessão e XSRF-TOKEN), devolve-os a cada
@@ -40,7 +39,8 @@ public final class BrowserSession {
     /** Busca o token CSRF e tenta o login; devolve a resposta do login. */
     public ResultActions login(String username, String password) throws Exception {
         fetchCsrfToken();
-        ResultActions result = perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
+        ResultActions result = perform(post("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\":\"" + username + "\",\"password\":\"" + password + "\"}"));
         // O token CSRF é trocado a cada login.
         fetchCsrfToken();
@@ -87,7 +87,9 @@ public final class BrowserSession {
     private void remember(MvcResult result) {
         MockHttpServletResponse response = result.getResponse();
         for (Cookie cookie : response.getCookies()) {
-            if (cookie.getMaxAge() == 0 || cookie.getValue() == null || cookie.getValue().isEmpty()) {
+            if (cookie.getMaxAge() == 0
+                    || cookie.getValue() == null
+                    || cookie.getValue().isEmpty()) {
                 cookies.remove(cookie.getName());
             } else {
                 cookies.put(cookie.getName(), cookie);

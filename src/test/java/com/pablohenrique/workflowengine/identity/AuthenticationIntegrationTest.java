@@ -1,14 +1,5 @@
 package com.pablohenrique.workflowengine.identity;
 
-import com.pablohenrique.workflowengine.support.AbstractIntegrationTest;
-import com.pablohenrique.workflowengine.support.BrowserSession;
-import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpHeaders;
-import org.springframework.test.web.servlet.request.RequestPostProcessor;
-
-import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
-
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
@@ -18,6 +9,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.pablohenrique.workflowengine.support.AbstractIntegrationTest;
+import com.pablohenrique.workflowengine.support.BrowserSession;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 class AuthenticationIntegrationTest extends AbstractIntegrationTest {
 
@@ -43,12 +42,14 @@ class AuthenticationIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.username").value("manager"))
                 .andExpect(jsonPath("$.roles", containsInAnyOrder("USER", "MANAGER")));
 
-        browser.perform(get("/api/v1/auth/me")).andExpect(status().isOk())
+        browser.perform(get("/api/v1/auth/me"))
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value("manager"));
         browser.perform(get(WORKFLOWS)).andExpect(status().isOk());
 
         // Mudança de estado sem o token CSRF é recusada, mesmo com a sessão válida.
-        browser.performWithoutCsrf(post(WORKFLOWS).contentType("application/json").content("{\"definitionKey\":\"x\"}"))
+        browser.performWithoutCsrf(
+                        post(WORKFLOWS).contentType("application/json").content("{\"definitionKey\":\"x\"}"))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.title").value("Invalid CSRF token"));
         browser.perform(post(WORKFLOWS).contentType("application/json").content("{\"definitionKey\":\"x\"}"))
@@ -101,7 +102,8 @@ class AuthenticationIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.locked").value(false));
         browser.login(username, password).andExpect(status().isOk());
-        get_("/api/v1/users/" + username, admin()).andExpect(jsonPath("$.lastLoginAt").isNotEmpty());
+        get_("/api/v1/users/" + username, admin())
+                .andExpect(jsonPath("$.lastLoginAt").isNotEmpty());
     }
 
     @Test
@@ -116,7 +118,9 @@ class AuthenticationIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().exists(HttpHeaders.RETRY_AFTER))
                 .andExpect(jsonPath("$.title").value("Too many login attempts"));
-        new BrowserSession(mockMvc, randomAddress()).login("manager", "manager-secret").andExpect(status().isOk());
+        new BrowserSession(mockMvc, randomAddress())
+                .login("manager", "manager-secret")
+                .andExpect(status().isOk());
     }
 
     @Test
@@ -126,15 +130,18 @@ class AuthenticationIntegrationTest extends AbstractIntegrationTest {
         BrowserSession browser = new BrowserSession(mockMvc, randomAddress());
         browser.login(username, password).andExpect(status().isOk());
 
-        browser.perform(post("/api/v1/auth/password").contentType("application/json")
+        browser.perform(post("/api/v1/auth/password")
+                        .contentType("application/json")
                         .content("{\"currentPassword\":\"wrong\",\"newPassword\":\"another-passphrase\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("WRONG_CURRENT_PASSWORD"));
-        browser.perform(post("/api/v1/auth/password").contentType("application/json")
+        browser.perform(post("/api/v1/auth/password")
+                        .contentType("application/json")
                         .content("{\"currentPassword\":\"" + password + "\",\"newPassword\":\"short\"}"))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.title").value("Weak password"));
-        browser.perform(post("/api/v1/auth/password").contentType("application/json")
+        browser.perform(post("/api/v1/auth/password")
+                        .contentType("application/json")
                         .content("{\"currentPassword\":\"" + password + "\",\"newPassword\":\"another-passphrase\"}"))
                 .andExpect(status().isNoContent());
 
@@ -150,7 +157,9 @@ class AuthenticationIntegrationTest extends AbstractIntegrationTest {
         String address = randomAddress();
 
         for (int i = 0; i < 10; i++) {
-            mockMvc.perform(get(WORKFLOWS).with(httpBasic("nobody-" + i, "wrong-password")).with(from(address)))
+            mockMvc.perform(get(WORKFLOWS)
+                            .with(httpBasic("nobody-" + i, "wrong-password"))
+                            .with(from(address)))
                     .andExpect(status().isUnauthorized());
         }
 

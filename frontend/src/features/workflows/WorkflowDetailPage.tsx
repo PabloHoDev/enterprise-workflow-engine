@@ -195,12 +195,20 @@ export function WorkflowDetailPage() {
         actions={
           <>
             {data.status === 'CREATED' && canStartOrCancel && (
-              <Button onClick={() => start.mutate()} loading={start.isPending} icon={<Play aria-hidden className="size-4" />}>
+              <Button
+                onClick={() => start.mutate()}
+                loading={start.isPending}
+                icon={<Play aria-hidden className="size-4" />}
+              >
                 Iniciar
               </Button>
             )}
             {!finished && canStartOrCancel && (
-              <Button variant="secondary" onClick={() => setCancelling(true)} icon={<Ban aria-hidden className="size-4" />}>
+              <Button
+                variant="secondary"
+                onClick={() => setCancelling(true)}
+                icon={<Ban aria-hidden className="size-4" />}
+              >
                 Cancelar
               </Button>
             )}
@@ -221,7 +229,9 @@ export function WorkflowDetailPage() {
               <div className="p-5">
                 {actions.isError && <ErrorAlert error={actions.error} />}
                 {actions.isPending && <LoadingBlock label="Carregando ações…" />}
-                {actions.data && actions.data.length === 0 && <p className="text-sm text-slate-600 dark:text-slate-400">Nenhuma ação disponível.</p>}
+                {actions.data && actions.data.length === 0 && (
+                  <p className="text-sm text-slate-600 dark:text-slate-400">Nenhuma ação disponível.</p>
+                )}
                 <div className="flex flex-wrap gap-3">
                   {actions.data?.map((action) => {
                     const allowed = !action.requiredRole || hasRole(action.requiredRole)
@@ -255,7 +265,10 @@ export function WorkflowDetailPage() {
           )}
 
           <Card>
-            <CardHeader title="Fluxo do processo" description={`Versão ${data.definitionVersion} de ${data.definitionKey}`} />
+            <CardHeader
+              title="Fluxo do processo"
+              description={`Versão ${data.definitionVersion} de ${data.definitionKey}`}
+            />
             <div className="p-5">
               {version.isError && <ErrorAlert error={version.error} />}
               {version.isPending && <LoadingBlock label="Carregando diagrama…" />}
@@ -277,7 +290,10 @@ export function WorkflowDetailPage() {
               <ol className="relative space-y-6 border-l border-slate-200 pl-6 dark:border-slate-700">
                 {history.data?.map((entry) => (
                   <li key={entry.sequence} className="relative">
-                    <CircleDot aria-hidden className="absolute top-0.5 -left-[2.05rem] size-4 bg-white text-indigo-500 dark:bg-slate-900" />
+                    <CircleDot
+                      aria-hidden
+                      className="absolute top-0.5 -left-[2.05rem] size-4 bg-white text-indigo-500 dark:bg-slate-900"
+                    />
                     <p className="text-sm font-medium">
                       {historyTypeLabel[entry.type]}
                       {entry.action && (
@@ -289,14 +305,17 @@ export function WorkflowDetailPage() {
                     <p className="text-sm text-slate-600 dark:text-slate-400">
                       {entry.fromState && entry.fromState !== entry.toState ? (
                         <>
-                          <span className="font-mono">{entry.fromState}</span> → <span className="font-mono">{entry.toState}</span>
+                          <span className="font-mono">{entry.fromState}</span> →{' '}
+                          <span className="font-mono">{entry.toState}</span>
                         </>
                       ) : (
                         <span className="font-mono">{entry.toState}</span>
                       )}{' '}
                       · por <strong>{entry.actorId}</strong>
                     </p>
-                    {entry.comment && <p className="mt-1 text-sm italic text-slate-600 dark:text-slate-400">“{entry.comment}”</p>}
+                    {entry.comment && (
+                      <p className="mt-1 text-sm italic text-slate-600 dark:text-slate-400">“{entry.comment}”</p>
+                    )}
                     <time dateTime={entry.occurredAt} className="text-xs text-slate-600 dark:text-slate-400">
                       {formatDateTime(entry.occurredAt)}
                     </time>
@@ -317,7 +336,10 @@ export function WorkflowDetailPage() {
                   {
                     label: 'Definição',
                     value: (
-                      <Link className="text-indigo-600 hover:underline dark:text-indigo-400" to={`/definitions/${data.definitionKey}`}>
+                      <Link
+                        className="text-indigo-600 hover:underline dark:text-indigo-400"
+                        to={`/definitions/${data.definitionKey}`}
+                      >
                         {data.definitionKey}
                       </Link>
                     ),

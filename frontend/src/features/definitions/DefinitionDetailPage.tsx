@@ -82,10 +82,16 @@ export function DefinitionDetailPage() {
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-1">
-          <CardHeader title="Versões" description="Só uma versão fica ativa; execuções em andamento não mudam de versão." />
+          <CardHeader
+            title="Versões"
+            description="Só uma versão fica ativa; execuções em andamento não mudam de versão."
+          />
           <ul className="divide-y divide-slate-100 dark:divide-slate-800">
             {[...data.versions].reverse().map((item) => (
-              <li key={item.number} className={`px-5 py-4 ${item.number === selected ? 'bg-indigo-50/60 dark:bg-indigo-950/30' : ''}`}>
+              <li
+                key={item.number}
+                className={`px-5 py-4 ${item.number === selected ? 'bg-indigo-50/60 dark:bg-indigo-950/30' : ''}`}
+              >
                 <div className="flex items-center justify-between gap-3">
                   <button
                     type="button"
@@ -97,7 +103,9 @@ export function DefinitionDetailPage() {
                   </button>
                   <VersionStatusBadge status={item.status} />
                 </div>
-                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">Criada em {formatDateTime(item.createdAt)}</p>
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                  Criada em {formatDateTime(item.createdAt)}
+                </p>
                 {isAdmin && (
                   <div className="mt-3">
                     {/* Keys distintas: sem elas o React reaproveita o <button> e o transition-colors
@@ -149,7 +157,10 @@ export function DefinitionDetailPage() {
                 <CardHeader title="Estados" />
                 <div className="flex flex-wrap gap-2 p-5">
                   {version.data.states.map((state) => (
-                    <Badge key={state.name} tone={state.type === 'INITIAL' ? 'sky' : state.type === 'TERMINAL' ? 'emerald' : 'slate'}>
+                    <Badge
+                      key={state.name}
+                      tone={state.type === 'INITIAL' ? 'sky' : state.type === 'TERMINAL' ? 'emerald' : 'slate'}
+                    >
                       <span className="font-mono">{state.name}</span>
                       <span className="ml-1.5 font-normal">· {stateTypeLabel[state.type]}</span>
                     </Badge>
@@ -174,7 +185,9 @@ export function DefinitionDetailPage() {
                         <Td className="font-mono text-xs whitespace-nowrap">
                           {transition.from} → {transition.to}
                         </Td>
-                        <Td>{transition.requiredRole ? <Badge tone="indigo">{transition.requiredRole}</Badge> : '—'}</Td>
+                        <Td>
+                          {transition.requiredRole ? <Badge tone="indigo">{transition.requiredRole}</Badge> : '—'}
+                        </Td>
                         <Td className="font-mono text-xs">
                           {transition.rules.length === 0 ? '—' : transition.rules.map(describeRule).join(' e ')}
                         </Td>

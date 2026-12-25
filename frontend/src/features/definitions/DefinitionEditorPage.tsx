@@ -57,7 +57,9 @@ function StructureEditor({ form, onChange }: { form: StructureForm; onChange: (f
                 onChange={(event) =>
                   onChange({
                     ...form,
-                    states: form.states.map((s, i) => (i === index ? { ...s, type: event.target.value as StateType } : s)),
+                    states: form.states.map((s, i) =>
+                      i === index ? { ...s, type: event.target.value as StateType } : s,
+                    ),
                   })
                 }
               >
@@ -88,7 +90,10 @@ function StructureEditor({ form, onChange }: { form: StructureForm; onChange: (f
       </Card>
 
       <Card>
-        <CardHeader title="Transições" description="Cada ação leva de um estado a outro; papel e regras são opcionais." />
+        <CardHeader
+          title="Transições"
+          description="Cada ação leva de um estado a outro; papel e regras são opcionais."
+        />
         <div className="space-y-4 p-5">
           {form.transitions.map((transition, index) => (
             <fieldset key={index} className="space-y-3 rounded-lg border border-slate-200 p-4 dark:border-slate-700">
@@ -107,7 +112,11 @@ function StructureEditor({ form, onChange }: { form: StructureForm; onChange: (f
                 </Field>
                 <Field label="De">
                   {({ id }) => (
-                    <Select id={id} value={transition.from} onChange={(event) => setTransition(index, { from: event.target.value })}>
+                    <Select
+                      id={id}
+                      value={transition.from}
+                      onChange={(event) => setTransition(index, { from: event.target.value })}
+                    >
                       <option value="">—</option>
                       {stateNames.map((name) => (
                         <option key={name} value={name}>
@@ -119,7 +128,11 @@ function StructureEditor({ form, onChange }: { form: StructureForm; onChange: (f
                 </Field>
                 <Field label="Para">
                   {({ id }) => (
-                    <Select id={id} value={transition.to} onChange={(event) => setTransition(index, { to: event.target.value })}>
+                    <Select
+                      id={id}
+                      value={transition.to}
+                      onChange={(event) => setTransition(index, { to: event.target.value })}
+                    >
                       <option value="">—</option>
                       {stateNames.map((name) => (
                         <option key={name} value={name}>
@@ -143,7 +156,10 @@ function StructureEditor({ form, onChange }: { form: StructureForm; onChange: (f
               </div>
 
               {transition.rules.map((rule, ruleIndex) => (
-                <div key={ruleIndex} className="flex flex-wrap items-end gap-2 rounded-md bg-slate-50 p-2 dark:bg-slate-800/50">
+                <div
+                  key={ruleIndex}
+                  className="flex flex-wrap items-end gap-2 rounded-md bg-slate-50 p-2 dark:bg-slate-800/50"
+                >
                   <Input
                     aria-label={`Variável da regra ${ruleIndex + 1}`}
                     placeholder="variável"
@@ -151,7 +167,9 @@ function StructureEditor({ form, onChange }: { form: StructureForm; onChange: (f
                     value={rule.field}
                     onChange={(event) =>
                       setTransition(index, {
-                        rules: transition.rules.map((r, i) => (i === ruleIndex ? { ...r, field: event.target.value } : r)),
+                        rules: transition.rules.map((r, i) =>
+                          i === ruleIndex ? { ...r, field: event.target.value } : r,
+                        ),
                       })
                     }
                   />
@@ -181,7 +199,9 @@ function StructureEditor({ form, onChange }: { form: StructureForm; onChange: (f
                       value={rule.value}
                       onChange={(event) =>
                         setTransition(index, {
-                          rules: transition.rules.map((r, i) => (i === ruleIndex ? { ...r, value: event.target.value } : r)),
+                          rules: transition.rules.map((r, i) =>
+                            i === ruleIndex ? { ...r, value: event.target.value } : r,
+                          ),
                         })
                       }
                     />
@@ -249,7 +269,11 @@ export function DefinitionEditorPage() {
   const [description, setDescription] = useState('')
   const [form, setForm] = useState<StructureForm | null>(creating ? EMPTY_STRUCTURE : null)
 
-  const definition = useQuery({ queryKey: ['definition', key], queryFn: () => definitionsApi.get(key!), enabled: !creating })
+  const definition = useQuery({
+    queryKey: ['definition', key],
+    queryFn: () => definitionsApi.get(key!),
+    enabled: !creating,
+  })
   const latest = definition.data ? Math.max(...definition.data.versions.map((v) => v.number)) : null
   const baseVersion = useQuery({
     queryKey: ['version', key, latest],
@@ -279,7 +303,11 @@ export function DefinitionEditorPage() {
     onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: ['definitions'] })
       void queryClient.invalidateQueries({ queryKey: ['definition', result.key] })
-      notify(creating ? 'Definição criada como rascunho. Ative-a para permitir execuções.' : `Versão ${result.version} criada.`)
+      notify(
+        creating
+          ? 'Definição criada como rascunho. Ative-a para permitir execuções.'
+          : `Versão ${result.version} criada.`,
+      )
       navigate(`/definitions/${result.key}?version=${result.version}`)
     },
   })
@@ -300,7 +328,10 @@ export function DefinitionEditorPage() {
     <form onSubmit={submit} noValidate>
       <PageHeader
         eyebrow={
-          <Link to={creating ? '/definitions' : `/definitions/${key}`} className="inline-flex items-center gap-1 hover:underline">
+          <Link
+            to={creating ? '/definitions' : `/definitions/${key}`}
+            className="inline-flex items-center gap-1 hover:underline"
+          >
             <ArrowLeft aria-hidden className="size-4" /> {creating ? 'Definições' : definition.data?.name}
           </Link>
         }
@@ -313,7 +344,11 @@ export function DefinitionEditorPage() {
         actions={
           <>
             {creating && (
-              <Button variant="secondary" onClick={() => setForm(PURCHASE_APPROVAL_TEMPLATE)} icon={<Wand2 aria-hidden className="size-4" />}>
+              <Button
+                variant="secondary"
+                onClick={() => setForm(PURCHASE_APPROVAL_TEMPLATE)}
+                icon={<Wand2 aria-hidden className="size-4" />}
+              >
                 Usar exemplo
               </Button>
             )}
@@ -349,11 +384,19 @@ export function DefinitionEditorPage() {
                   )}
                 </Field>
                 <Field label="Nome">
-                  {({ id }) => <Input id={id} maxLength={120} value={name} onChange={(event) => setName(event.target.value)} />}
+                  {({ id }) => (
+                    <Input id={id} maxLength={120} value={name} onChange={(event) => setName(event.target.value)} />
+                  )}
                 </Field>
                 <Field label="Descrição" className="sm:col-span-2">
                   {({ id }) => (
-                    <Textarea id={id} rows={2} maxLength={1000} value={description} onChange={(event) => setDescription(event.target.value)} />
+                    <Textarea
+                      id={id}
+                      rows={2}
+                      maxLength={1000}
+                      value={description}
+                      onChange={(event) => setDescription(event.target.value)}
+                    />
                   )}
                 </Field>
               </div>
@@ -367,9 +410,14 @@ export function DefinitionEditorPage() {
             <CardHeader title="Pré-visualização" description="A validação completa é feita pelo servidor ao salvar." />
             <div className="p-5">
               {previewValid ? (
-                <StateDiagram states={preview.states} transitions={preview.transitions.filter((t) => t.from && t.to && t.action)} />
+                <StateDiagram
+                  states={preview.states}
+                  transitions={preview.transitions.filter((t) => t.from && t.to && t.action)}
+                />
               ) : (
-                <p className="text-sm text-slate-600 dark:text-slate-400">Dê nome a todos os estados para ver o diagrama.</p>
+                <p className="text-sm text-slate-600 dark:text-slate-400">
+                  Dê nome a todos os estados para ver o diagrama.
+                </p>
               )}
             </div>
           </Card>

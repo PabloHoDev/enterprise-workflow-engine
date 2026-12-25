@@ -31,9 +31,7 @@ export function RequireRole({ role, children }: { role: string; children: ReactN
         <ShieldAlert aria-hidden className="size-10 text-amber-500" />
         <div>
           <h1 className="text-xl font-semibold">Acesso restrito</h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Esta área é exclusiva para administradores.
-          </p>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Esta área é exclusiva para administradores.</p>
         </div>
         <ButtonLink to="/dashboard">Voltar ao painel</ButtonLink>
       </div>

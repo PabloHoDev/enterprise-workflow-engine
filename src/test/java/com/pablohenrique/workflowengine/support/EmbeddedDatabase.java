@@ -1,7 +1,6 @@
 package com.pablohenrique.workflowengine.support;
 
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
-
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -13,8 +12,7 @@ import java.nio.file.Path;
  */
 public final class EmbeddedDatabase {
 
-    private EmbeddedDatabase() {
-    }
+    private EmbeddedDatabase() {}
 
     /** Banco descartável, em diretório temporário e porta livre. */
     public static EmbeddedPostgres startEphemeral() {
@@ -55,8 +53,7 @@ public final class EmbeddedDatabase {
     private static EmbeddedPostgres start(EmbeddedPostgres.Builder builder) {
         try {
             // UTF-8 explícito: no Windows o initdb adotaria a codificação do sistema (WIN1252).
-            return builder
-                    .setLocaleConfig("encoding", "UTF8")
+            return builder.setLocaleConfig("encoding", "UTF8")
                     .setLocaleConfig("locale", "C")
                     .start();
         } catch (IOException e) {

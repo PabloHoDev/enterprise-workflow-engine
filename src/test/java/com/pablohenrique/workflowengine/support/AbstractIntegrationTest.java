@@ -1,6 +1,12 @@
 package com.pablohenrique.workflowengine.support;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.jayway.jsonpath.JsonPath;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -11,13 +17,6 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
-
-import java.util.UUID;
-
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * Base dos testes de integração: aplicação completa, cadeia de segurança real e PostgreSQL real.
@@ -61,7 +60,8 @@ public abstract class AbstractIntegrationTest {
     }
 
     protected ResultActions postJson(String url, RequestPostProcessor actor, String body) throws Exception {
-        return mockMvc.perform(post(url).with(actor).contentType(MediaType.APPLICATION_JSON).content(body));
+        return mockMvc.perform(
+                post(url).with(actor).contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
     protected ResultActions post_(String url, RequestPostProcessor actor) throws Exception {
@@ -93,7 +93,9 @@ public abstract class AbstractIntegrationTest {
                 """.formatted(definitionKey, amount);
         String response = postJson(WORKFLOWS, user(), body)
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         return JsonPath.read(response, "$.id");
     }
 

@@ -6,7 +6,7 @@ import java.util.UUID;
 public class TransitionNotAvailableException extends WorkflowException {
 
     public TransitionNotAvailableException(UUID workflowId, String currentState, String action) {
-        super("Action '" + action + "' is not available for workflow " + workflowId
-                + " in state '" + currentState + "'");
+        super("Action '" + action + "' is not available for workflow " + workflowId + " in state '" + currentState
+                + "'");
     }
 }

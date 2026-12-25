@@ -11,8 +11,8 @@ public class ActorNotAuthorizedException extends WorkflowException {
     }
 
     public ActorNotAuthorizedException(String actorId, String action, String requiredRole) {
-        this("Actor '" + actorId + "' is not authorized to execute action '" + action
-                + "': role '" + requiredRole + "' is required");
+        this("Actor '" + actorId + "' is not authorized to execute action '" + action + "': role '" + requiredRole
+                + "' is required");
     }
 
     /** Iniciar ou cancelar: só quem criou o Workflow ou um administrador (ADR-010). */

@@ -11,28 +11,25 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-
 import java.util.List;
 
 final class DefinitionRequests {
 
-    private DefinitionRequests() {
-    }
+    private DefinitionRequests() {}
 
     record CreateDefinitionRequest(
             @NotBlank @Size(max = 64) String key,
             @NotBlank @Size(max = 120) String name,
             @Size(max = 1000) String description,
             @NotEmpty List<@NotNull @Valid StateRequest> states,
-            @NotNull List<@NotNull @Valid TransitionRequest> transitions) {
-    }
+            @NotNull List<@NotNull @Valid TransitionRequest> transitions) {}
 
     record CreateVersionRequest(
             @NotEmpty List<@NotNull @Valid StateRequest> states,
-            @NotNull List<@NotNull @Valid TransitionRequest> transitions) {
-    }
+            @NotNull List<@NotNull @Valid TransitionRequest> transitions) {}
 
-    record StateRequest(@NotBlank @Size(max = 64) String name, @NotNull StateType type) {
+    record StateRequest(
+            @NotBlank @Size(max = 64) String name, @NotNull StateType type) {
 
         StateDefinition toDomain() {
             return new StateDefinition(name, type);
@@ -47,7 +44,9 @@ final class DefinitionRequests {
             List<@NotNull @Valid RuleRequest> rules) {
 
         TransitionDefinition toDomain() {
-            List<Rule> domainRules = rules == null ? List.of() : rules.stream().map(RuleRequest::toDomain).toList();
+            List<Rule> domainRules = rules == null
+                    ? List.of()
+                    : rules.stream().map(RuleRequest::toDomain).toList();
             return new TransitionDefinition(action, from, to, requiredRole, domainRules);
         }
     }

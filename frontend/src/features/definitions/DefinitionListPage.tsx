@@ -42,7 +42,11 @@ export function DefinitionListPage() {
         {definitions.data && definitions.data.content.length === 0 && (
           <EmptyState
             title="Nenhuma definição cadastrada"
-            description={hasRole('ADMIN') ? 'Comece modelando o primeiro processo.' : 'Peça a um administrador para cadastrar um processo.'}
+            description={
+              hasRole('ADMIN')
+                ? 'Comece modelando o primeiro processo.'
+                : 'Peça a um administrador para cadastrar um processo.'
+            }
           />
         )}
         {definitions.data && definitions.data.content.length > 0 && (
@@ -67,7 +71,9 @@ export function DefinitionListPage() {
                         {definition.name}
                       </Link>
                       {definition.description && (
-                        <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">{definition.description}</p>
+                        <p className="mt-0.5 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
+                          {definition.description}
+                        </p>
                       )}
                     </Td>
                     <Td className="font-mono text-xs">{definition.key}</Td>
@@ -78,7 +84,9 @@ export function DefinitionListPage() {
                         <Badge tone="amber">Sem versão ativa</Badge>
                       )}
                     </Td>
-                    <Td className="whitespace-nowrap text-slate-600 dark:text-slate-400">{formatDateTime(definition.updatedAt)}</Td>
+                    <Td className="whitespace-nowrap text-slate-600 dark:text-slate-400">
+                      {formatDateTime(definition.updatedAt)}
+                    </Td>
                   </tr>
                 ))}
               </tbody>

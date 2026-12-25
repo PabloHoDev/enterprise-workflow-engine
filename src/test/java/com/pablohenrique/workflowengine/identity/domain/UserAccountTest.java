@@ -1,16 +1,15 @@
 package com.pablohenrique.workflowengine.identity.domain;
 
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class UserAccountTest {
 
@@ -43,7 +42,8 @@ class UserAccountTest {
 
     @Test
     void rejectsMissingDisplayNameAndInvalidRoles() {
-        InvalidUserException exception = catchThrowableOfType(InvalidUserException.class,
+        InvalidUserException exception = catchThrowableOfType(
+                InvalidUserException.class,
                 () -> UserAccount.create("ana", " ", "hash", Set.of("user", "ROLE_ADMIN"), NOW));
 
         assertThat(exception.violations()).hasSize(3);
@@ -119,7 +119,8 @@ class UserAccountTest {
 
     @Test
     void lockoutPolicyRequiresPositiveValues() {
-        assertThatThrownBy(() -> new LockoutPolicy(0, Duration.ofMinutes(1))).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new LockoutPolicy(0, Duration.ofMinutes(1)))
+                .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new LockoutPolicy(1, Duration.ZERO)).isInstanceOf(IllegalArgumentException.class);
     }
 }

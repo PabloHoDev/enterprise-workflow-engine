@@ -21,7 +21,12 @@ describe('variables', () => {
   })
 
   it('ignores rows without a name', () => {
-    expect(rowsToVariables([{ key: ' amount ', value: '10' }, { key: '', value: 'x' }])).toEqual({ amount: 10 })
+    expect(
+      rowsToVariables([
+        { key: ' amount ', value: '10' },
+        { key: '', value: 'x' },
+      ]),
+    ).toEqual({ amount: 10 })
   })
 
   it('formats any variable for display', () => {

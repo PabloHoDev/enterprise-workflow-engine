@@ -6,14 +6,13 @@ import com.pablohenrique.workflowengine.identity.application.IdentityOperationEx
 import com.pablohenrique.workflowengine.identity.domain.LockoutPolicy;
 import com.pablohenrique.workflowengine.identity.domain.PasswordPolicy;
 import com.pablohenrique.workflowengine.identity.domain.UserAccount;
+import java.time.Clock;
+import java.util.Optional;
+import java.util.Set;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Clock;
-import java.util.Optional;
-import java.util.Set;
 
 /**
  * Casos de uso do módulo Identity: gestão de contas pelo administrador, troca de senha pelo próprio
@@ -31,9 +30,13 @@ public class UserAccountService {
     private final LockoutPolicy lockoutPolicy;
     private final Clock clock;
 
-    public UserAccountService(UserAccountRepository repository, PasswordEncoder passwordEncoder,
-                              SessionTerminator sessionTerminator, AuditRecorder auditRecorder,
-                              LockoutPolicy lockoutPolicy, Clock clock) {
+    public UserAccountService(
+            UserAccountRepository repository,
+            PasswordEncoder passwordEncoder,
+            SessionTerminator sessionTerminator,
+            AuditRecorder auditRecorder,
+            LockoutPolicy lockoutPolicy,
+            Clock clock) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
         this.sessionTerminator = sessionTerminator;
@@ -43,33 +46,33 @@ public class UserAccountService {
     }
 
     @Transactional
-    public UserAccount create(String username, String displayName, String password, Set<String> roles,
-                              String actorId) {
+    public UserAccount create(String username, String displayName, String password, Set<String> roles, String actorId) {
         if (repository.existsByUsername(username)) {
-            throw new IdentityOperationException(Reason.USERNAME_TAKEN, "Username '" + username + "' is already in use");
+            throw new IdentityOperationException(
+                    Reason.USERNAME_TAKEN, "Username '" + username + "' is already in use");
         }
         PasswordPolicy.requireAcceptable(password, username);
-        UserAccount account = UserAccount.create(username, displayName, passwordEncoder.encode(password), roles,
-                clock.instant());
+        UserAccount account =
+                UserAccount.create(username, displayName, passwordEncoder.encode(password), roles, clock.instant());
         repository.save(account);
-        auditRecorder.record(AuditEvent.success(actorId, "USER_CREATED", RESOURCE_TYPE, username,
-                "roles " + account.roles()));
+        auditRecorder.record(
+                AuditEvent.success(actorId, "USER_CREATED", RESOURCE_TYPE, username, "roles " + account.roles()));
         return account;
     }
 
     @Transactional
-    public UserAccount update(String username, String displayName, Set<String> roles, boolean enabled,
-                              String actorId) {
+    public UserAccount update(String username, String displayName, Set<String> roles, boolean enabled, String actorId) {
         UserAccount account = get(username);
-        boolean losesAdministration = account.enabled() && account.hasRole(ADMIN_ROLE)
+        boolean losesAdministration = account.enabled()
+                && account.hasRole(ADMIN_ROLE)
                 && (!enabled || roles == null || !roles.contains(ADMIN_ROLE));
         if (losesAdministration && username.equals(actorId)) {
-            throw new IdentityOperationException(Reason.SELF_LOCKOUT,
-                    "Administrators cannot disable themselves or remove their own ADMIN role");
+            throw new IdentityOperationException(
+                    Reason.SELF_LOCKOUT, "Administrators cannot disable themselves or remove their own ADMIN role");
         }
         if (losesAdministration && repository.countEnabledWithRole(ADMIN_ROLE) <= 1) {
-            throw new IdentityOperationException(Reason.LAST_ADMINISTRATOR,
-                    "The operation would leave the system without an enabled administrator");
+            throw new IdentityOperationException(
+                    Reason.LAST_ADMINISTRATOR, "The operation would leave the system without an enabled administrator");
         }
         boolean accessChanged = account.enabled() != enabled || !account.roles().equals(roles);
         account.updateProfile(displayName, roles, enabled, clock.instant());
@@ -77,7 +80,11 @@ public class UserAccountService {
         if (accessChanged) {
             sessionTerminator.terminateSessionsOf(username);
         }
-        auditRecorder.record(AuditEvent.success(actorId, "USER_UPDATED", RESOURCE_TYPE, username,
+        auditRecorder.record(AuditEvent.success(
+                actorId,
+                "USER_UPDATED",
+                RESOURCE_TYPE,
+                username,
                 "roles " + account.roles() + ", enabled " + account.enabled()));
         return account;
     }
@@ -97,8 +104,8 @@ public class UserAccountService {
     public void changeOwnPassword(String username, String currentPassword, String newPassword) {
         UserAccount account = get(username);
         if (currentPassword == null || !passwordEncoder.matches(currentPassword, account.passwordHash())) {
-            auditRecorder.record(AuditEvent.rejected(username, "USER_PASSWORD_CHANGED", RESOURCE_TYPE, username,
-                    "current password did not match"));
+            auditRecorder.record(AuditEvent.rejected(
+                    username, "USER_PASSWORD_CHANGED", RESOURCE_TYPE, username, "current password did not match"));
             throw new IdentityOperationException(Reason.WRONG_CURRENT_PASSWORD, "Current password is incorrect");
         }
         PasswordPolicy.requireAcceptable(newPassword, username);
@@ -150,7 +157,8 @@ public class UserAccountService {
     /** Qualquer autenticação bem-sucedida zera o contador de falhas, sem escrita quando não há o que zerar. */
     @Transactional
     public void recordSuccessfulAuthentication(String username) {
-        repository.findByUsername(username)
+        repository
+                .findByUsername(username)
                 .filter(account -> account.failedLoginAttempts() > 0 || account.lockedUntil() != null)
                 .flatMap(account -> repository.findByUsernameForUpdate(username))
                 .ifPresent(account -> {
@@ -166,9 +174,13 @@ public class UserAccountService {
             boolean locked = account.recordFailedLogin(lockoutPolicy, clock.instant());
             repository.save(account);
             if (locked) {
-                auditRecorder.record(AuditEvent.success("system", "ACCOUNT_LOCKED", RESOURCE_TYPE, username,
-                        "locked until " + account.lockedUntil() + " after "
-                                + lockoutPolicy.maxFailedAttempts() + " failed attempts"));
+                auditRecorder.record(AuditEvent.success(
+                        "system",
+                        "ACCOUNT_LOCKED",
+                        RESOURCE_TYPE,
+                        username,
+                        "locked until " + account.lockedUntil() + " after " + lockoutPolicy.maxFailedAttempts()
+                                + " failed attempts"));
             }
         });
     }
@@ -186,8 +198,8 @@ public class UserAccountService {
         }
         String hash = passwordOrHash.startsWith("{") ? passwordOrHash : passwordEncoder.encode(passwordOrHash);
         repository.save(UserAccount.create(username, displayName, hash, roles, clock.instant()));
-        auditRecorder.record(AuditEvent.success("system", "USER_CREATED", RESOURCE_TYPE, username,
-                "seeded from configuration, roles " + roles));
+        auditRecorder.record(AuditEvent.success(
+                "system", "USER_CREATED", RESOURCE_TYPE, username, "seeded from configuration, roles " + roles));
         return true;
     }
 }

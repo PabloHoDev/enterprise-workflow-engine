@@ -31,8 +31,7 @@ final class TestDatabase {
     private static PostgreSQLContainer container;
     private static EmbeddedPostgres embedded;
 
-    private TestDatabase() {
-    }
+    private TestDatabase() {}
 
     static synchronized void register(DynamicPropertyRegistry registry) {
         if (EXTERNAL_URL != null) {

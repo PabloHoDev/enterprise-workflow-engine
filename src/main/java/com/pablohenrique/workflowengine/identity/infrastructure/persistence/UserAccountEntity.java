@@ -9,7 +9,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
@@ -61,8 +60,7 @@ class UserAccountEntity {
     @Column(name = "role", nullable = false)
     private Set<String> roles = new HashSet<>();
 
-    protected UserAccountEntity() {
-    }
+    protected UserAccountEntity() {}
 
     UserAccountEntity(UUID id, String username, Instant createdAt) {
         this.id = id;
@@ -70,8 +68,16 @@ class UserAccountEntity {
         this.createdAt = createdAt;
     }
 
-    void update(String displayName, String passwordHash, Set<String> roles, boolean enabled, int failedLoginAttempts,
-                Instant lockedUntil, Instant lastLoginAt, Instant passwordChangedAt, Instant updatedAt) {
+    void update(
+            String displayName,
+            String passwordHash,
+            Set<String> roles,
+            boolean enabled,
+            int failedLoginAttempts,
+            Instant lockedUntil,
+            Instant lastLoginAt,
+            Instant passwordChangedAt,
+            Instant updatedAt) {
         this.displayName = displayName;
         this.passwordHash = passwordHash;
         this.enabled = enabled;

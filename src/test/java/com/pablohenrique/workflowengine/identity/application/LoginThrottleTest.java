@@ -1,17 +1,16 @@
 package com.pablohenrique.workflowengine.identity.application;
 
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import org.junit.jupiter.api.Test;
 
 class LoginThrottleTest {
 
@@ -31,8 +30,8 @@ class LoginThrottleTest {
     void blocksAnOriginAfterTheMaximumFailuresWithinTheWindow() {
         fail("10.0.0.1", 3);
 
-        TooManyLoginAttemptsException exception = catchThrowableOfType(TooManyLoginAttemptsException.class,
-                () -> throttle.checkAllowed("10.0.0.1"));
+        TooManyLoginAttemptsException exception =
+                catchThrowableOfType(TooManyLoginAttemptsException.class, () -> throttle.checkAllowed("10.0.0.1"));
         assertThat(exception.retryAfterSeconds()).isEqualTo(60);
     }
 

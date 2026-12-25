@@ -2,11 +2,10 @@ package com.pablohenrique.workflowengine.identity.infrastructure.persistence;
 
 import com.pablohenrique.workflowengine.identity.application.UserAccountRepository;
 import com.pablohenrique.workflowengine.identity.domain.UserAccount;
+import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
-
-import java.util.Optional;
 
 @Repository
 class JpaUserAccountRepository implements UserAccountRepository {
@@ -21,9 +20,16 @@ class JpaUserAccountRepository implements UserAccountRepository {
     public void save(UserAccount account) {
         UserAccountEntity entity = users.findById(account.id())
                 .orElseGet(() -> new UserAccountEntity(account.id(), account.username(), account.createdAt()));
-        entity.update(account.displayName(), account.passwordHash(), account.roles(), account.enabled(),
-                account.failedLoginAttempts(), account.lockedUntil(), account.lastLoginAt(),
-                account.passwordChangedAt(), account.updatedAt());
+        entity.update(
+                account.displayName(),
+                account.passwordHash(),
+                account.roles(),
+                account.enabled(),
+                account.failedLoginAttempts(),
+                account.lockedUntil(),
+                account.lastLoginAt(),
+                account.passwordChangedAt(),
+                account.updatedAt());
         users.save(entity);
     }
 
@@ -53,9 +59,18 @@ class JpaUserAccountRepository implements UserAccountRepository {
     }
 
     private UserAccount toDomain(UserAccountEntity entity) {
-        return UserAccount.restore(entity.getId(), entity.getUsername(), entity.getDisplayName(),
-                entity.getPasswordHash(), entity.getRoles(), entity.isEnabled(), entity.getFailedLoginAttempts(),
-                entity.getLockedUntil(), entity.getLastLoginAt(), entity.getPasswordChangedAt(),
-                entity.getCreatedAt(), entity.getUpdatedAt());
+        return UserAccount.restore(
+                entity.getId(),
+                entity.getUsername(),
+                entity.getDisplayName(),
+                entity.getPasswordHash(),
+                entity.getRoles(),
+                entity.isEnabled(),
+                entity.getFailedLoginAttempts(),
+                entity.getLockedUntil(),
+                entity.getLastLoginAt(),
+                entity.getPasswordChangedAt(),
+                entity.getCreatedAt(),
+                entity.getUpdatedAt());
     }
 }

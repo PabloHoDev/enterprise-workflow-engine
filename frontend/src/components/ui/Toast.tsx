@@ -26,7 +26,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4">
+      <div
+        aria-live="polite"
+        className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4"
+      >
         {toasts.map((toast) => (
           <div
             key={toast.id}
@@ -35,7 +38,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           >
             <CheckCircle2 aria-hidden className="size-5 text-emerald-400 dark:text-emerald-600" />
             <span className="flex-1">{toast.message}</span>
-            <button type="button" onClick={() => dismiss(toast.id)} aria-label="Dispensar" className="opacity-70 hover:opacity-100">
+            <button
+              type="button"
+              onClick={() => dismiss(toast.id)}
+              aria-label="Dispensar"
+              className="opacity-70 hover:opacity-100"
+            >
               <X aria-hidden className="size-4" />
             </button>
           </div>

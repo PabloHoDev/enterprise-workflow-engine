@@ -4,7 +4,6 @@ import com.pablohenrique.workflowengine.definition.contract.TransitionSnapshot;
 import com.pablohenrique.workflowengine.definition.contract.VersionSnapshot;
 import com.pablohenrique.workflowengine.rules.contract.RuleEvaluationResult;
 import com.pablohenrique.workflowengine.rules.contract.RuleEvaluator;
-
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -33,9 +32,18 @@ public final class Workflow {
     private Map<String, Object> variables;
     private Instant updatedAt;
 
-    private Workflow(UUID id, String definitionKey, UUID definitionVersionId, int definitionVersionNumber,
-                     WorkflowStatus status, String currentState, Map<String, Object> variables, String createdBy,
-                     Instant createdAt, Instant updatedAt, List<HistoryEntry> history) {
+    private Workflow(
+            UUID id,
+            String definitionKey,
+            UUID definitionVersionId,
+            int definitionVersionNumber,
+            WorkflowStatus status,
+            String currentState,
+            Map<String, Object> variables,
+            String createdBy,
+            Instant createdAt,
+            Instant updatedAt,
+            List<HistoryEntry> history) {
         this.id = id;
         this.definitionKey = definitionKey;
         this.definitionVersionId = definitionVersionId;
@@ -54,19 +62,46 @@ public final class Workflow {
      * que cria é o dono do Workflow (ADR-010).
      */
     public static Workflow create(VersionSnapshot definition, Map<String, Object> variables, Actor actor, Instant now) {
-        Workflow workflow = new Workflow(UUID.randomUUID(), definition.definitionKey(), definition.versionId(),
-                definition.versionNumber(), WorkflowStatus.CREATED, definition.initialState(),
-                variables == null ? Map.of() : variables, actor.id(), now, now, List.of());
+        Workflow workflow = new Workflow(
+                UUID.randomUUID(),
+                definition.definitionKey(),
+                definition.versionId(),
+                definition.versionNumber(),
+                WorkflowStatus.CREATED,
+                definition.initialState(),
+                variables == null ? Map.of() : variables,
+                actor.id(),
+                now,
+                now,
+                List.of());
         workflow.record(HistoryEventType.CREATED, null, null, definition.initialState(), actor, now, null);
         return workflow;
     }
 
-    public static Workflow restore(UUID id, String definitionKey, UUID definitionVersionId,
-                                   int definitionVersionNumber, WorkflowStatus status, String currentState,
-                                   Map<String, Object> variables, String createdBy, Instant createdAt,
-                                   Instant updatedAt, List<HistoryEntry> history) {
-        return new Workflow(id, definitionKey, definitionVersionId, definitionVersionNumber, status, currentState,
-                variables, createdBy, createdAt, updatedAt, history);
+    public static Workflow restore(
+            UUID id,
+            String definitionKey,
+            UUID definitionVersionId,
+            int definitionVersionNumber,
+            WorkflowStatus status,
+            String currentState,
+            Map<String, Object> variables,
+            String createdBy,
+            Instant createdAt,
+            Instant updatedAt,
+            List<HistoryEntry> history) {
+        return new Workflow(
+                id,
+                definitionKey,
+                definitionVersionId,
+                definitionVersionNumber,
+                status,
+                currentState,
+                variables,
+                createdBy,
+                createdAt,
+                updatedAt,
+                history);
     }
 
     /** Inicia a execução; só quem criou o Workflow ou um administrador (BR-051). */
@@ -85,20 +120,29 @@ public final class Workflow {
      * antes da avaliação das Rules e só são mantidas se a Transition for efetivada. Uma ação não altera
      * variável que o Workflow já tem (BR-050).
      */
-    public void execute(String action, Map<String, Object> newVariables, VersionSnapshot definition, Actor actor,
-                        RuleEvaluator ruleEvaluator, Instant now) {
+    public void execute(
+            String action,
+            Map<String, Object> newVariables,
+            VersionSnapshot definition,
+            Actor actor,
+            RuleEvaluator ruleEvaluator,
+            Instant now) {
         requireOwnDefinition(definition);
         if (status != WorkflowStatus.RUNNING) {
             throw new InvalidWorkflowStatusException(id, status, "execute actions");
         }
-        TransitionSnapshot transition = definition.transition(currentState, action)
+        TransitionSnapshot transition = definition
+                .transition(currentState, action)
                 .orElseThrow(() -> new TransitionNotAvailableException(id, currentState, action));
         if (transition.requiredRole() != null && !actor.hasRole(transition.requiredRole())) {
             throw new ActorNotAuthorizedException(actor.id(), action, transition.requiredRole());
         }
         Map<String, Object> mergedVariables = new LinkedHashMap<>(variables);
         if (newVariables != null) {
-            List<String> overwritten = newVariables.keySet().stream().filter(variables::containsKey).sorted().toList();
+            List<String> overwritten = newVariables.keySet().stream()
+                    .filter(variables::containsKey)
+                    .sorted()
+                    .toList();
             if (!overwritten.isEmpty()) {
                 throw new VariableOverwriteNotAllowedException(action, overwritten);
             }
@@ -154,8 +198,14 @@ public final class Workflow {
         }
     }
 
-    private void record(HistoryEventType type, String action, String fromState, String toState, Actor actor,
-                        Instant now, String comment) {
+    private void record(
+            HistoryEventType type,
+            String action,
+            String fromState,
+            String toState,
+            Actor actor,
+            Instant now,
+            String comment) {
         history.add(new HistoryEntry(history.size() + 1, type, action, fromState, toState, actor.id(), now, comment));
     }
 

@@ -15,18 +15,17 @@ import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.stereotype.Repository;
-
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Repository;
 
 @Repository
 class JpaWorkflowRepository implements WorkflowRepository {
@@ -43,16 +42,26 @@ class JpaWorkflowRepository implements WorkflowRepository {
     public void save(Workflow workflow) {
         WorkflowEntity entity = workflows.findById(workflow.id()).orElse(null);
         if (entity == null) {
-            entity = new WorkflowEntity(workflow.id(), workflow.definitionKey(), workflow.definitionVersionId(),
-                    workflow.definitionVersionNumber(), workflow.status(), workflow.currentState(),
-                    new LinkedHashMap<>(workflow.variables()), workflow.createdBy(), workflow.createdAt(),
+            entity = new WorkflowEntity(
+                    workflow.id(),
+                    workflow.definitionKey(),
+                    workflow.definitionVersionId(),
+                    workflow.definitionVersionNumber(),
+                    workflow.status(),
+                    workflow.currentState(),
+                    new LinkedHashMap<>(workflow.variables()),
+                    workflow.createdBy(),
+                    workflow.createdAt(),
                     workflow.updatedAt());
             workflow.history().stream().map(this::toEntity).forEach(entity::addHistory);
             workflows.save(entity);
             return;
         }
 
-        entity.update(workflow.status(), workflow.currentState(), new LinkedHashMap<>(workflow.variables()),
+        entity.update(
+                workflow.status(),
+                workflow.currentState(),
+                new LinkedHashMap<>(workflow.variables()),
                 workflow.updatedAt());
         // O History é append-only: só os registros ainda não persistidos são acrescentados.
         workflow.history().stream()
@@ -86,9 +95,16 @@ class JpaWorkflowRepository implements WorkflowRepository {
             }
             return builder.and(predicates.toArray(Predicate[]::new));
         };
-        return workflows.findAll(specification, pageable).map(entity -> new WorkflowSummary(entity.getId(),
-                entity.getDefinitionKey(), entity.getDefinitionVersionNumber(), entity.getStatus(),
-                entity.getCurrentState(), entity.getCreatedAt(), entity.getUpdatedAt()));
+        return workflows
+                .findAll(specification, pageable)
+                .map(entity -> new WorkflowSummary(
+                        entity.getId(),
+                        entity.getDefinitionKey(),
+                        entity.getDefinitionVersionNumber(),
+                        entity.getStatus(),
+                        entity.getCurrentState(),
+                        entity.getCreatedAt(),
+                        entity.getUpdatedAt()));
     }
 
     @Override
@@ -120,18 +136,40 @@ class JpaWorkflowRepository implements WorkflowRepository {
     }
 
     private WorkflowHistoryEntity toEntity(HistoryEntry entry) {
-        return new WorkflowHistoryEntity(entry.sequence(), entry.type(), entry.action(), entry.fromState(),
-                entry.toState(), entry.actorId(), entry.occurredAt(), entry.comment());
+        return new WorkflowHistoryEntity(
+                entry.sequence(),
+                entry.type(),
+                entry.action(),
+                entry.fromState(),
+                entry.toState(),
+                entry.actorId(),
+                entry.occurredAt(),
+                entry.comment());
     }
 
     private Workflow toDomain(WorkflowEntity entity) {
         List<HistoryEntry> history = entity.getHistory().stream()
-                .map(entry -> new HistoryEntry(entry.getSequence(), entry.getType(), entry.getAction(),
-                        entry.getFromState(), entry.getToState(), entry.getActorId(), entry.getOccurredAt(),
+                .map(entry -> new HistoryEntry(
+                        entry.getSequence(),
+                        entry.getType(),
+                        entry.getAction(),
+                        entry.getFromState(),
+                        entry.getToState(),
+                        entry.getActorId(),
+                        entry.getOccurredAt(),
                         entry.getComment()))
                 .toList();
-        return Workflow.restore(entity.getId(), entity.getDefinitionKey(), entity.getDefinitionVersionId(),
-                entity.getDefinitionVersionNumber(), entity.getStatus(), entity.getCurrentState(),
-                entity.getVariables(), entity.getCreatedBy(), entity.getCreatedAt(), entity.getUpdatedAt(), history);
+        return Workflow.restore(
+                entity.getId(),
+                entity.getDefinitionKey(),
+                entity.getDefinitionVersionId(),
+                entity.getDefinitionVersionNumber(),
+                entity.getStatus(),
+                entity.getCurrentState(),
+                entity.getVariables(),
+                entity.getCreatedBy(),
+                entity.getCreatedAt(),
+                entity.getUpdatedAt(),
+                history);
     }
 }

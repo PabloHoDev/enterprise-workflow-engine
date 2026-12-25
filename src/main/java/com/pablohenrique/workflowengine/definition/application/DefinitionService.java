@@ -6,13 +6,12 @@ import com.pablohenrique.workflowengine.definition.domain.DefinitionVersion;
 import com.pablohenrique.workflowengine.definition.domain.StateDefinition;
 import com.pablohenrique.workflowengine.definition.domain.TransitionDefinition;
 import com.pablohenrique.workflowengine.definition.domain.WorkflowDefinition;
+import java.time.Clock;
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Clock;
-import java.util.List;
 
 @Service
 public class DefinitionService {
@@ -30,8 +29,13 @@ public class DefinitionService {
     }
 
     @Transactional
-    public WorkflowDefinition create(String key, String name, String description, List<StateDefinition> states,
-                                     List<TransitionDefinition> transitions, String actorId) {
+    public WorkflowDefinition create(
+            String key,
+            String name,
+            String description,
+            List<StateDefinition> states,
+            List<TransitionDefinition> transitions,
+            String actorId) {
         if (repository.existsByKey(key)) {
             throw new DefinitionKeyAlreadyExistsException(key);
         }
@@ -43,13 +47,13 @@ public class DefinitionService {
     }
 
     @Transactional
-    public DefinitionVersion addVersion(String key, List<StateDefinition> states,
-                                        List<TransitionDefinition> transitions, String actorId) {
+    public DefinitionVersion addVersion(
+            String key, List<StateDefinition> states, List<TransitionDefinition> transitions, String actorId) {
         WorkflowDefinition definition = get(key);
         DefinitionVersion version = definition.addVersion(states, transitions, clock.instant());
         repository.save(definition);
-        auditRecorder.record(AuditEvent.success(actorId, "DEFINITION_VERSION_CREATED", RESOURCE_TYPE, key,
-                "version " + version.number()));
+        auditRecorder.record(AuditEvent.success(
+                actorId, "DEFINITION_VERSION_CREATED", RESOURCE_TYPE, key, "version " + version.number()));
         return version;
     }
 
@@ -58,8 +62,8 @@ public class DefinitionService {
         WorkflowDefinition definition = get(key);
         DefinitionVersion version = definition.activate(versionNumber, clock.instant());
         repository.save(definition);
-        auditRecorder.record(AuditEvent.success(actorId, "DEFINITION_VERSION_ACTIVATED", RESOURCE_TYPE, key,
-                "version " + versionNumber));
+        auditRecorder.record(AuditEvent.success(
+                actorId, "DEFINITION_VERSION_ACTIVATED", RESOURCE_TYPE, key, "version " + versionNumber));
         return version;
     }
 
@@ -68,8 +72,8 @@ public class DefinitionService {
         WorkflowDefinition definition = get(key);
         DefinitionVersion version = definition.deactivate(versionNumber, clock.instant());
         repository.save(definition);
-        auditRecorder.record(AuditEvent.success(actorId, "DEFINITION_VERSION_DEACTIVATED", RESOURCE_TYPE, key,
-                "version " + versionNumber));
+        auditRecorder.record(AuditEvent.success(
+                actorId, "DEFINITION_VERSION_DEACTIVATED", RESOURCE_TYPE, key, "version " + versionNumber));
         return version;
     }
 

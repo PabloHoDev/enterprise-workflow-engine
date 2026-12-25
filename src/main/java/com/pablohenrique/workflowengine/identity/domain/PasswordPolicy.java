@@ -24,8 +24,7 @@ public final class PasswordPolicy {
 
     private static final Set<String> COMMON_PASSWORDS = loadCommonPasswords();
 
-    private PasswordPolicy() {
-    }
+    private PasswordPolicy() {}
 
     public static List<String> violations(String password, String username) {
         List<String> violations = new ArrayList<>();

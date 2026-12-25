@@ -87,7 +87,12 @@ export function StateDiagram({
 
   return (
     // Focável para que a rolagem horizontal funcione também pelo teclado.
-    <div className="overflow-x-auto rounded-md" tabIndex={0} role="region" aria-label="Diagrama do processo (role para os lados)">
+    <div
+      className="overflow-x-auto rounded-md"
+      tabIndex={0}
+      role="region"
+      aria-label="Diagrama do processo (role para os lados)"
+    >
       <svg
         role="img"
         aria-label={`Diagrama do processo com ${states.length} estados e ${transitions.length} transições`}
@@ -97,7 +102,15 @@ export function StateDiagram({
         className="max-w-none text-slate-500"
       >
         <defs>
-          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <marker
+            id="arrow"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto-start-reverse"
+          >
             <path d="M0 0 10 5 0 10z" className="fill-slate-400 dark:fill-slate-500" />
           </marker>
         </defs>
@@ -137,7 +150,13 @@ export function StateDiagram({
           }
           return (
             <g key={`${transition.from}-${transition.action}`}>
-              <path d={path} fill="none" className="stroke-slate-300 dark:stroke-slate-600" strokeWidth={1.5} markerEnd="url(#arrow)" />
+              <path
+                d={path}
+                fill="none"
+                className="stroke-slate-300 dark:stroke-slate-600"
+                strokeWidth={1.5}
+                markerEnd="url(#arrow)"
+              />
               <text
                 x={labelX}
                 y={labelY}

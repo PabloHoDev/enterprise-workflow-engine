@@ -2,12 +2,11 @@ package com.pablohenrique.workflowengine.definition.application;
 
 import com.pablohenrique.workflowengine.definition.contract.DefinitionCatalog;
 import com.pablohenrique.workflowengine.definition.contract.VersionSnapshot;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)

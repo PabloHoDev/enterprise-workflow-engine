@@ -19,8 +19,7 @@ class RuleEmbeddable {
     @Column(name = "expected_value")
     private String expectedValue;
 
-    protected RuleEmbeddable() {
-    }
+    protected RuleEmbeddable() {}
 
     RuleEmbeddable(String field, RuleOperator operator, String expectedValue) {
         this.field = field;

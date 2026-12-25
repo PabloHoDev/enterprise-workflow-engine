@@ -4,15 +4,14 @@ import com.pablohenrique.workflowengine.audit.application.AuditRecordRepository;
 import com.pablohenrique.workflowengine.audit.application.AuditSearchCriteria;
 import com.pablohenrique.workflowengine.audit.domain.AuditRecord;
 import jakarta.persistence.criteria.Predicate;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.stereotype.Repository;
-
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Repository;
 
 @Repository
 class JpaAuditRecordRepository implements AuditRecordRepository {
@@ -25,8 +24,15 @@ class JpaAuditRecordRepository implements AuditRecordRepository {
 
     @Override
     public void save(AuditRecord record) {
-        records.save(new AuditRecordEntity(record.id(), record.actorId(), record.operation(), record.resourceType(),
-                record.resourceId(), record.outcome(), record.detail(), record.occurredAt()));
+        records.save(new AuditRecordEntity(
+                record.id(),
+                record.actorId(),
+                record.operation(),
+                record.resourceType(),
+                record.resourceId(),
+                record.outcome(),
+                record.detail(),
+                record.occurredAt()));
     }
 
     @Override
@@ -47,8 +53,15 @@ class JpaAuditRecordRepository implements AuditRecordRepository {
             });
             return builder.and(predicates.toArray(Predicate[]::new));
         };
-        return records.findAll(specification, pageable).map(entity -> new AuditRecord(entity.getId(),
-                entity.getActorId(), entity.getOperation(), entity.getResourceType(), entity.getResourceId(),
-                entity.getOutcome(), entity.getDetail(), entity.getOccurredAt()));
+        return records.findAll(specification, pageable)
+                .map(entity -> new AuditRecord(
+                        entity.getId(),
+                        entity.getActorId(),
+                        entity.getOperation(),
+                        entity.getResourceType(),
+                        entity.getResourceId(),
+                        entity.getOutcome(),
+                        entity.getDetail(),
+                        entity.getOccurredAt()));
     }
 }

@@ -15,6 +15,12 @@ import com.pablohenrique.workflowengine.execution.interfaces.rest.WorkflowRespon
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.net.URI;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -32,13 +38,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.net.URI;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-import java.util.stream.Collectors;
-
 @RestController
 @RequestMapping("/api/v1/workflows")
 @Tag(name = "Workflows", description = "Execuções concretas de Workflow Definitions")
@@ -54,8 +53,10 @@ class WorkflowController {
 
     @PostMapping
     @Operation(summary = "Cria um Workflow a partir da versão ativa da definição (UC-006)")
-    ResponseEntity<WorkflowResponse> create(@Valid @RequestBody CreateWorkflowRequest request,
-                                            Authentication authentication, UriComponentsBuilder uriBuilder) {
+    ResponseEntity<WorkflowResponse> create(
+            @Valid @RequestBody CreateWorkflowRequest request,
+            Authentication authentication,
+            UriComponentsBuilder uriBuilder) {
         Workflow workflow = service.create(request.definitionKey(), request.variables(), actor(authentication));
         URI location = uriBuilder.path("/api/v1/workflows/{id}").build(workflow.id());
         return ResponseEntity.created(location).body(WorkflowResponse.from(workflow));
@@ -67,20 +68,22 @@ class WorkflowController {
             @RequestParam(required = false) String definitionKey,
             @RequestParam(required = false) WorkflowStatus status,
             @ParameterObject @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC)
-            Pageable pageable, Authentication authentication) {
-        return new PagedModel<>(service.search(new WorkflowSearchCriteria(definitionKey, status),
-                actor(authentication), pageable).map(WorkflowSummaryResponse::from));
+                    Pageable pageable,
+            Authentication authentication) {
+        return new PagedModel<>(
+                service.search(new WorkflowSearchCriteria(definitionKey, status), actor(authentication), pageable)
+                        .map(WorkflowSummaryResponse::from));
     }
 
     @GetMapping("/summary")
     @Operation(summary = "Quantidade de Workflows visíveis por status")
     SummaryResponse summary(Authentication authentication) {
         Map<WorkflowStatus, Long> counts = service.countByStatus(actor(authentication));
-        return new SummaryResponse(counts.values().stream().mapToLong(Long::longValue).sum(), counts);
+        return new SummaryResponse(
+                counts.values().stream().mapToLong(Long::longValue).sum(), counts);
     }
 
-    record SummaryResponse(long total, Map<WorkflowStatus, Long> byStatus) {
-    }
+    record SummaryResponse(long total, Map<WorkflowStatus, Long> byStatus) {}
 
     @GetMapping("/{id}")
     @Operation(summary = "Consulta um Workflow e o seu State atual (UC-008)")
@@ -96,8 +99,8 @@ class WorkflowController {
 
     @PostMapping("/{id}/actions")
     @Operation(summary = "Executa uma ação disponível no State atual (UC-009)")
-    WorkflowResponse executeAction(@PathVariable UUID id, @Valid @RequestBody ExecuteActionRequest request,
-                                   Authentication authentication) {
+    WorkflowResponse executeAction(
+            @PathVariable UUID id, @Valid @RequestBody ExecuteActionRequest request, Authentication authentication) {
         return WorkflowResponse.from(
                 service.executeAction(id, request.action(), request.variables(), actor(authentication)));
     }
@@ -112,8 +115,10 @@ class WorkflowController {
 
     @PostMapping("/{id}/cancel")
     @Operation(summary = "Cancela o Workflow (UC-012)")
-    WorkflowResponse cancel(@PathVariable UUID id, @Valid @RequestBody(required = false) CancelWorkflowRequest request,
-                            Authentication authentication) {
+    WorkflowResponse cancel(
+            @PathVariable UUID id,
+            @Valid @RequestBody(required = false) CancelWorkflowRequest request,
+            Authentication authentication) {
         String reason = request == null ? null : request.reason();
         return WorkflowResponse.from(service.cancel(id, reason, actor(authentication)));
     }

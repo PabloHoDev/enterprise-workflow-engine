@@ -1,17 +1,16 @@
 package com.pablohenrique.workflowengine.definition.domain;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
+
 import com.pablohenrique.workflowengine.support.PurchaseApproval;
+import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-
-import java.time.Instant;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 class WorkflowDefinitionTest {
 
@@ -19,12 +18,18 @@ class WorkflowDefinitionTest {
     private static final Instant LATER = NOW.plusSeconds(60);
 
     private static WorkflowDefinition purchaseApproval() {
-        return WorkflowDefinition.create("purchase-approval", "Purchase Approval", "Aprovação de compras",
-                PurchaseApproval.states(), PurchaseApproval.transitions(), NOW);
+        return WorkflowDefinition.create(
+                "purchase-approval",
+                "Purchase Approval",
+                "Aprovação de compras",
+                PurchaseApproval.states(),
+                PurchaseApproval.transitions(),
+                NOW);
     }
 
     private static List<String> violationsOf(List<StateDefinition> states, List<TransitionDefinition> transitions) {
-        InvalidDefinitionException exception = catchThrowableOfType(InvalidDefinitionException.class,
+        InvalidDefinitionException exception = catchThrowableOfType(
+                InvalidDefinitionException.class,
                 () -> WorkflowDefinition.create("some-process", "Some process", null, states, transitions, NOW));
         assertThat(exception).as("definition should have been rejected").isNotNull();
         return exception.violations();
@@ -55,17 +60,23 @@ class WorkflowDefinitionTest {
         @ParameterizedTest
         @ValueSource(strings = {"", "Purchase", "purchase_approval", "-purchase", "purchase-", "purchase--approval"})
         void rejectsKeysThatAreNotKebabCase(String key) {
-            assertThatThrownBy(() -> WorkflowDefinition.create(key, "Name", null, PurchaseApproval.states(),
-                    PurchaseApproval.transitions(), NOW))
+            assertThatThrownBy(() -> WorkflowDefinition.create(
+                            key, "Name", null, PurchaseApproval.states(), PurchaseApproval.transitions(), NOW))
                     .isInstanceOf(InvalidDefinitionException.class)
                     .hasMessageContaining("key must be lowercase kebab-case");
         }
 
         @Test
         void rejectsMissingNameAndOversizedDescription() {
-            InvalidDefinitionException exception = catchThrowableOfType(InvalidDefinitionException.class,
-                    () -> WorkflowDefinition.create("valid-key", " ", "x".repeat(1001), PurchaseApproval.states(),
-                            PurchaseApproval.transitions(), NOW));
+            InvalidDefinitionException exception = catchThrowableOfType(
+                    InvalidDefinitionException.class,
+                    () -> WorkflowDefinition.create(
+                            "valid-key",
+                            " ",
+                            "x".repeat(1001),
+                            PurchaseApproval.states(),
+                            PurchaseApproval.transitions(),
+                            NOW));
 
             assertThat(exception.violations()).hasSize(2);
         }
@@ -82,16 +93,16 @@ class WorkflowDefinitionTest {
 
         @Test
         void requiresExactlyOneInitialAndAtLeastOneTerminalState() {
-            List<StateDefinition> states = List.of(
-                    new StateDefinition("A", StateType.INITIAL),
-                    new StateDefinition("B", StateType.INITIAL));
+            List<StateDefinition> states =
+                    List.of(new StateDefinition("A", StateType.INITIAL), new StateDefinition("B", StateType.INITIAL));
             List<TransitionDefinition> transitions = List.of(
                     new TransitionDefinition("go", "A", "B", null, List.of()),
                     new TransitionDefinition("back", "B", "A", null, List.of()));
 
-            assertThat(violationsOf(states, transitions)).contains(
-                    "exactly one INITIAL state is required, found 2",
-                    "at least one TERMINAL state is required");
+            assertThat(violationsOf(states, transitions))
+                    .contains(
+                            "exactly one INITIAL state is required, found 2",
+                            "at least one TERMINAL state is required");
         }
 
         @Test
@@ -102,17 +113,17 @@ class WorkflowDefinitionTest {
                     new StateDefinition("not valid", StateType.TERMINAL),
                     new StateDefinition("UNTYPED", null));
 
-            assertThat(violationsOf(states, List.of())).contains(
-                    "state 'START' is duplicated",
-                    "state name 'not valid' is invalid",
-                    "state 'UNTYPED' has no type");
+            assertThat(violationsOf(states, List.of()))
+                    .contains(
+                            "state 'START' is duplicated",
+                            "state name 'not valid' is invalid",
+                            "state 'UNTYPED' has no type");
         }
 
         @Test
         void rejectsTransitionsThatReferenceUnknownStatesOrLeaveTerminalOnes() {
             List<StateDefinition> states = List.of(
-                    new StateDefinition("START", StateType.INITIAL),
-                    new StateDefinition("END", StateType.TERMINAL));
+                    new StateDefinition("START", StateType.INITIAL), new StateDefinition("END", StateType.TERMINAL));
             List<TransitionDefinition> transitions = List.of(
                     new TransitionDefinition("finish", "START", "END", null, List.of()),
                     new TransitionDefinition("reopen", "END", "START", null, List.of()),
@@ -120,11 +131,12 @@ class WorkflowDefinitionTest {
                     new TransitionDefinition("lose", "START", "VOID", null, List.of()),
                     new TransitionDefinition("bad action", "START", "END", null, List.of()));
 
-            assertThat(violationsOf(states, transitions)).contains(
-                    "transition 'reopen' from 'END' starts at a TERMINAL state",
-                    "transition 'jump' from 'NOWHERE' starts at an unknown state",
-                    "transition 'lose' from 'START' targets unknown state 'VOID'",
-                    "transition 'bad action' from 'START' has an invalid action name");
+            assertThat(violationsOf(states, transitions))
+                    .contains(
+                            "transition 'reopen' from 'END' starts at a TERMINAL state",
+                            "transition 'jump' from 'NOWHERE' starts at an unknown state",
+                            "transition 'lose' from 'START' targets unknown state 'VOID'",
+                            "transition 'bad action' from 'START' has an invalid action name");
         }
 
         @Test
@@ -153,9 +165,10 @@ class WorkflowDefinitionTest {
                     new TransitionDefinition("wait", "START", "STUCK", null, List.of()),
                     new TransitionDefinition("leave", "ISLAND", "END", null, List.of()));
 
-            assertThat(violationsOf(states, transitions)).containsExactlyInAnyOrder(
-                    "state 'STUCK' is not TERMINAL and has no outgoing transition",
-                    "state 'ISLAND' is unreachable from the INITIAL state");
+            assertThat(violationsOf(states, transitions))
+                    .containsExactlyInAnyOrder(
+                            "state 'STUCK' is not TERMINAL and has no outgoing transition",
+                            "state 'ISLAND' is unreachable from the INITIAL state");
         }
 
         @Test
@@ -214,7 +227,9 @@ class WorkflowDefinitionTest {
 
             assertThat(definition.requireVersion(1).status()).isEqualTo(VersionStatus.INACTIVE);
             assertThat(definition.requireVersion(2).status()).isEqualTo(VersionStatus.ACTIVE);
-            assertThat(definition.activeVersion()).map(DefinitionVersion::number).contains(2);
+            assertThat(definition.activeVersion())
+                    .map(DefinitionVersion::number)
+                    .contains(2);
         }
 
         @Test
@@ -225,7 +240,9 @@ class WorkflowDefinitionTest {
 
             definition.activate(1, LATER);
 
-            assertThat(definition.activeVersion()).map(DefinitionVersion::number).contains(1);
+            assertThat(definition.activeVersion())
+                    .map(DefinitionVersion::number)
+                    .contains(1);
         }
 
         @Test

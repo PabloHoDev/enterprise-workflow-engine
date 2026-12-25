@@ -13,8 +13,7 @@ export function readThemePreference(): ThemePreference {
 
 export function applyTheme(preference: ThemePreference): void {
   const dark =
-    preference === 'dark' ||
-    (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+    preference === 'dark' || (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
   document.documentElement.classList.toggle('dark', dark)
 }
 

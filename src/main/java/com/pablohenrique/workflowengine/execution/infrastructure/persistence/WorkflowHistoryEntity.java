@@ -12,7 +12,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-
 import java.time.Instant;
 import java.util.UUID;
 
@@ -53,11 +52,17 @@ class WorkflowHistoryEntity {
     @Column(name = "comment_text", updatable = false)
     private String comment;
 
-    protected WorkflowHistoryEntity() {
-    }
+    protected WorkflowHistoryEntity() {}
 
-    WorkflowHistoryEntity(int sequence, HistoryEventType type, String action, String fromState, String toState,
-                          String actorId, Instant occurredAt, String comment) {
+    WorkflowHistoryEntity(
+            int sequence,
+            HistoryEventType type,
+            String action,
+            String fromState,
+            String toState,
+            String actorId,
+            Instant occurredAt,
+            String comment) {
         this.sequence = sequence;
         this.type = type;
         this.action = action;

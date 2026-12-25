@@ -1,10 +1,9 @@
 package com.pablohenrique.workflowengine.identity.application;
 
 import com.pablohenrique.workflowengine.identity.domain.UserAccount;
+import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-
-import java.util.Optional;
 
 public interface UserAccountRepository {
 

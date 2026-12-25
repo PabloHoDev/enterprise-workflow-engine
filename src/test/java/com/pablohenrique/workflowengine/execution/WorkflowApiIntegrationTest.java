@@ -1,12 +1,5 @@
 package com.pablohenrique.workflowengine.execution;
 
-import com.jayway.jsonpath.JsonPath;
-import com.pablohenrique.workflowengine.support.AbstractIntegrationTest;
-import org.junit.jupiter.api.Test;
-import org.springframework.test.web.servlet.request.RequestPostProcessor;
-
-import java.util.List;
-
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.everyItem;
@@ -17,6 +10,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.jayway.jsonpath.JsonPath;
+import com.pablohenrique.workflowengine.support.AbstractIntegrationTest;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 class WorkflowApiIntegrationTest extends AbstractIntegrationTest {
 
@@ -64,10 +63,11 @@ class WorkflowApiIntegrationTest extends AbstractIntegrationTest {
         get_(WORKFLOWS + "/" + id + "/history", user())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].sequence", contains(1, 2, 3, 4, 5)))
-                .andExpect(jsonPath("$[*].type",
-                        contains("CREATED", "STARTED", "TRANSITIONED", "TRANSITIONED", "TRANSITIONED")))
-                .andExpect(jsonPath("$[*].toState", contains("REQUESTED", "REQUESTED", "PENDING_APPROVAL",
-                        "FINANCIAL_VALIDATION", "APPROVED")))
+                .andExpect(jsonPath(
+                        "$[*].type", contains("CREATED", "STARTED", "TRANSITIONED", "TRANSITIONED", "TRANSITIONED")))
+                .andExpect(jsonPath(
+                        "$[*].toState",
+                        contains("REQUESTED", "REQUESTED", "PENDING_APPROVAL", "FINANCIAL_VALIDATION", "APPROVED")))
                 .andExpect(jsonPath("$[*].actorId", contains("user", "user", "user", "manager", "finance")))
                 .andExpect(jsonPath("$[3].action").value("send-to-finance"))
                 .andExpect(jsonPath("$[3].fromState").value("PENDING_APPROVAL"));
@@ -76,12 +76,20 @@ class WorkflowApiIntegrationTest extends AbstractIntegrationTest {
 
         get_(AUDIT + "?resourceType=WORKFLOW&resourceId=" + id + "&sort=occurredAt,asc", admin())
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[*].operation", contains("WORKFLOW_CREATED", "WORKFLOW_STARTED",
-                        "WORKFLOW_ACTION_EXECUTED", "WORKFLOW_ACTION_EXECUTED", "WORKFLOW_ACTION_EXECUTED")))
+                .andExpect(jsonPath(
+                        "$.content[*].operation",
+                        contains(
+                                "WORKFLOW_CREATED",
+                                "WORKFLOW_STARTED",
+                                "WORKFLOW_ACTION_EXECUTED",
+                                "WORKFLOW_ACTION_EXECUTED",
+                                "WORKFLOW_ACTION_EXECUTED")))
                 .andExpect(jsonPath("$.content[*].outcome", everyItem(is("SUCCESS"))))
                 .andExpect(jsonPath("$.content[3].actorId").value("manager"))
-                .andExpect(jsonPath("$.content[3].detail")
-                        .value("send-to-finance: PENDING_APPROVAL -> FINANCIAL_VALIDATION; variables added: managerNote"));
+                .andExpect(
+                        jsonPath("$.content[3].detail")
+                                .value(
+                                        "send-to-finance: PENDING_APPROVAL -> FINANCIAL_VALIDATION; variables added: managerNote"));
     }
 
     @Test
@@ -158,8 +166,10 @@ class WorkflowApiIntegrationTest extends AbstractIntegrationTest {
         // Reproduz a #106: o gerente trocava o amount de 15000 para 100 e aprovava acima do limite.
         String id = workflowPendingApproval(activeDefinition(), 15000);
 
-        postJson(WORKFLOWS + "/" + id + "/actions", manager(),
-                "{\"action\": \"approve\", \"variables\": {\"amount\": 100}}")
+        postJson(
+                        WORKFLOWS + "/" + id + "/actions",
+                        manager(),
+                        "{\"action\": \"approve\", \"variables\": {\"amount\": 100}}")
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.title").value("Variable change not allowed"))
                 .andExpect(jsonPath("$.variables", contains("amount")));
@@ -169,7 +179,8 @@ class WorkflowApiIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.variables.amount").value(15000));
         get_(AUDIT + "?resourceId=" + id + "&outcome=REJECTED", admin())
                 .andExpect(jsonPath("$.content", hasSize(1)))
-                .andExpect(jsonPath("$.content[0].detail",
+                .andExpect(jsonPath(
+                        "$.content[0].detail",
                         org.hamcrest.Matchers.containsString("cannot change existing variables: amount")));
     }
 
@@ -214,7 +225,8 @@ class WorkflowApiIntegrationTest extends AbstractIntegrationTest {
     void onlyTheCreatorOrAnAdministratorCanStartOrCancel() throws Exception {
         // Reproduz a #107: qualquer usuário autenticado cancelava a compra de outra pessoa.
         String created = createWorkflow(activeDefinition(), 500);
-        get_(WORKFLOWS + "/" + created, user()).andExpect(jsonPath("$.createdBy").value("user"));
+        get_(WORKFLOWS + "/" + created, user())
+                .andExpect(jsonPath("$.createdBy").value("user"));
 
         post_(WORKFLOWS + "/" + created + "/start", manager())
                 .andExpect(status().isForbidden())
@@ -229,7 +241,8 @@ class WorkflowApiIntegrationTest extends AbstractIntegrationTest {
 
         get_(AUDIT + "?resourceId=" + created + "&outcome=REJECTED&sort=occurredAt,asc", admin())
                 .andExpect(jsonPath("$.content", hasSize(3)))
-                .andExpect(jsonPath("$.content[*].operation",
+                .andExpect(jsonPath(
+                        "$.content[*].operation",
                         contains("WORKFLOW_STARTED", "WORKFLOW_CANCELLED", "WORKFLOW_CANCELLED")))
                 .andExpect(jsonPath("$.content[*].actorId", contains("manager", "manager", "finance")));
 
@@ -249,7 +262,9 @@ class WorkflowApiIntegrationTest extends AbstractIntegrationTest {
                 {"definitionKey": "%s", "variables": {"amount": 300, "supplier": "Fornecedor Exemplo"}}
                 """.formatted(key))
                 .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         String fromFinance = JsonPath.read(response, "$.id");
 
         // Quem criou, quem atua no processo (MANAGER, FINANCE) e o administrador veem.
@@ -302,8 +317,11 @@ class WorkflowApiIntegrationTest extends AbstractIntegrationTest {
     }
 
     private long summaryTotal(RequestPostProcessor actor) throws Exception {
-        String body = get_(WORKFLOWS + "/summary", actor).andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
+        String body = get_(WORKFLOWS + "/summary", actor)
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         return ((Number) JsonPath.read(body, "$.total")).longValue();
     }
 
@@ -322,13 +340,15 @@ class WorkflowApiIntegrationTest extends AbstractIntegrationTest {
         post_(DEFINITIONS + "/" + key + "/versions/2/activate", admin()).andExpect(status().isOk());
 
         String onVersion2 = createWorkflow(key, 500);
-        get_(WORKFLOWS + "/" + onVersion2, user()).andExpect(jsonPath("$.definitionVersion").value(2));
+        get_(WORKFLOWS + "/" + onVersion2, user())
+                .andExpect(jsonPath("$.definitionVersion").value(2));
         post_(WORKFLOWS + "/" + onVersion2 + "/start", user()).andExpect(status().isOk());
         action(onVersion2, user(), "finish")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.currentState").value("DONE"));
 
-        get_(WORKFLOWS + "/" + onVersion1, user()).andExpect(jsonPath("$.definitionVersion").value(1));
+        get_(WORKFLOWS + "/" + onVersion1, user())
+                .andExpect(jsonPath("$.definitionVersion").value(1));
         action(onVersion1, manager(), "finish").andExpect(status().isConflict());
         action(onVersion1, manager(), "approve")
                 .andExpect(status().isOk())
@@ -390,8 +410,8 @@ class WorkflowApiIntegrationTest extends AbstractIntegrationTest {
 
         get_(AUDIT + "?resourceType=WORKFLOW_DEFINITION&resourceId=" + key + "&sort=occurredAt,asc", admin())
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[*].operation",
-                        contains("DEFINITION_CREATED", "DEFINITION_VERSION_ACTIVATED")))
+                .andExpect(jsonPath(
+                        "$.content[*].operation", contains("DEFINITION_CREATED", "DEFINITION_VERSION_ACTIVATED")))
                 .andExpect(jsonPath("$.content[*].actorId", everyItem(is("admin"))))
                 .andExpect(jsonPath("$.content[0].occurredAt", endsWith("Z")));
         get_(AUDIT + "?actorId=nobody-" + key, admin()).andExpect(jsonPath("$.content", hasSize(0)));

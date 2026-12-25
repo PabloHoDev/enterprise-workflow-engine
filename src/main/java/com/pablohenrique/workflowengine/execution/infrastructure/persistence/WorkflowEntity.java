@@ -11,14 +11,13 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
-
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "workflow")
@@ -65,12 +64,19 @@ class WorkflowEntity {
     @OrderBy("sequence ASC")
     private List<WorkflowHistoryEntity> history = new ArrayList<>();
 
-    protected WorkflowEntity() {
-    }
+    protected WorkflowEntity() {}
 
-    WorkflowEntity(UUID id, String definitionKey, UUID definitionVersionId, int definitionVersionNumber,
-                   WorkflowStatus status, String currentState, Map<String, Object> variables, String createdBy,
-                   Instant createdAt, Instant updatedAt) {
+    WorkflowEntity(
+            UUID id,
+            String definitionKey,
+            UUID definitionVersionId,
+            int definitionVersionNumber,
+            WorkflowStatus status,
+            String currentState,
+            Map<String, Object> variables,
+            String createdBy,
+            Instant createdAt,
+            Instant updatedAt) {
         this.id = id;
         this.definitionKey = definitionKey;
         this.definitionVersionId = definitionVersionId;

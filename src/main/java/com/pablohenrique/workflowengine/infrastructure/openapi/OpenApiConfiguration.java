@@ -20,8 +20,12 @@ class OpenApiConfiguration {
                         .title("Enterprise Workflow Engine API")
                         .version("v1")
                         .description("Modelagem, execução e auditoria de workflows corporativos."))
-                .components(new Components().addSecuritySchemes(BASIC_AUTH,
-                        new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("basic")))
+                .components(new Components()
+                        .addSecuritySchemes(
+                                BASIC_AUTH,
+                                new SecurityScheme()
+                                        .type(SecurityScheme.Type.HTTP)
+                                        .scheme("basic")))
                 .addSecurityItem(new SecurityRequirement().addList(BASIC_AUTH));
     }
 }

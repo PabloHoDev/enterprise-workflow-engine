@@ -45,11 +45,16 @@ export function AuditPage() {
 
   return (
     <>
-      <PageHeader title="Auditoria" description="Quem fez o quê, quando e com qual resultado — inclusive tentativas recusadas." />
+      <PageHeader
+        title="Auditoria"
+        description="Quem fez o quê, quando e com qual resultado — inclusive tentativas recusadas."
+      />
       <Card>
         <div className="grid gap-4 border-b border-slate-200 p-4 sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-800">
           <Field label="Usuário">
-            {({ id }) => <Input id={id} value={filters.actorId} onChange={(event) => update('actor', event.target.value)} />}
+            {({ id }) => (
+              <Input id={id} value={filters.actorId} onChange={(event) => update('actor', event.target.value)} />
+            )}
           </Field>
           <Field label="Operação">
             {({ id }) => (
@@ -107,7 +112,9 @@ export function AuditPage() {
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {records.data.content.map((record) => (
                   <tr key={record.id}>
-                    <Td className="whitespace-nowrap text-slate-600 dark:text-slate-400">{formatDateTime(record.occurredAt)}</Td>
+                    <Td className="whitespace-nowrap text-slate-600 dark:text-slate-400">
+                      {formatDateTime(record.occurredAt)}
+                    </Td>
                     <Td className="font-medium">{record.actorId}</Td>
                     <Td className="whitespace-nowrap">{operationLabel(record.operation)}</Td>
                     <Td>

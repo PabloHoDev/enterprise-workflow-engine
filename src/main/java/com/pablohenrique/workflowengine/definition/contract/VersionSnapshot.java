@@ -8,8 +8,13 @@ import java.util.UUID;
 /**
  * Visão imutável de uma versão de Workflow Definition, exposta aos demais módulos.
  */
-public record VersionSnapshot(UUID versionId, String definitionKey, int versionNumber, String initialState,
-                              Set<String> terminalStates, List<TransitionSnapshot> transitions) {
+public record VersionSnapshot(
+        UUID versionId,
+        String definitionKey,
+        int versionNumber,
+        String initialState,
+        Set<String> terminalStates,
+        List<TransitionSnapshot> transitions) {
 
     public VersionSnapshot {
         terminalStates = Set.copyOf(terminalStates);
@@ -22,11 +27,14 @@ public record VersionSnapshot(UUID versionId, String definitionKey, int versionN
 
     public Optional<TransitionSnapshot> transition(String fromState, String action) {
         return transitions.stream()
-                .filter(transition -> transition.from().equals(fromState) && transition.action().equals(action))
+                .filter(transition -> transition.from().equals(fromState)
+                        && transition.action().equals(action))
                 .findFirst();
     }
 
     public List<TransitionSnapshot> transitionsFrom(String state) {
-        return transitions.stream().filter(transition -> transition.from().equals(state)).toList();
+        return transitions.stream()
+                .filter(transition -> transition.from().equals(state))
+                .toList();
     }
 }

@@ -56,7 +56,11 @@ export function WorkflowListPage() {
         <div className="grid gap-4 border-b border-slate-200 p-4 sm:grid-cols-3 dark:border-slate-800">
           <Field label="Situação">
             {({ id }) => (
-              <Select id={id} value={status} onChange={(event) => update({ status: event.target.value || null, page: null })}>
+              <Select
+                id={id}
+                value={status}
+                onChange={(event) => update({ status: event.target.value || null, page: null })}
+              >
                 <option value="">Todas</option>
                 {STATUSES.map((value) => (
                   <option key={value} value={value}>
@@ -87,7 +91,9 @@ export function WorkflowListPage() {
         {workflows.data && workflows.data.content.length === 0 && (
           <EmptyState
             title="Nenhum workflow encontrado"
-            description={status || definitionKey ? 'Ajuste os filtros para ver outras execuções.' : 'Crie a primeira solicitação.'}
+            description={
+              status || definitionKey ? 'Ajuste os filtros para ver outras execuções.' : 'Crie a primeira solicitação.'
+            }
           />
         )}
         {workflows.data && workflows.data.content.length > 0 && (
@@ -115,14 +121,19 @@ export function WorkflowListPage() {
                       </Link>
                     </Td>
                     <Td>
-                      {workflow.definitionKey} <span className="text-slate-600 dark:text-slate-400">v{workflow.definitionVersion}</span>
+                      {workflow.definitionKey}{' '}
+                      <span className="text-slate-600 dark:text-slate-400">v{workflow.definitionVersion}</span>
                     </Td>
                     <Td className="font-mono text-xs">{workflow.currentState}</Td>
                     <Td>
                       <WorkflowStatusBadge status={workflow.status} />
                     </Td>
-                    <Td className="whitespace-nowrap text-slate-600 dark:text-slate-400">{formatDateTime(workflow.createdAt)}</Td>
-                    <Td className="whitespace-nowrap text-slate-600 dark:text-slate-400">{formatDateTime(workflow.updatedAt)}</Td>
+                    <Td className="whitespace-nowrap text-slate-600 dark:text-slate-400">
+                      {formatDateTime(workflow.createdAt)}
+                    </Td>
+                    <Td className="whitespace-nowrap text-slate-600 dark:text-slate-400">
+                      {formatDateTime(workflow.updatedAt)}
+                    </Td>
                   </tr>
                 ))}
               </tbody>

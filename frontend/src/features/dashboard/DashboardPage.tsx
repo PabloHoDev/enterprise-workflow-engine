@@ -62,7 +62,10 @@ export function DashboardPage() {
         <CardHeader
           title="Execuções recentes"
           actions={
-            <Link to="/workflows" className="inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+            <Link
+              to="/workflows"
+              className="inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+            >
               Ver todas <ArrowRight aria-hidden className="size-4" />
             </Link>
           }
@@ -80,7 +83,10 @@ export function DashboardPage() {
           </div>
         )}
         {recent.data && recent.data.content.length === 0 && (
-          <EmptyState title="Nenhuma execução ainda" description="Crie uma solicitação a partir de uma definição ativa." />
+          <EmptyState
+            title="Nenhuma execução ainda"
+            description="Crie uma solicitação a partir de uma definição ativa."
+          />
         )}
         {recent.data && recent.data.content.length > 0 && (
           <Table label="Execuções recentes">
@@ -97,18 +103,24 @@ export function DashboardPage() {
               {recent.data.content.map((workflow) => (
                 <tr key={workflow.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
                   <Td>
-                    <Link to={`/workflows/${workflow.id}`} className="font-mono font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+                    <Link
+                      to={`/workflows/${workflow.id}`}
+                      className="font-mono font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                    >
                       {shortId(workflow.id)}
                     </Link>
                   </Td>
                   <Td>
-                    {workflow.definitionKey} <span className="text-slate-600 dark:text-slate-400">v{workflow.definitionVersion}</span>
+                    {workflow.definitionKey}{' '}
+                    <span className="text-slate-600 dark:text-slate-400">v{workflow.definitionVersion}</span>
                   </Td>
                   <Td className="font-mono text-xs">{workflow.currentState}</Td>
                   <Td>
                     <WorkflowStatusBadge status={workflow.status} />
                   </Td>
-                  <Td className="whitespace-nowrap text-slate-600 dark:text-slate-400">{formatRelative(workflow.updatedAt)}</Td>
+                  <Td className="whitespace-nowrap text-slate-600 dark:text-slate-400">
+                    {formatRelative(workflow.updatedAt)}
+                  </Td>
                 </tr>
               ))}
             </tbody>

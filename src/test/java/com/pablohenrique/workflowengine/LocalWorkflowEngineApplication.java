@@ -3,14 +3,13 @@ package com.pablohenrique.workflowengine;
 import com.pablohenrique.workflowengine.support.ApplicationRole;
 import com.pablohenrique.workflowengine.support.EmbeddedDatabase;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
-import org.springframework.boot.SpringApplication;
-
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Arrays;
 import java.util.stream.Stream;
+import org.springframework.boot.SpringApplication;
 
 /**
  * Ambiente local sem Docker: sobe um PostgreSQL embutido e a aplicação com o perfil local.
@@ -26,8 +25,7 @@ public final class LocalWorkflowEngineApplication {
 
     private static final String DATABASE = "workflow_engine";
 
-    private LocalWorkflowEngineApplication() {
-    }
+    private LocalWorkflowEngineApplication() {}
 
     public static void main(String[] args) throws SQLException {
         String[] effectiveArgs = args;
@@ -39,12 +37,15 @@ public final class LocalWorkflowEngineApplication {
             String url = "jdbc:postgresql://localhost:" + postgres.getPort() + "/" + DATABASE;
             // Migrations com o superusuário; a aplicação com um papel só de dados, como em produção (#110).
             ApplicationRole.ensureExists(url, "postgres", "");
-            effectiveArgs = Stream.concat(Stream.of(
-                    "--spring.datasource.url=" + url,
-                    "--spring.datasource.username=" + ApplicationRole.NAME,
-                    "--spring.datasource.password=" + ApplicationRole.PASSWORD,
-                    "--spring.flyway.user=postgres",
-                    "--spring.flyway.password="), Arrays.stream(args)).toArray(String[]::new);
+            effectiveArgs = Stream.concat(
+                            Stream.of(
+                                    "--spring.datasource.url=" + url,
+                                    "--spring.datasource.username=" + ApplicationRole.NAME,
+                                    "--spring.datasource.password=" + ApplicationRole.PASSWORD,
+                                    "--spring.flyway.user=postgres",
+                                    "--spring.flyway.password="),
+                            Arrays.stream(args))
+                    .toArray(String[]::new);
         }
         SpringApplication.from(WorkflowEngineApplication::main)
                 .withAdditionalProfiles("local")
@@ -53,9 +54,10 @@ public final class LocalWorkflowEngineApplication {
 
     private static void createDatabaseIfMissing(EmbeddedPostgres postgres) throws SQLException {
         try (Connection connection = postgres.getPostgresDatabase().getConnection();
-             Statement statement = connection.createStatement()) {
-            boolean exists = statement.executeQuery(
-                    "SELECT 1 FROM pg_database WHERE datname = '" + DATABASE + "'").next();
+                Statement statement = connection.createStatement()) {
+            boolean exists = statement
+                    .executeQuery("SELECT 1 FROM pg_database WHERE datname = '" + DATABASE + "'")
+                    .next();
             if (!exists) {
                 statement.execute("CREATE DATABASE " + DATABASE);
             }

@@ -1,17 +1,16 @@
 package com.pablohenrique.workflowengine.infrastructure.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import jakarta.servlet.http.HttpServletRequest;
+import java.io.IOException;
+import java.io.InputStream;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.util.unit.DataSize;
-
-import java.io.IOException;
-import java.io.InputStream;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class RequestSizeLimitFilterTest {
 
@@ -42,8 +41,8 @@ class RequestSizeLimitFilterTest {
         filter.doFilter(request, response, new MockFilterChain());
 
         assertThat(response.getStatus()).isEqualTo(413);
-        assertThat(response.getContentAsString()).isEqualTo(
-                "{\"title\":\"Payload too large\",\"status\":413,"
+        assertThat(response.getContentAsString())
+                .isEqualTo("{\"title\":\"Payload too large\",\"status\":413,"
                         + "\"detail\":\"The request body exceeds the limit of 10 bytes\"}");
     }
 
