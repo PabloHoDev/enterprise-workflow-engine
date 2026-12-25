@@ -27,9 +27,9 @@ Legenda:
 | ----- | ---------------------------------------------- | -------- | --------------------------- | ------ |
 | 00    | Visão e definição do produto (Fases 01–07)     | `v0.1.0` | ✅ pronta                   |        |
 | 01    | Núcleo do motor (Fases 08–13)                  | `v0.1.0` | ✅ pronta                   |        |
-| 02    | Segurança e console (Fases 14–16)              | `v0.1.0` | 🟡 falta a validação visual | #58    |
-| —     | Profissionalização do repositório              | `v0.1.0` | 🔄 segurança concluída      | #97    |
-| 03    | Release 0.1.0 (Fase 17)                        | `v0.1.0` | 🔄 em preparação            | #58    |
+| 02    | Segurança e console (Fases 14–16)              | `v0.1.0` | ✅ pronta                   | #58    |
+| —     | Profissionalização do repositório              | `v0.1.0` | 🔄 segurança concluída; segue nas Fases 2 a 5 | #97 |
+| 03    | Release 0.1.0 (Fase 17)                        | `v0.1.0` | ✅ publicada                | #58    |
 | 03    | OIDC, MFA e SSO (Fase 18)                      |          | ⏳ planejada                | #71    |
 | 03    | Transições automáticas e eventos (Fase 19)     |          | ⏳ planejada                | #61, #62 |
 | 03    | Operação: métricas, tracing e deploy (Fase 20) | `v1.0.0` | ⏳ planejada                | #63, #67 |
@@ -59,27 +59,27 @@ Visão, domínio, requisitos, casos de uso e regras de negócio.
 
 ## Milestone 2 — Architecture Foundation
 
-**Status:** 🟡 Implementado, aguardando aprovação
+**Status:** 🟢 Concluído (aprovado na release `v0.1.0`)
 
 Base arquitetural e técnica do sistema.
 
 - 🟢 Arquitetura, módulos, modelo de dados e deployment documentados;
-- 🟡 Stack, estrutura de pacotes, persistência e segurança decididas (ADR-002 a ADR-005);
-- 🟡 Projeto Maven, perfis de ambiente, migrations, base de testes, Docker e CI.
+- 🟢 Stack, estrutura de pacotes, persistência e segurança decididas (ADR-002 a ADR-005);
+- 🟢 Projeto Maven, perfis de ambiente, migrations, base de testes, Docker e CI.
 
 ---
 
 ## Milestone 3 — Workflow Engine Core
 
-**Status:** 🟡 Implementado, aguardando aprovação
+**Status:** 🟢 Concluído (aprovado na release `v0.1.0`)
 
 Núcleo do motor de workflow.
 
-- 🟡 Workflow Definitions versionadas, com validação estrutural (UC-001 a UC-005);
-- 🟡 Execução: criação, início, ações, cancelamento e estados terminais (UC-006 a UC-009, UC-012);
-- 🟡 Rules declarativas por Transition;
-- 🟡 History da execução (UC-010);
-- 🟡 API REST documentada (OpenAPI).
+- 🟢 Workflow Definitions versionadas, com validação estrutural (UC-001 a UC-005);
+- 🟢 Execução: criação, início, ações, cancelamento e estados terminais (UC-006 a UC-009, UC-012);
+- 🟢 Rules declarativas por Transition;
+- 🟢 History da execução (UC-010);
+- 🟢 API REST documentada (OpenAPI).
 
 ---
 
@@ -89,12 +89,12 @@ Núcleo do motor de workflow.
 
 Capacidades que aproximam o sistema de um cenário corporativo real.
 
-- 🟡 Autenticação e autorização por papel, por endpoint e por Transition;
-- 🟡 Identidade: contas no banco, política de senha, bloqueio, sessão segura, revogação (ADR-007);
-- 🟡 Console web: definições, execuções, auditoria e usuários (ADR-008);
-- 🟡 Auditoria de operações, inclusive das recusadas e de autenticação (UC-011);
-- 🟡 Controle de concorrência otimista;
-- 🟡 Health checks, métricas e logs correlacionados;
+- 🟢 Autenticação e autorização por papel, por endpoint e por Transition;
+- 🟢 Identidade: contas no banco, política de senha, bloqueio, sessão segura, revogação (ADR-007);
+- 🟢 Console web: definições, execuções, auditoria e usuários (ADR-008);
+- 🟢 Auditoria de operações, inclusive das recusadas e de autenticação (UC-011);
+- 🟢 Controle de concorrência otimista;
+- 🟢 Health checks, métricas e logs correlacionados;
 - ⚪ Login por OIDC com MFA e SSO (TB-013, #71);
 - ⚪ Eventos de domínio e notificações (TB-004, #62);
 - ⚪ Transições automáticas executadas pelo sistema (TB-003, #61).
@@ -128,26 +128,26 @@ ETAPA 00 — Visão e Definição do Produto
 ├── FASE 04 — Use Cases                      🟢
 ├── FASE 05 — Business Rules                 🟢
 ├── FASE 06 — Architecture Definition        🟢
-└── FASE 07 — Technical Foundation           🟡
+└── FASE 07 — Technical Foundation           🟢
 
 ETAPA 01 — Núcleo do Motor
 │
-├── FASE 08 — Domínio (Definition, Execution, Rules)   🟡
-├── FASE 09 — Persistência e migrations                🟡
-├── FASE 10 — API REST                                 🟡
-├── FASE 11 — Segurança                                🟡
-├── FASE 12 — Auditoria                                🟡
-└── FASE 13 — Qualidade (testes, arquitetura, CI)      🟡
+├── FASE 08 — Domínio (Definition, Execution, Rules)   🟢
+├── FASE 09 — Persistência e migrations                🟢
+├── FASE 10 — API REST                                 🟢
+├── FASE 11 — Segurança                                🟢
+├── FASE 12 — Auditoria                                🟢
+└── FASE 13 — Qualidade (testes, arquitetura, CI)      🟢
 
 ETAPA 02 — Segurança e Console
 │
-├── FASE 14 — Identidade e sessão segura (ADR-007)     🟡
-├── FASE 15 — Console web (ADR-008)                    🟡
-└── FASE 16 — Qualidade do console (unitários, E2E, acessibilidade, CI)   🟡
+├── FASE 14 — Identidade e sessão segura (ADR-007)     🟢
+├── FASE 15 — Console web (ADR-008)                    🟢
+└── FASE 16 — Qualidade do console (unitários, E2E, acessibilidade, CI)   🟢
 
 ETAPA 03 — Evolução Corporativa
 │
-├── FASE 17 — Validação e release 0.1.0                🔲  #58
+├── FASE 17 — Validação e release 0.1.0                🟢  #58
 ├── FASE 18 — OIDC, MFA e SSO                          ⚪  #71
 ├── FASE 19 — Transições automáticas e eventos         ⚪  #61, #62
 └── FASE 20 — Operação (métricas, tracing, deploy)     ⚪  #63, #67
@@ -163,12 +163,10 @@ base de testes, base Docker e base de qualidade.
 
 O andamento de cada item é acompanhado nas [issues do repositório](https://github.com/PabloHoDev/enterprise-workflow-engine/issues).
 
-1. **Fechar o padrão do repositório:** licença (#49), contribuição e templates (#54), documentação (#55),
-   formatação automática na CI (#56), proteção da `main` (#57) e recursos de segurança do GitHub (#45).
-2. **Validar as ETAPAS 01 e 02** conforme `docs/quality/CHECKLISTS.md`, incluindo a validação visual do
-   console (capturas em `docs/images/`), e aprovar ou registrar correções.
-3. **Publicar a release 0.1.0** (#58) conforme `docs/releases/VERSIONING.md`.
-4. **ETAPA 03:** priorizar OIDC/MFA (#71), transições automáticas (#61) e operação (#63, #67).
+1. **Seguir o plano de profissionalização** (#97): ajustes rápidos, documentação e código (Fases 2 a 4) e a
+   vitrine (Fase 5), além das melhorias de qualidade e segurança (#140 a #144).
+2. **ETAPA 03:** priorizar OIDC/MFA (#71), transições automáticas (#61) e operação (#63, #67), rumo à
+   `v1.0.0`.
 
 ## Portões de prontidão
 
@@ -179,12 +177,19 @@ O andamento de cada item é acompanhado nas [issues do repositório](https://git
 | Fluxo principal de ponta a ponta com banco real e no navegador | ✅ |
 | Achados da auditoria de segurança de 03/10 (A1–A4) resolvidos | ✅ |
 | Console responsivo, WCAG 2 AA, todos os estados tratados, sem regra de negócio na interface | ✅ |
-| Validação visual do console pelo responsável do projeto | ⏳ |
+| Validação visual do console pelo responsável do projeto | ✅ capturas da CI (#152); defeito do diagrama corrigido (#153) |
 | Aplicação publicada em ambiente remoto | ⏳ #67 |
 
 ---
 
 # 5. Histórico de Evolução
+
+## 2026-12-25
+
+- Release `v0.1.0`: Milestones 2 e 3 aprovados e ETAPAS 00 a 02 concluídas. A validação visual usou capturas
+  geradas pela CI (#152) e encontrou o diagrama do fluxo cortado, corrigido antes da publicação (#153).
+- Antes da release, a auditoria de segurança de 16/12 foi fechada (#106 a #111, #136, #137) e a base passou a
+  ser formatada automaticamente (#56).
 
 ## 2026-12-16
 
