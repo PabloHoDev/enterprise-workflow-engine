@@ -13,9 +13,11 @@ própria aplicação, na mesma origem. Projeto de portfólio: o processo é tão
 
 ```bash
 ./mvnw spring-boot:test-run      # PostgreSQL embutido + API :8080 (perfil local), sem Docker
-./mvnw verify                    # testes unitários, arquitetura, integração e JaCoCo
+./mvnw spotless:apply           # formata o Java (o verify falha se estiver fora do padrão)
+./mvnw verify                    # formatação, testes unitários, arquitetura, integração e JaCoCo
 cd frontend && npm run dev       # console :5173 com proxy para a API
-npm run lint && npm run typecheck && npm test && npm run build
+npm run format                   # formata o console (Prettier)
+npm run format:check && npm run lint && npm run typecheck && npm test && npm run build
 npm run e2e                      # Playwright contra a aplicação real
 ```
 

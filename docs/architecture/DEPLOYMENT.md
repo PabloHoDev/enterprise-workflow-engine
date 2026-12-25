@@ -356,8 +356,8 @@ A pipeline está em `.github/workflows/ci.yml` e roda a cada push em `main` e a 
 ```text
 Source Code
      │
-     ├──► Backend           ./mvnw verify: unitários, arquitetura, integração; cobertura mínima
-     ├──► Console           lint, tipos, testes unitários, build, npm audit (inclusive dev)
+     ├──► Backend           formatação (Spotless); ./mvnw verify: unitários, arquitetura, integração; cobertura mínima
+     ├──► Console           formatação (Prettier), lint, tipos, testes unitários, build, npm audit (inclusive dev)
      ├──► CodeQL            análise de segurança de Java e TypeScript
      │
      ▼
