@@ -168,7 +168,18 @@ jobs:
 
       - name: Testes end-to-end
         working-directory: frontend
+        # O roteiro tira uma captura de cada tela; elas viram artefato para a validação visual e o README.
+        env:
+          E2E_SCREENSHOTS: screenshots
         run: npx playwright test
+
+      - name: Capturas do console
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: capturas-do-console
+          path: frontend/screenshots/
+          retention-days: 14
+          if-no-files-found: error
 
       - name: Relatório do Playwright
         if: failure()
