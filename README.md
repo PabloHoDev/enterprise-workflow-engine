@@ -11,6 +11,24 @@
 ![TypeScript 6](https://img.shields.io/badge/TypeScript-6-informational)
 ![Vite 8](https://img.shields.io/badge/Vite-8-informational)
 ![Tailwind CSS 4](https://img.shields.io/badge/Tailwind%20CSS-4-informational)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
+
+> [!NOTE]
+> **Projeto de portfólio, com dados 100% fictícios.** As contas de demonstração (Ana, Marcos, Fernanda e
+> Lucas), os processos de exemplo e os valores são inventados. Nenhum dado vem de empresa, pessoa ou sistema
+> real, e os testes usam só endereços de rede privados. Qualquer pessoa sobe tudo na própria máquina, sem
+> Docker, conta ou segredo ([Como executar](#como-executar)).
+
+> **Situação:** em desenvolvimento. As Etapas 00 a 02 do [roteiro](#roteiro) estão implementadas: definição do
+> produto, núcleo do motor (definições versionadas, execução, Rules, History, auditoria e API) e a camada de
+> segurança com o console web. A release `v0.1.0` está em preparação ([#58](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/58)). Em paralelo, o repositório passou
+> por um [plano de profissionalização](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/97), com uma auditoria de segurança cujas correções viraram
+> testes. Veja o [roteiro por etapa](#roteiro), o [Roadmap completo](docs/product/ROADMAP.md) e
+> [como o projeto evoluiu](docs/EVOLUCAO.md).
+
+**Navegação:** [O que demonstra](#o-que-este-projeto-demonstra) · [Roteiro](#roteiro) ·
+[Como executar](#como-executar) · [Console web](#console-web) · [Arquitetura](#arquitetura) · [Stack](#stack) ·
+[Testes](#testes) · [Documentação](#documentação)
 
 ## Visão geral
 
@@ -33,6 +51,76 @@ REQUESTED ──submit──► PENDING_APPROVAL ──approve (MANAGER, amount 
 ```
 
 ![Workflow concluído: diagrama do processo com o estado atual e histórico completo](docs/images/console-workflow.png)
+
+---
+
+## O que este projeto demonstra
+
+Práticas de engenharia usadas em sistemas corporativos, num produto completo: arquitetura modular,
+Domain-Driven Design, Clean Architecture, API REST, persistência, segurança, testes automatizados, containers
+e CI, com cada decisão registrada e justificada.
+
+- **Backend:** Modular Monolith com domínio em Java puro, transação por caso de uso, lock otimista e erros em
+  Problem Details (RFC 9457).
+- **Segurança:** autorização no servidor por endpoint, por Transition e por dono do Workflow; sessão HttpOnly
+  com CSRF; menor privilégio no banco.
+- **Fullstack:** console React servido pela própria aplicação, sem regra de negócio na interface, testado em
+  navegador real.
+- **Processo:** issues, PRs pequenos, Conventional Commits, ADRs, CI obrigatória e releases.
+
+### Já no código
+
+- **Arquitetura verificada a cada build.** O domínio não pode depender de Spring, JPA nem Jackson, e um módulo só
+  usa outro pelo pacote `contract`; o build quebra se alguém furar a regra
+  ([ArchitectureTest.java](src/test/java/com/pablohenrique/workflowengine/architecture/ArchitectureTest.java), [ADR-001](docs/adr/ADR-001.md)).
+- **Regra de negócio que a API não contorna.** Quem executa uma ação não consegue reescrever as variáveis que
+  as Rules avaliam (BR-050), e as Rules comparam pelo tipo JSON: o texto `"007"` não é igual ao número `7`
+  (BR-053) ([Workflow.java](src/main/java/com/pablohenrique/workflowengine/execution/domain/Workflow.java),
+  [DeterministicRuleEvaluator.java](src/main/java/com/pablohenrique/workflowengine/rules/domain/DeterministicRuleEvaluator.java)).
+- **Visibilidade no `WHERE`, não na tela.** Cada pessoa só enxerga os Workflows que criou ou em que um papel seu
+  é exigido; fora disso, a API responde `404` para não revelar que o registro existe (proteção contra BOLA)
+  ([WorkflowScope.java](src/main/java/com/pablohenrique/workflowengine/execution/application/WorkflowScope.java), [ADR-011](docs/adr/ADR-011.md)).
+- **Auditoria que nem a aplicação altera.** Dois usuários de banco: o dono do schema só roda as migrations, e o da
+  aplicação não tem `UPDATE` nem `DELETE` no History e na auditoria, com triggers que recusam a alteração. Testado
+  com o papel restrito ([V8__append_only_history_and_audit.sql](src/main/resources/db/migration/V8__append_only_history_and_audit.sql),
+  [DatabasePrivilegesIntegrationTest.java](src/test/java/com/pablohenrique/workflowengine/infrastructure/persistence/DatabasePrivilegesIntegrationTest.java)).
+- **Concorrência sem atualização perdida.** Duas decisões simultâneas sobre o mesmo Workflow: uma vence, e a outra
+  falha por conflito de versão, que a API devolve como `409` ([WorkflowConcurrencyIntegrationTest.java](src/test/java/com/pablohenrique/workflowengine/execution/WorkflowConcurrencyIntegrationTest.java),
+  [ADR-004](docs/adr/ADR-004.md)).
+- **Segurança que nega por padrão.** Um caminho novo só fica acessível depois de liberado de forma explícita, e um
+  teste confere que as rotas do console batem com as liberadas
+  ([SecurityConfiguration.java](src/main/java/com/pablohenrique/workflowengine/infrastructure/security/SecurityConfiguration.java),
+  [WebConsoleIntegrationTest.java](src/test/java/com/pablohenrique/workflowengine/WebConsoleIntegrationTest.java)).
+- **Força bruta sem virar negação de acesso.** Senhas erradas de um IP bloqueiam só esse IP para a conta; a conta
+  inteira só trava com muitas origens. Vale para o console e para o HTTP Basic
+  ([AccountOriginLockout.java](src/main/java/com/pablohenrique/workflowengine/identity/application/AccountOriginLockout.java),
+  [AuthenticationIntegrationTest.java](src/test/java/com/pablohenrique/workflowengine/identity/AuthenticationIntegrationTest.java), BR-047).
+- **Console acessível e testado de verdade.** O roteiro completo roda no Chromium contra a aplicação real, com o
+  axe conferindo WCAG 2 AA nas telas principais ([console.spec.ts](frontend/e2e/console.spec.ts)).
+- **CI como portão.** 8 verificações obrigatórias na `main` (formatação, testes com cobertura mínima de 80%,
+  console, E2E, imagem Docker com health check, Gitleaks e CodeQL), actions fixadas por SHA e permissões mínimas
+  ([ci.yml](.github/workflows/ci.yml)).
+
+---
+
+## Roteiro
+
+Cada etapa é planejada em issues e entra por Pull Requests pequenos, com CI verde. Ao fechar um marco, sai uma
+tag SemVer com release notes. O detalhe de cada marco está no [Roadmap](docs/product/ROADMAP.md).
+
+| Etapa | Entrega | Pronto quando | Marco | Status |
+| --- | --- | --- | --- | --- |
+| 00 | **Visão e definição** (Fases 01–07) | visão, domínio, requisitos, casos de uso, regras de negócio e arquitetura documentados; base técnica com migrations, testes e CI | `v0.1.0` | ✅ pronta |
+| 01 | **Núcleo do motor** (Fases 08–13) | definições versionadas, execução, Rules, History, auditoria e API REST, com testes de domínio, integração e arquitetura | `v0.1.0` | ✅ pronta |
+| 02 | **Segurança e console** (Fases 14–16) | identidade e sessão segura (ADR-007), console web (ADR-008), E2E em navegador real e WCAG 2 AA | `v0.1.0` | 🟡 falta a validação visual |
+| — | **Profissionalização** ([#97](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/97)) | `main` protegida, tudo por PR com CI obrigatória, auditoria de segurança com as correções testadas, formatação automática | `v0.1.0` | 🔄 segurança concluída |
+| 03 | **Release 0.1.0** (Fase 17, [#58](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/58)) | CHANGELOG fechado, release notes, tag e GitHub Release | `v0.1.0` | 🔄 em preparação |
+| 03 | **OIDC, MFA e SSO** (Fase 18, [#71](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/71)) | login por um provedor de identidade, com MFA | | ⏳ planejada |
+| 03 | **Transições automáticas e eventos** (Fase 19, [#61](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/61), [#62](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/62)) | Transitions disparadas pelo sistema e eventos de domínio com outbox | | ⏳ planejada |
+| 03 | **Operação** (Fase 20, [#63](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/63), [#67](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/67)) | métricas, tracing, imagem publicada em registry e deploy automatizado | `v1.0.0` | ⏳ planejada |
+
+A fila do dia a dia fica na issue fixada [#97](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/97), e a dívida técnica, com o motivo de cada item, em
+[TECHNICAL_DEBT.md](docs/releases/TECHNICAL_DEBT.md).
 
 ---
 
@@ -229,11 +317,11 @@ Detalhes: [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) ·
 | **Linguagem** | Java 25 no backend; TypeScript 6 em modo estrito no console | |
 | **Backend** | Spring Boot 4.2 (Web MVC, Data JPA, Security, Session JDBC, Actuator); Modular Monolith com limites verificados por ArchUnit | Eventos de domínio com padrão outbox ([#62](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/62)) |
 | **API** | REST versionada, OpenAPI (springdoc) e Swagger UI, erros em Problem Details (RFC 9457) | |
-| **Banco** | PostgreSQL 18 com migrations Flyway; PostgreSQL embutido no desenvolvimento e nos testes, sem Docker | Usuários separados para migração e aplicação ([#110](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/110)) |
+| **Banco** | PostgreSQL 18 com migrations Flyway; usuários separados para migração e aplicação, History e auditoria só de inserção; PostgreSQL embutido no desenvolvimento e nos testes, sem Docker | |
 | **Console web** | React 19, React Router 8, TanStack Query 5, Tailwind CSS 4, ícones Lucide; build com Vite 8, servido pela própria aplicação | |
-| **Autenticação** | Sessão em cookie HttpOnly + CSRF no console; HTTP Basic nas integrações; senhas com BCrypt e bloqueio por tentativas | Login por OIDC com MFA e SSO ([#71](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/71)) |
+| **Autenticação** | Sessão em cookie HttpOnly + CSRF no console; HTTP Basic nas integrações; senhas com BCrypt, lista de senhas comuns e bloqueio por conta e por conta + IP | Login por OIDC com MFA e SSO ([#71](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/71)) |
 | **Testes** | Backend: JUnit, AssertJ, MockMvc, Testcontainers, ArchUnit, JaCoCo (mínimo de 80%). Console: Vitest, Testing Library, Playwright em navegador real, axe (WCAG 2 AA) | |
-| **Qualidade** | ESLint, GitHub Actions com 8 verificações obrigatórias, CodeQL, Gitleaks, Dependabot | Formatação automática com Spotless e Prettier ([#56](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/56)) |
+| **Qualidade** | Spotless (Palantir Java Format) e Prettier, ESLint, GitHub Actions com 8 verificações obrigatórias, CodeQL, Gitleaks, Dependabot | Contrato OpenAPI versionado ([#143](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/143)) e testes de mutação ([#144](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/144)) |
 | **Observabilidade** | Actuator (health e métricas restritas a `ADMIN`), id de requisição nos logs | Exportação de métricas (Prometheus/OTLP) e tracing ([#63](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/63)) |
 | **Entrega** | Imagem Docker construída na CI, Docker Compose para rodar tudo localmente | Publicação em registry e deploy automatizado ([#67](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/67)) |
 
@@ -266,41 +354,6 @@ Detalhes: [TEST_STRATEGY.md](docs/quality/TEST_STRATEGY.md).
 
 ---
 
-## Documentação
-
-| Área         | Documentos                                                                                              |
-| ------------ | ------------------------------------------------------------------------------------------------------- |
-| Produto      | [Visão](docs/product/VISION.md) · [Domínio](docs/product/DOMAIN.md) · [Requisitos](docs/product/REQUIREMENTS.md) · [Casos de uso](docs/product/USE_CASES.md) · [Regras de negócio](docs/product/BUSINESS_RULES.md) |
-| Arquitetura  | [Arquitetura](docs/architecture/ARCHITECTURE.md) · [Módulos](docs/architecture/MODULES.md) · [Modelo de dados](docs/architecture/DATA_MODEL.md) · [API](docs/architecture/API_DESIGN.md) · [Segurança](docs/architecture/SECURITY.md) · [Deployment](docs/architecture/DEPLOYMENT.md) |
-| Decisões     | [ADRs](docs/adr/README.md) · [Decisões em vigor](docs/architecture/DECISIONS.md) · [Log de decisões](docs/quality/DECISION_LOG.md) |
-| Qualidade    | [Estratégia de testes](docs/quality/TEST_STRATEGY.md) · [Padrões de código](docs/quality/CODE_STANDARDS.md) · [Definition of Done](docs/quality/DEFINITION_OF_DONE.md) · [Checklists](docs/quality/CHECKLISTS.md) |
-| Evolução     | [Como o projeto evoluiu](docs/EVOLUCAO.md) · [Roadmap](docs/product/ROADMAP.md) · [Backlog técnico](docs/product/TECHNICAL_BACKLOG.md) · [Dívida técnica](docs/releases/TECHNICAL_DEBT.md) · [Changelog](docs/releases/CHANGELOG.md) · [Versionamento](docs/releases/VERSIONING.md) |
-| Governança   | [Project Governance](docs/PROJECT_GOVERNANCE.md) · [Como contribuir](CONTRIBUTING.md) · [Política de segurança](SECURITY.md) |
-
-Índice completo: [docs/README.md](docs/README.md).
-
----
-
-## Status do projeto
-
-**Em desenvolvimento.** A versão `0.1.0` está implementada e testada na CI; falta a validação final e a
-publicação ([#58](https://github.com/PabloHoDev/enterprise-workflow-engine/issues/58)).
-
-| Milestone                       | Status                         |
-| ------------------------------- | ------------------------------ |
-| 0 — Foundation                  | Concluído                      |
-| 1 — Product Definition          | Concluído                      |
-| 2 — Architecture Foundation     | Implementado, em validação     |
-| 3 — Workflow Engine Core        | Implementado, em validação     |
-| 4 — Enterprise Features         | Parcial                        |
-| 5 — Production Ready            | Parcial                        |
-
-Próximos passos: login por OIDC com MFA e SSO, transições automáticas, eventos de domínio e operação
-(métricas, tracing, deployment). O planejamento está no [Roadmap](docs/product/ROADMAP.md) e nas
-[issues](https://github.com/PabloHoDev/enterprise-workflow-engine/issues).
-
----
-
 ## Como este projeto evoluiu
 
 Este repositório não nasceu profissional, e o histórico do Git mostra isso. Entre agosto e outubro de 2026,
@@ -317,15 +370,24 @@ incidentes reais (causa, correção e o que mudou) e os riscos que ainda estão 
 
 ---
 
-## Objetivo do projeto
+## Documentação
 
-Demonstrar, em um sistema completo, práticas de engenharia backend usadas em ambientes corporativos:
-arquitetura modular, Domain-Driven Design, Clean Architecture, APIs REST, persistência, segurança, testes
-automatizados, containers e CI, com decisões registradas e justificadas.
+| Área         | Documentos                                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------- |
+| Produto      | [Visão](docs/product/VISION.md) · [Domínio](docs/product/DOMAIN.md) · [Requisitos](docs/product/REQUIREMENTS.md) · [Casos de uso](docs/product/USE_CASES.md) · [Regras de negócio](docs/product/BUSINESS_RULES.md) |
+| Arquitetura  | [Arquitetura](docs/architecture/ARCHITECTURE.md) · [Módulos](docs/architecture/MODULES.md) · [Modelo de dados](docs/architecture/DATA_MODEL.md) · [API](docs/architecture/API_DESIGN.md) · [Segurança](docs/architecture/SECURITY.md) · [Deployment](docs/architecture/DEPLOYMENT.md) |
+| Decisões     | [ADRs](docs/adr/README.md) · [Decisões em vigor](docs/architecture/DECISIONS.md) · [Log de decisões](docs/quality/DECISION_LOG.md) |
+| Qualidade    | [Estratégia de testes](docs/quality/TEST_STRATEGY.md) · [Padrões de código](docs/quality/CODE_STANDARDS.md) · [Definition of Done](docs/quality/DEFINITION_OF_DONE.md) · [Checklists](docs/quality/CHECKLISTS.md) |
+| Evolução     | [Como o projeto evoluiu](docs/EVOLUCAO.md) · [Roadmap](docs/product/ROADMAP.md) · [Backlog técnico](docs/product/TECHNICAL_BACKLOG.md) · [Dívida técnica](docs/releases/TECHNICAL_DEBT.md) · [Changelog](docs/releases/CHANGELOG.md) · [Versionamento](docs/releases/VERSIONING.md) |
+| Governança   | [Project Governance](docs/PROJECT_GOVERNANCE.md) · [Como contribuir](CONTRIBUTING.md) · [Política de segurança](SECURITY.md) |
 
-O projeto é construído de forma incremental: cada etapa é planejada, implementada, validada e documentada
-antes da seguinte, conforme o [modelo de governança](docs/PROJECT_GOVERNANCE.md). Todo trabalho entra por
-Pull Request com CI verde e revisão ([CONTRIBUTING.md](CONTRIBUTING.md)).
+Índice completo: [docs/README.md](docs/README.md).
+
+---
+
+## Autor
+
+Feito por [@PabloHoDev](https://github.com/PabloHoDev) como projeto de portfólio fullstack.
 
 ---
 
