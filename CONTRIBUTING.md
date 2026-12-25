@@ -29,6 +29,12 @@ e revisão.
 cd frontend && npm install && npm run dev    # console em :5173, com proxy para a API
 ```
 
+Use o JDK 25 também localmente, o mesmo da CI. Um JDK mais novo compila com `--release 25`, mas não reproduz
+a CI: o formatador e as dependências rodam sobre o JDK da máquina. O Temurin 25 está em
+[adoptium.net](https://adoptium.net/) (no Windows: `winget install EclipseAdoptium.Temurin.25.JDK`); com
+vários JDKs, aponte o `JAVA_HOME` para o 25 antes de rodar o `./mvnw`. A validação local no JDK 25 foi feita
+em 2026-12-24 (`./mvnw verify` completo, #76).
+
 No Windows, use `mvnw.cmd`. Variáveis de ambiente opcionais estão em `.env.example`, sem valores reais.
 O `.env` é ignorado pelo Git e nunca deve ser versionado.
 
