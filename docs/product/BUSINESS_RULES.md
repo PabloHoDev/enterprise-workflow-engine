@@ -206,7 +206,8 @@ Uma Rule somente deve ser avaliada quando estiver associada ao contexto da opera
 
 ## BR-024 — Resultado determinístico
 
-Para um mesmo contexto e conjunto de dados, uma Rule deve produzir resultado consistente.
+Para um mesmo contexto e conjunto de dados, uma Rule deve produzir resultado consistente. A comparação segue o
+tipo da variável (BR-053).
 
 ---
 
@@ -431,6 +432,22 @@ Um Workflow, com suas variáveis e seu History, só é visível para quem o crio
 por alguma Transition da versão do processo e para o administrador (ADR-011). Transition sem papel exigido
 não amplia a visibilidade: ela pode ser executada por quem já vê o Workflow. Para os demais, o Workflow se
 comporta como inexistente.
+
+---
+
+## BR-053 — Comparação pelo tipo da variável
+
+Uma Rule compara a variável conforme o tipo JSON dela (DL-035):
+
+| Tipo da variável | `EQUALS` / `NOT_EQUALS`                                   | `GREATER_THAN`, `LESS_THAN` e variações |
+| ---------------- | --------------------------------------------------------- | --------------------------------------- |
+| número           | por valor (`10000.00` é igual a `10000`)                  | por valor                               |
+| texto            | texto exato, sem converter em número nem remover espaços  | nunca satisfeita                        |
+| booleano         | só com `true` ou `false` (maiúsculas ignoradas)           | nunca satisfeita                        |
+| objeto ou lista  | nunca igual ao valor de referência                        | nunca satisfeita                        |
+
+Um texto que parece número (`"007"`, `"00123"`, CEP, matrícula) é um identificador: `"007"` não é igual a `7`.
+Quem integra pela API envia valores numéricos como números JSON.
 
 ---
 

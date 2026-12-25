@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -30,7 +31,7 @@ class DeterministicRuleEvaluatorTest {
             "10001, NOT_EQUALS, 10000, true",
             "9, GREATER_THAN, 10, false"
     })
-    void comparesNumbersByValue(String actual, RuleOperator operator, String expected, boolean satisfied) {
+    void comparesNumbersByValue(BigDecimal actual, RuleOperator operator, String expected, boolean satisfied) {
         Rule rule = new Rule("amount", operator, expected);
 
         RuleEvaluationResult result = evaluator.evaluate(List.of(rule), Map.of("amount", actual));
@@ -56,6 +57,55 @@ class DeterministicRuleEvaluatorTest {
                 .satisfied()).isTrue();
         assertThat(evaluator.evaluate(List.of(new Rule("urgent", RuleOperator.EQUALS, "true")), variables)
                 .satisfied()).isTrue();
+    }
+
+    /** #137: a comparação segue o tipo JSON da variável (BR-053). */
+    @ParameterizedTest(name = "\"{0}\" {1} {2} -> {3}")
+    @CsvSource(delimiter = '|', value = {
+            "007    | EQUALS                | 7    | false",
+            "' 7 '  | EQUALS                | 7    | false",
+            "1e3    | EQUALS                | 1000 | false",
+            "00123  | NOT_EQUALS            | 123  | true",
+            "007    | EQUALS                | 007  | true",
+            "15000  | GREATER_THAN          | 100  | false",
+            "15000  | LESS_THAN_OR_EQUAL    | 100  | false"
+    })
+    void textIsComparedAsTextEvenWhenItLooksLikeANumber(String actual, RuleOperator operator, String expected,
+                                                        boolean satisfied) {
+        Rule rule = new Rule("code", operator, expected);
+
+        assertThat(evaluator.evaluate(List.of(rule), Map.of("code", actual)).satisfied()).isEqualTo(satisfied);
+    }
+
+    @Test
+    void booleansOnlyMatchTrueOrFalseIgnoringCase() {
+        Map<String, Object> variables = Map.of("urgent", true);
+
+        assertThat(evaluator.evaluate(List.of(new Rule("urgent", RuleOperator.EQUALS, "TRUE")), variables)
+                .satisfied()).isTrue();
+        assertThat(evaluator.evaluate(List.of(new Rule("urgent", RuleOperator.EQUALS, "false")), variables)
+                .satisfied()).isFalse();
+        assertThat(evaluator.evaluate(List.of(new Rule("urgent", RuleOperator.EQUALS, "1")), variables)
+                .satisfied()).isFalse();
+        assertThat(evaluator.evaluate(List.of(new Rule("urgent", RuleOperator.EQUALS, "true")), Map.of("urgent", "true"))
+                .satisfied()).as("texto \"true\" compara como texto").isTrue();
+    }
+
+    @Test
+    void numbersNeverEqualANonNumericReferenceAndUnusualNumbersAreNotComparable() {
+        assertThat(evaluator.evaluate(List.of(new Rule("amount", RuleOperator.EQUALS, "abc")), Map.of("amount", 7))
+                .satisfied()).isFalse();
+        assertThat(evaluator.evaluate(List.of(new Rule("amount", RuleOperator.GREATER_THAN, "1")),
+                Map.of("amount", Double.NaN)).satisfied()).isFalse();
+        assertThat(evaluator.evaluate(List.of(new Rule("amount", RuleOperator.EQUALS, "7")), Map.of("amount", 7L))
+                .satisfied()).isTrue();
+    }
+
+    @Test
+    void objectsAndListsNeverEqualTheReferenceValue() {
+        Rule rule = new Rule("items", RuleOperator.EQUALS, "[]");
+
+        assertThat(evaluator.evaluate(List.of(rule), Map.of("items", List.of())).satisfied()).isFalse();
     }
 
     @Test
