@@ -1,0 +1,7 @@
+# Commits só de formatação, ignorados pelo `git blame`.
+# O GitHub lê este arquivo sozinho. Localmente, rode uma vez:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# Adicione aqui o SHA completo de cada novo commit de formatação em massa, com um comentário.
+
+# chore: formata o código automaticamente (Palantir Java Format e Prettier) e verifica na CI (#146)
+f17e9984002d19140bbf2d83aebed579b7b84eea
