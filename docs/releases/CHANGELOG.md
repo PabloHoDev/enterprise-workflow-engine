@@ -11,6 +11,15 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 Conteúdo previsto para a versão `0.1.0`.
 
+### Corrigido — 2026-12-24
+
+- As Rules passam a comparar pelo tipo JSON da variável (BR-053, DL-035). Antes, um texto que parecia número
+  era convertido: `"007"` satisfazia `EQUALS 7` e `"00123"` não satisfazia `NOT_EQUALS 123`, o que aprovava ou
+  bloqueava Transitions sobre códigos, CEPs e matrículas. Agora texto compara como texto exato e só número JSON
+  compara como número. **Mudança de comportamento:** quem envia valores numéricos como texto pela API (por
+  exemplo, `"amount": "15000"`) precisa enviá-los como números; senão as Rules de ordem ficam não satisfeitas.
+  O console também deixou de converter em número o valor com zero à esquerda (#137).
+
 ### Segurança — 2026-12-17
 
 - A cadeia de segurança passa a negar por padrão (#111). Antes, qualquer caminho fora de `/api/**` era
