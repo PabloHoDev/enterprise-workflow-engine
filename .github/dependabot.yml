@@ -71,3 +71,8 @@ updates:
       prefix: "chore(deps)"
     schedule:
       interval: weekly
+    ignore:
+      # A versão maior do PostgreSQL muda junto em todo o projeto (compose, CI e banco embutido dos
+      # testes), com a migração do volume local documentada (#163). Patches e digests seguem automáticos.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
